@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT / "build" / "40KTrpg-pages"
 SITES = [
-    ("deathwatch", "死亡守望资料集", ROOT / "build" / "chm-text", "deathwatch.hhc"),
+    ("deathwatch", "死亡守望整合v2.0", ROOT / "build" / "deathwatch-v2-chm", "deathwatch.hhc"),
     ("roguetrader", "行商浪人整合v2.0", ROOT / "build" / "roguetrader-chm", "roguetrader.hhc"),
     ("darkheresy", "黑暗异端资料集", ROOT / "build" / "darkheresy-chm", "darkheresy.hhc"),
 ]
@@ -22,22 +22,25 @@ def parse_hhc(path: Path) -> list[dict]:
     root: list[dict] = []
     stack: list[list[dict]] = [root]
     pending: dict | None = None
-    for raw in path.read_text(encoding="gbk", errors="replace").splitlines():
-        line = raw.strip()
-        if line == "<UL>":
+    source = path.read_text(encoding="gbk", errors="replace")
+    tokens = re.findall(
+        r"<UL\b[^>]*>|</UL>|<OBJECT\b[^>]*type=[\"']text/sitemap[\"'][^>]*>.*?</OBJECT>",
+        source,
+        re.I | re.S,
+    )
+    for token in tokens:
+        if re.match(r"<UL\b", token, re.I):
             if pending is not None:
                 stack.append(pending["children"])
             pending = None
             continue
-        if line == "</UL>":
+        if re.match(r"</UL>", token, re.I):
             if len(stack) > 1:
                 stack.pop()
             pending = None
             continue
-        if "text/sitemap" not in line:
-            continue
-        name_match = re.search(r'<param name="Name" value="([^"]*)">', line, re.I)
-        local_match = re.search(r'<param name="Local" value="([^"]*)">', line, re.I)
+        name_match = re.search(r'<param\s+name=["\']Name["\']\s+value=["\']([^"\']*)["\']\s*/?>', token, re.I)
+        local_match = re.search(r'<param\s+name=["\']Local["\']\s+value=["\']([^"\']*)["\']\s*/?>', token, re.I)
         if not name_match:
             continue
         node = {
@@ -66,6 +69,7 @@ def copy_content(source: Path, target: Path) -> int:
             text = destination.read_text(encoding="gbk", errors="replace")
             if destination.suffix.lower() == ".html":
                 text = re.sub(r"charset\s*=\s*[\"']?gb2312[\"']?", 'charset="utf-8"', text, flags=re.I)
+            text = re.sub(r"[ \t]+(?=\r?$)", "", text, flags=re.M)
             destination.write_text(text, encoding="utf-8")
         copied += 1
     return copied
@@ -142,10 +146,13 @@ def repair_heading_links(content_dir: Path) -> tuple[int, int]:
 
 def viewer(title: str, tree: list[dict], slug: str) -> str:
     data = json.dumps(tree, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    download_names = {
+        "deathwatch": "死亡守望整合v2.0.chm",
+        "roguetrader": "行商浪人整合v2.0.chm",
+    }
     download_link = (
-        ' · <a class="home" href="downloads/行商浪人整合v2.0.chm">下载 CHM</a>'
-        if slug == "roguetrader"
-        else ""
+        f' · <a class="home" href="downloads/{download_names[slug]}">下载 CHM</a>'
+        if slug in download_names else ""
     )
     return f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -184,15 +191,24 @@ def main() -> None:
         help="Site(s) to export; defaults to all",
     )
     parser.add_argument("--write-landing", action="store_true", help="Regenerate the repository landing page")
+    parser.add_argument(
+        "--source-dir",
+        type=Path,
+        help="Override the CHM source directory; valid only when exporting one --site",
+    )
     args = parser.parse_args()
     repo = args.repo.resolve()
     if not (repo / ".git").is_dir():
         raise RuntimeError(f"Pages repository is missing: {repo}")
     selected = set(args.site or [site[0] for site in SITES])
+    if args.source_dir and len(selected) != 1:
+        raise RuntimeError("--source-dir requires exactly one --site")
     stats = []
     for slug, title, source, hhc_name in SITES:
         if slug not in selected:
             continue
+        if args.source_dir:
+            source = args.source_dir.resolve()
         if not (source / hhc_name).is_file():
             raise FileNotFoundError(source / hhc_name)
         target = repo / slug
