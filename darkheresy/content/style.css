@@ -43,3 +43,17 @@ h3.caption{margin:14px 0 5px}
 .field+.field{margin-top:2px}
 .ranklinks{background:#faf5f2;border:1px solid #e9dcd6;padding:8px 12px;line-height:2.05}
 .ranklinks a{display:inline-block}
+
+h1,h2,h3,h4{page-break-after:avoid}
+h2{margin:24px 0 10px;padding:5px 10px}
+h3{margin:18px 0 8px;color:#59372f}
+h4{margin:14px 0 6px;padding-left:8px;border-left:3px solid #cba897;color:#694133;font-size:16px}
+h1+h2,h2+h3,h3+h4,h2+.field,h3+.field{margin-top:8px}
+p.caption,.caption,caption{font-size:15px;text-align:left;color:#593127;font-weight:bold;margin:12px 0 5px;line-height:1.55;page-break-after:avoid}
+.example{color:#705042;font-weight:bold;margin:12px 0 4px}
+.example+p,.quote{margin:4px 0 12px;padding:4px 12px;border-left:2px solid #d7c7b7;color:#51453a;background:#faf8f4}
+.subtitle{font-size:14px;font-weight:bold;color:#835841;margin:3px 0 8px}
+.point{padding-left:1.1em;text-indent:-1.1em;margin:4px 0}
+.field strong:first-child{color:#64382b}
+h2,h3,h4{word-break:normal}
+@media screen and (max-width:520px){h2{font-size:18px}h3{font-size:16px}h4{font-size:15px}input{max-width:78%}}
