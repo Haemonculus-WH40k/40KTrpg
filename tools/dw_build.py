@@ -1,4 +1,6 @@
 """Assemble the DW 6.3 CHM project and online reader from the same DOM."""
+from dw_image_tables import restore_tables
+from dw_fixes import fix_legacy_flow
 from dw_extract import root,src,out,read,write
 from export_chm_web import viewer,parse_hhc
 import re,json,html,shutil
@@ -83,6 +85,8 @@ def normalize_legacy(file):
         p.tag='h2';p.attrib.pop('class',None)
         for node in p.xpath('./strong'):node.drop_tag()
     legacy_groups(doc,file)
+    fix_legacy_flow(file,doc)
+    restore_tables(file,doc,assets,old)
     if file=='topic036.html':
         for i,t in enumerate(doc.xpath('.//table')):
             rows=t.xpath('.//tr');frag=''
@@ -93,6 +97,11 @@ def normalize_legacy(file):
             new=H.fragment_fromstring(frag,create_parent='div');t.getparent().replace(t,new);new.drop_tag()
     for img in doc.xpath('.//img'):
         filename=img.get('src'); path=old/filename
+        if filename in ('topic028.media/image-0002.jpg','topic028.media/image-0003.jpg'):
+            par=img.getparent()
+            img.drop_tree()
+            if par.tag=='p' and not title(par):par.drop_tree()
+            continue
         name=filename.replace('.media/','-')
         assets[name]=path;img.set('src',name)
     return ''.join(dump(a)for a in doc)
@@ -108,7 +117,7 @@ def source_docs(folder,parents):
         f=r['file'];par=parents[r['source'] if folder=='rites' else r['book']]
         group(r['title'],f,par,(out/folder/f).read_text('utf8'));references[r['source']].append(f)
 def outline():
-    group('首页','index.html',body='<img src="dw-fig12162.jpg" class="seal" width="128" alt="死亡守望"><h1>死亡守望</h1><p class="field"><strong>DEATHWATCH　·　规则手册　v6.3</strong></p>')
+    group('首页','index.html',body='<h1>死亡守望</h1><p class="field"><strong>DEATHWATCH　·　规则手册　v6.3</strong></p>')
     core=group('核心规则书 · 短人工匠译','topic038.html')
     for r in read('core/manifest.json'):
         f=r['file'];p=group(r['title'],f,core if r['level']==1 else ch,(out/'core'/f).read_text('utf8'))
@@ -139,7 +148,7 @@ def outline():
     bodies['topic038.html']+=quick
     bodies['index.html']+='<h2>常用规则</h2>'+quick+'<h2>书架</h2><div class="rack">'+''.join(link(a['local'],a['name'])for a in tree[1:-2])+'</div><p>'+link('about.html','版本、译者与原文疑点')+'　'+link('search.html','全文搜索')+'</p>'
     bodies['about.html']+='''
-<p>死亡守望整合 v6.3　·　核心规则译者 <strong>短人工匠</strong>。本版以中文重编译本的序篇及十四章替换旧核心，保留耶利米整合版的战团、载具、提升表与角色卡。两章《战斗仪式》据 SQUAT工匠译稿重排。各篇保留原有署名，大不净者一篇为 AI 译稿。</p>
+<p>死亡守望整合v6.3（6.3指GPT-6.3 Astra），提示词和中文翻译收集为卑微摇铃仆人耶利米，下表文件中前三个文件译者为短人工匠，其余译者包括v2、岩石贸易商、艾丽西亚的航道人、净尘、艾斯魔袋、在驾驶座上对着油门踩一脚、海棠落华、尼克·彩叶·兰德、狼牧师托洛尔夫等；部分来源未知或者愚蠢耶利米看漏了</p>
 <h2>查阅提示</h2>
 <p>原译本的章节编号、术语与其他译稿有出入。以下均保留底本写法，供主持人裁定。</p>
 <ul>
@@ -149,7 +158,9 @@ def outline():
 <li>剧本部分有属性格分印为「38 0」。部分英文武器名称混有「AP值」，沿用译本。</li>
 <li>部分引文与示例使用图片字形，经识别转写。独立文书附原图，方括号内补读仅供参考。旧预设卡中原本缺字的栏位未补写。</li>
 <li>《失落灵魂之舟》的中文稿未附表 1–2、4–2、4–5、4–6 和 4–8 至 4–12，未从其他版本补写。</li>
-</ul><h2>中文资料</h2><ul>'''+''.join('<li>'+link(fs[0],s)+'</li>'for s,fs in references.items())+'</ul>'
+</ul><h2>中文资料</h2><table><thead><tr><th>序号</th><th>文件</th></tr></thead><tbody>'''
+    assert list(references)[:3]==['死亡守望跑团核心规则（密码群号）.pdf','战斗仪式-战争召唤章.pdf','战斗仪式-扩展武备章.pdf']
+    bodies['about.html']+=''.join(f'<tr><td>{i}</td><td>'+link(fs[0],s)+'</td></tr>' for i,(s,fs) in enumerate(references.items(),1))+'</tbody></table>'
     bodies['search.html']+='<p>可输入规则名称、武器、战团或正文片段。</p>'
 def grouped_table(t,rows,labels):
     """Group long weapon profiles without collapsing fields or changing their order."""
@@ -213,7 +224,7 @@ def table_layout(t):
     ratios=None
     if n==2:
         share=15 if sizes[1]>32 and sizes[0]<6 else 23 if sizes[1]>20 and sizes[0]<12 else 31 if sizes[1]>sizes[0]*2 else 43 if sizes[1]>sizes[0] else 50
-        if labels[0]in ('致命伤害','D100','D10','致命伤','结果','投掷结果','1D5结果','1d5结果','出目'):share=16
+        if labels[0]in ('序号','致命伤害','D100','D10','致命伤','结果','投掷结果','1D5结果','1d5结果','出目'):share=16
         ratios=[share,100-share]
     elif n==4 and labels[0]=='升级':ratios=[37,15,16,32]
     elif n==4 and labels[0]in ('名称','型号'):ratios=[22,24,28,26]

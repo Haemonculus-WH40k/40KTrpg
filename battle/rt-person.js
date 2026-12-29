@@ -459,7 +459,11 @@ const Personal=(()=>{
           details.push(o.name+' '+out.textContent);
           if(b.hp<0&&hit.loss){
             const idx=['E','X','I','R'].indexOf(w.type)*4+['arm','body','head','leg'].indexOf(E.region(p));
-            out.insertAdjacentHTML('beforeend','　<a target="_blank" rel="noopener" href="../tables/?system=roguetrader&amp;id=core-bookmark111-'+idx+'&amp;value='+(-b.hp)+'">累计致命伤 '+(-b.hp)+' · 查表 ↗</a>');
+            const jump=document.createElement('button'),hp=-b.hp;
+            jump.type='button';jump.className='critJump';
+            jump.textContent='累计致命伤 '+hp+' · 查表 →';
+            jump.onclick=()=>RTTools.previewCritical(idx,hp,o.id);
+            out.append(jump);
           }
         }
         const resultText=[...balances].map(([o,b])=>o.name+'　'+(b.def!=='none'?'防御 '+b.roll+'/'+b.check.target+' 抵消 '+Math.min(b.idx,b.blocked)+'　':'')+o.hp+' → '+b.hp+' 承伤').join(' / ');

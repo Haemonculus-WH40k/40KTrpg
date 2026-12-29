@@ -6,7 +6,6 @@ from dw_fragments import dividers,cy
 from statistics import median
 CONT={175,176,177,178,234,259,297,317,383,385,407}
 END_TITLE={'p0079-04','p0367-02','p0506-02','p0506-04','p0741-02'}
-SKIP_PICS={26,27,32,33,206,1509,2740,14497,14499,14694,15048,15228,14696}
 LETTERS={695,1428,14120,14490,14504,14529,14681,14691,15006,15057,15062,15494}
 FIGS={154:'圣典战团组织图',12147:'偏移方向图',14761:'耶利哥边区星图',16805:'坦塔洛斯任务地图',16996:'设施平面图'}
 def inside(s,b):
@@ -103,7 +102,7 @@ def stream():
             events.append((y,'line',(kind,text,round(x-base,1),round(X-base,1))))
         for a in p['images']:
             ref=a[4]
-            if a[3]-a[1]<=42 or ref in SKIP_PICS:continue
+            if ref not in LETTERS and ref not in FIGS:continue
             events.append((a[1]+2,'image',(ref,round(a[2]-a[0]))))
         for y,k,v in sorted(events,key=lambda a:a[0]):
             seq.append((n,k,v))
@@ -125,11 +124,21 @@ def paras(seq):
                 threshold=32 if kind=='box' else 17
                 wrapped=x<threshold and (R>415 or not re.search(r'[.。！？?!:：；”]$',old))
                 if x>50 and kind in ('normal','quote','box'):
-                    wrapped=R>415 and not re.search(r'[.。！？?!：；”]$',old) and not text.startswith(('先决条件','特殊规则'))
+                    wrapped=R>415 and not re.search(r'[.。！？?!：；”]$',old) and not text.startswith(('先决条件','特殊规则','动作耗费：','凝聚力耗费：','维持：'))
+                # The PDF sometimes changes face in the middle of a full-width
+                # sentence. A right-aligned quotation credit can wrap too.
+                if {kind,mode}=={'normal','quote'} and x<threshold and R>415 and not re.search(r'[.。！？?!：；”]$',old):
+                    mode=kind='normal'
+                if mode==kind=='quote' and old.startswith('——') and abs(R-X)<1 and not text.startswith('——'):
+                    wrapped=True
+                if mode==kind=='normal' and page!=n and old.endswith('，'):
+                    wrapped=True
                 if kind=='sidebar':wrapped=not old.endswith('。')
                 if kind=='carry':wrapped=text.startswith(('枪/','有军械库'))
                 if kind=='muster':wrapped=text.startswith(('等战团亦','作为远征','个侦察小队','员失踪','当于3 '))
-                if kind==mode and kind not in ('example','verse') and wrapped and not re.match(r'^(?:[•◆●■▶➢]|[一二三四五六七八九十]+、|[0-9]{1,2}[、）])',text):
+                new_item=re.match(r'^(?:[•◆●■▶➢]|[一二三四五六七八九十]+、|[0-9]{1,2}[、）])',text)
+                if old.endswith('、') and re.match(r'^\d+、',text):new_item=False
+                if kind==mode and kind not in ('example','verse') and wrapped and not new_item:
                     current=(page,'line',(mode,join(old,text),L,X));continue
         if current:yield current;current=None
         yield from images;images=[]
@@ -181,11 +190,10 @@ def make():
                     txt='<div class="dispatch">'+letters[str(ref)]+f'<p class="proof"><a href="{fig}">查看原函</a></p></div>'
                 else:txt=f'<p class="figure"><img src="{fig}" alt="卷宗插页"></p>'
             else:
-                alt=FIGS.get(ref,current.get('last',current['title']))
-                w=920 if ref in (14761,16805,16996,154) else 300 if ref==12147 else max(132,min(450,round(w*1.04)))
+                alt=FIGS[ref]
+                w=300 if ref==12147 else 920
                 fig='dw-fig%d.jpg'%ref
-                cls='map' if ref in FIGS else 'plate'
-                txt=f'<p class="figure {cls}"><a href="{fig}"><img src="{fig}" width="{w}" alt="{E(alt)}"></a></p>'
+                txt=f'<p class="figure map"><a href="{fig}"><img src="{fig}" width="{w}" alt="{E(alt)}"></a></p>'
         else:
             kind,text,x,X=v
             if kind=='example':txt='<p class="example"><strong>示例</strong></p>'

@@ -23,7 +23,7 @@ files = [src / f'战斗仪式-{a}章.pdf' for a in ('战争召唤','扩展武备
 # are segmented at every row, even when several entries span 2-6 lines.
 table_pages = {'A': [10,68,76,83,89,92,93,102,106,113,116,125,131],
                'B': [17,18,19,20,21,25,34,41,42,43,45,46,47,48,61,62]}
-illustrations = [66,72,78,86,96,104,108,115,120,128]
+
 
 
 def get_grids(p, key):
@@ -139,15 +139,6 @@ def scan_page(p, key, headings, raster):
                 cells[2]='9/9/10/9\n6/6/6/6'
             t['data'].append([normalize(c) for c in cells])
         lines.append({'kind':'table','text':key+'.'+str(i+1),'key':key,'y':ys[0],'table':t})
-    if key[0]=='A' and p.number+1 in illustrations:
-        [img] = [i for i in p.get_images() if i[3]>900 and i[0] not in (8,10,39,108)]
-        ref = img[0]
-        y = next(i['bbox'][1] for i,n in zip(p.get_image_info(),re.findall(br'/IM(\d+) Do',p.read_contents())) if int(n)==ref)
-        data = p.parent.extract_image(ref)
-        assert data['ext']=='jpeg'
-        name = f'dw-r-fig{p.number+1}.jpg'
-        (dest/name).write_bytes(data['image'])
-        lines.append({'kind':'img','text':name,'key':key,'y':y})
     for l in lines:
         l.pop('chars',None)
     return sorted(lines,key=lambda l:l['y'])
@@ -378,14 +369,6 @@ def paragraphs(items):
     for l in items:
         if l.get('depth')==1:
             continue
-        if l['kind']=='img':
-            # The source photograph floats within a paragraph. Move it to
-            # the nearest paragraph boundary, preserving text reading order.
-            j=len(out)
-            if j and out[-1]['kind']=='p':
-                j-=1
-            out.insert(j,l)
-            continue
         if l['kind']!='text':
             out.append(l)
             continue
@@ -448,10 +431,6 @@ def make_topics(ordered):
                 sections.append(format_table(l,anchor))
                 audit['tables'].append([s,l.get('caption') or list(l['table'].get('titles',{}).values()),
                                         len(l['table']['data']),l.get('continued','')])
-            elif kind=='img':
-                alt=title.split(' ')[-1]
-                sections.append(f'<p class="figure"><img width="280" src="{s}" alt="{escape(alt)}"></p>')
-                audit['images'].append(s)
             elif kind in ('label','example'):
                 sections.append('<p><strong>'+escape(l.get('heading',s))+'</strong></p>')
             else:

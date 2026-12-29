@@ -205,3 +205,27 @@ test('pp. 224–225: personnel and morale penalties start below each threshold a
   assert.equal(status(19,9).detection, -5);
   assert.equal(status(19,9).speed, 0);
 });
+
+test('Focus Power: fettered rounds up, doubles and 00 still trigger on a failed unfettered test', () => {
+  const focus = {rating:5, level:'half'};
+  assert.deepEqual(E.focusPower(focus,99), {pr:3,bonus:15,mod:0,trigger:false,autoFail:true});
+  focus.level = 'full';
+  for (let r=1; r<=100; r++) {
+    const result = E.focusPower(focus,r);
+    assert.equal(result.trigger, r===100 || r%11===0);
+    assert.equal(result.autoFail, r>=91);
+  }
+});
+
+test('Focus Power: push and sustained powers use the selected RT rule for renegades', () => {
+  const focus = {rating:6,level:'push',push:3,keep:2};
+  assert.deepEqual(E.focusPower(focus,41), {pr:7,bonus:35,mod:25,trigger:true,autoFail:false});
+  assert.equal(E.focusPower({...focus,push:4,renegadeTable:true},41).mod,50);
+  assert.equal(E.focusPower({rating:4,level:'full',renegadeTable:true},33).mod,20);
+  assert.equal(E.focusPower({rating:3,level:'half',keep:2},55).pr,0);
+});
+
+test('Fear: degrees of failure add 10 each to the combat shock roll', () => {
+  assert.equal(100+E.test(40,-20,55).dof*10,130);
+  assert.equal(1+E.test(40,0,49).dof*10,1);
+});

@@ -53,6 +53,7 @@ function stored() {
     }
     out.actor=used.has(s.actor)?s.actor:(out.units[0]?.id||0);
     out.logs=Array.isArray(s.logs)?s.logs.filter(x=>typeof x==='string').slice(0,60):[];
+    if(!naval&&s.map&&typeof s.map==='object')out.map=s.map;
     out.demo=!!s.demo;
     return out;
   }catch{return null;}
@@ -63,11 +64,11 @@ const find=id=>state.units.find(u=>u.id===Number(id));
 const active=()=>find(state.actor);
 const rivals=()=>state.units.filter(u=>u.id!==state.actor);
 const log=msg=>{state.logs.unshift('第 '+state.round+' 轮　'+msg);state.logs.length=Math.min(state.logs.length,60);};
-function change(fn){
-  historyStack.push(JSON.stringify(state));
+function change(fn,{mapOnly=false}={}){
+  historyStack.push({snapshot:JSON.stringify(state),mapOnly});
   if(historyStack.length>35)historyStack.shift();
   fn();
-  render();
+  render(mapOnly);
 }
 function save(){
   try {
@@ -84,7 +85,7 @@ function showRecord(title,content) {
   $('referenceBody').innerHTML=content;
   $('reference').showModal();$('reference').scrollTop=0;
 }
-function render() {
+function render(mapOnly=false) {
   report('');save();
   $('round').textContent='第 '+state.round+' '+(naval?'战略轮':'轮');
   $('undo').disabled=!historyStack.length;
@@ -98,6 +99,7 @@ function render() {
       '<div class="bar"><span style="width:'+Math.min(100,Math.max(0,100*u.hp/u.max))+'%"></span></div></div>';
   }).join('');
   $('logs').innerHTML=state.logs.map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>保留最近 60 条结算，可撤销本次打开后的操作。</li>';
+  if(mapOnly){RTRail.refresh();return;}
   const pane=$('combat');
   if(!active()){
     pane.innerHTML='<h2>部署'+(naval?'舰队':'交战双方')+'</h2><p class="note">'+game.importHint+'</p><div class="cluster sub">'+btn('create','手动添加')+btn('try','载入演练','primary')+'</div>';
@@ -119,6 +121,7 @@ function render() {
       else if(b.top<box.top)list.scrollTop+=b.top-box.top;
     }
   }
+  RTRail.refresh();
 }
 function showTable(id,title) {
   return disclosure(title,D[id].map(([name,...rest])=>'<p><strong>'+esc(name)+'</strong>　'+esc(rest.join(' · '))+'</p>').join(''));
@@ -220,13 +223,11 @@ function init(){
   $('tables').href='../tables/?system=roguetrader';
   $('sources').innerHTML=game.links();
   $('limits').textContent=game.limits;
-  document.querySelector('.strip').insertAdjacentHTML('beforebegin','<div class="modes line"><div class="switch">'+
-    '<a href="?system=roguetrader" '+(!naval?'aria-current="page"':'')+'>个人战</a><a href="?system=roguetrader&amp;mode=void" '+(naval?'aria-current="page"':'')+'>星舰战</a></div>'+
-    '<small>'+(naval?'舰桥指令　 /　战略轮约 30 分钟':'探索者行动　 /　每轮约 5 秒')+'</small></div><div class="review warn" id="notice" role="status" hidden></div>');
+  document.querySelector('.strip').insertAdjacentHTML('beforebegin','<div class="review warn" id="notice" role="status" hidden></div>');
   document.querySelector('aside h2').textContent=naval?'舰队先攻':'先攻序列';
   if(naval){
     $('next').textContent='下一舰 →';
-    document.querySelector('.modes .switch').insertAdjacentHTML('afterend',btn('voidGuide','星舰战新手指南'));
+    document.querySelector('.strip .cluster').insertAdjacentHTML('beforeend',btn('voidGuide','星舰战新手指南'));
     $('voidGuide').onclick=()=>showRecord('星舰战怎么打？',game.quickStart());
   }
   $('add').textContent=naval?'＋ 添加星舰':'＋ 添加角色';
@@ -266,11 +267,20 @@ function init(){
       state.units.splice(i,1);state.units.splice(i+(action==='up'?-1:1),0,u);
     });
   };
-  $('undo').onclick=()=>{if(historyStack.length){state=JSON.parse(historyStack.pop());render();}};
+  $('undo').onclick=()=>{
+    if(!historyStack.length)return;
+    const {snapshot,mapOnly}=historyStack.pop();
+    // A pending attack holds live unit references. Undoing a map move must
+    // restore only the layout so that applying the preview still hits them.
+    if(mapOnly)state.map=JSON.parse(snapshot).map;
+    else state=JSON.parse(snapshot);
+    render(mapOnly);
+  };
   $('reset').onclick=()=>{if(!state.units.length||confirm('清空当前战场？可在本次打开期间撤销。'))change(()=>{state=idle();});};
   $('next').onclick=next;
   $('sort').onclick=()=>order(false);
   $('initiative').onclick=()=>order(true);
+  RTRail.init();
   render();
 }
 state=stored()||demos();

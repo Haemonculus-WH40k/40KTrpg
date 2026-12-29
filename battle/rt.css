@@ -1,10 +1,6 @@
 /* Rogue Trader. Keep encounter controls common to the two scales. */
-.rt .wrap{max-width:1290px}
 .rt .stack{grid-template-columns:minmax(0,1fr)}
 .rt .panel,.rt .line>*,.rt label,.rt .unit button span,.rt .grid>*{min-width:0;overflow-wrap:anywhere}
-.rt .modes{margin:18px 0 0;padding-bottom:14px;border-bottom:1px solid var(--edge)}
-.rt .modes .switch a{min-width:115px;font-weight:600;text-align:center}
-.rt .modes small{letter-spacing:.12em}
 .rt #voidGuide{margin-right:auto;border-color:#97784b}
 .rt #referenceBody .cycle{padding:10px 14px;background:#192923;border-left:3px solid #739687;color:#e0e6cf}
 .rt .voidGuide ol{list-style:none;counter-reset:turnStep;margin:16px 0;padding:0}
@@ -13,9 +9,6 @@
 .rt #referenceBody .voidGuide li p{margin:3px 0;color:#ddd6c8}
 .rt .voidGuide .details{margin-bottom:0}
 @media(max-width:740px){
-  .naval .modes small{display:none}
-  .naval .modes .switch{width:auto;flex:1}
-  .naval .modes .switch a{min-width:0;flex:1;white-space:nowrap;text-align:center}
   .rt #voidGuide{font-size:13px;padding:6px 9px}
 }
 .rt .unit,.rt .unit .name{grid-template-columns:minmax(0,1fr) auto}
@@ -80,11 +73,9 @@
 }
 @media(max-width:780px){
   .rt .unit .cluster{grid-column:auto}
-  .rt .modes{margin:12px 0 0;padding-bottom:10px}
   .rt #reference>.line{top:-15px}
 }
 @media(max-width:520px){
-  .rt .modes small{display:none}
   .rt .unit .name{grid-template-columns:26px minmax(0,1fr)}
   .rt .stats{padding:10px;gap:8px 13px}
   .rt .stats button{margin-left:0}

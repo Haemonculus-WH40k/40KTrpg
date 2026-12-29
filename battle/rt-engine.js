@@ -1,4 +1,4 @@
-/* Rogue Trader core chapters VIII–IX and Errata v1.4. Deterministic resolution:
+/* Rogue Trader core chapters VI, VIII–X and Errata v1.4. Deterministic resolution:
    rolling and committing state are separate steps in the terminal. */
 (function (scope) {
   'use strict';
@@ -8,6 +8,18 @@
     const ok=roll<=target;
     return {target,roll,ok,dos:ok?Math.floor((target-roll)/10):0,dof:ok?0:Math.floor((roll-target)/10)};
   };
+  // Core pp. 157–158, table 6-1 and Errata v1.4 p. 4. For renegades the
+  // table and Focus Power prose differ. Expose the adjudication to the GM.
+  function focusPower({level,rating,push=0,keep=1,extra=0,renegadeTable=false,
+                       modifier=0,phenomena=0},roll){
+    const boost=level==='push'?push:0, sustained=keep>1?keep:0;
+    const pr=(level==='half'?Math.ceil(rating/2):rating+boost)+extra-sustained;
+    const risk=boost?boost*(renegadeTable?10:5):renegadeTable?5*pr:0;
+    const mod=risk+10*Math.max(0,keep-1)+phenomena;
+    const doubles=roll===100||roll%11===0;
+    const trigger=pr>0&&(level==='push'||(level==='full'&&doubles));
+    return {pr,bonus:pr*5+modifier,mod,trigger,autoFail:roll>=91};
+  }
   const hitLocation=n=>{
     const r=(n%10)*10+Math.floor((n%100)/10)||100;
     return r<=10?'head':r<=20?'rightArm':r<=30?'leftArm':r<=70?'body':r<=85?'rightLeg':'leftLeg';
@@ -146,5 +158,5 @@
     });
     return {hp,crew,morale,events};
   }
-  scope.RTEngine={test,dice,hitLocation,region,part,range,jam,strike,wounds,large,arc,bears,relative,move,status,voidShot,volley,hullDamage};
+  scope.RTEngine={test,focusPower,dice,hitLocation,region,part,range,jam,strike,wounds,large,arc,bears,relative,move,status,voidShot,volley,hullDamage};
 })(typeof window==='object'?window:globalThis);

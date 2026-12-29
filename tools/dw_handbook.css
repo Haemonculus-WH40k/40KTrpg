@@ -22,8 +22,6 @@ p{margin:7px 0 12px}p.field+p{margin-top:0}
 p strong,li strong{color:#3b4350}
 ul,ol{padding-left:1.65em}li{margin:4px 0}
 img{max-width:100%;height:auto;border:0}
-.seal{float:right;width:17%;max-width:130px;margin:5px 0 6px 15px}
-.seal+h1{clear:none}
 .figure,.picture,.image,.map{text-align:center;margin:16px auto;clear:both}
 .figure img{vertical-align:middle}.figure a{background:transparent}
 .verse{text-align:center;margin:2px auto}
@@ -56,8 +54,6 @@ td b{color:#692934;font-weight:600}
 @media(min-width:710px){
 .rack,.links{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
 .rack a,.links a{margin:0}
-.plate{float:right;margin:8px 0 16px 24px;clear:right;max-width:36%}
-.plate+p.plate{float:none;max-width:100%;margin:auto}
 }
 @media(max-width:620px){
 body{padding:10px 12px 22px;font-size:15px;line-height:1.8}
