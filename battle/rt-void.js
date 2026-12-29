@@ -464,7 +464,29 @@ const Space=(()=>{
     };
     $('pending').scrollIntoView({block:'nearest'});
   }
-  return {blank,normalize,demo,deploy,draw,editor,describe,weaponFields,readWeapon,begin,round:()=>{},weapons:()=>VoidImport.weapons,newWeapon,
+  function quickStart(){
+    const steps=[
+      ['开战前，排好先攻',
+        '导入或添加双方星舰，在「编辑」里设好坐标和航向。点「投先攻」，每舰掷 1d10 加探测值的十位数，从高到低行动。演练可沿用预设顺序。'],
+      ['先机动，让目标进入射界',
+        '选「观测目标」，看战术投影上的距离和方位。常规航行先向前走半速或全速，再转向。点「执行机动」后，终端会重新计算射界和距离。'],
+      ['分配火力，一次开火',
+        '为每组舰炮选「射击目标」，不用的选「停火」。射界外或超过两倍射程的目标无法攻击。骰点留空可自动掷骰。点「投射击骰」，d100 不高于修正后的射击值就命中。'],
+      ['核对损伤，再交给下一舰',
+        '每层虚空盾按顺序抵消一次命中，换一艘攻击舰时恢复。宏炮可合并齐射，只扣一次装甲。光矛逐击无视装甲，仍会被盾挡住。',
+        '若有暴击，先展开预览查看效果。点「确认射击」扣除耐久、船员和士气，组件损伤由 GM 处理。点「下一舰」，所有舰船行动完就进入下一战略轮。']
+    ];
+    return '<section class="voidGuide">'+
+      '<p class="cycle">一轮代表约 30 分钟的舰上时间。每舰先机动一次，再决定是否开火。</p>'+
+      '<ol>'+steps.map(([title,...lines])=>'<li><b>'+title+'</b>'+lines.map(line=>'<p>'+line+'</p>').join('')+'</li>').join('')+'</ol>'+
+      '<p><b>军官分工</b>　舵手负责机动，炮术长可指挥多组舰炮。其他探索者可穿插「扩展行动」，例如开火前用「锁定目标」提高一组舰炮的命中率。第一次演练可先用 NPC 船员。</p>'+
+      disclosure('跟着试一次 · 远航之誓号对灰烬掠夺者',
+        '<p>用初始演练舰队，让「远航之誓号」全速直航 8 VU。VU 是星舰战的距离单位，两舰距离从 11 VU 缩短到 3 VU。</p>'+
+        '<p>两组炮都瞄准「灰烬掠夺者」，保持合并齐射。两栏「命中 d100」依次填 <b>24</b> 和 <b>36</b>，点「投射击骰」。共命中 5 次，虚空盾挡住 1 次。</p>'+
+        '<p>在损伤预览里，两组伤害骰都填 <b>6 6</b>。四发合计威力 32，减去装甲 16，敌舰耐久从 30 降到 <b>14</b>。核对后确认射击，换敌舰行动。</p>')+
+      '</section>';
+  }
+  return {blank,normalize,demo,deploy,quickStart,draw,editor,describe,weaponFields,readWeapon,begin,round:()=>{},weapons:()=>VoidImport.weapons,newWeapon,
     initiative:u=>Math.trunc(E.status(u).detection/10)+u.bonus,tie:u=>E.status(u).detection,
     sub:u=>'耐久 '+u.hp+'/'+u.max+(u.fired?' · 已射击':u.moved?' · 已机动':''),
     reference:()=>'<p>每战略轮约半小时。先定行动顺序，每舰必须机动一次，至多射击一次。扩展行动可穿插其中。每位探索者每轮只执行一类行动，同一炮术长可以指挥多组舰炮。</p><p>奇袭首轮攻击受惊舰 +20。距离 ≤ 半射程 +10，超过射程 −10，超过两倍射程不能开火。舰炮不触发正义之怒。行商浪人的卓越领袖可按条件为一名盟友提供一次 +10，请填在修正中。</p>'+showTable('8-10','机动行动')+showTable('8-11','扩展行动')+showTable('8-12','星舰暴击与灾难')+showTable('8-13','船员人口')+showTable('8-14','士气'),

@@ -224,12 +224,16 @@ function init(){
     '<a href="?system=roguetrader" '+(!naval?'aria-current="page"':'')+'>个人战</a><a href="?system=roguetrader&amp;mode=void" '+(naval?'aria-current="page"':'')+'>星舰战</a></div>'+
     '<small>'+(naval?'舰桥指令　 /　战略轮约 30 分钟':'探索者行动　 /　每轮约 5 秒')+'</small></div><div class="review warn" id="notice" role="status" hidden></div>');
   document.querySelector('aside h2').textContent=naval?'舰队先攻':'先攻序列';
-  if(naval)$('next').textContent='下一舰 →';
+  if(naval){
+    $('next').textContent='下一舰 →';
+    document.querySelector('.modes .switch').insertAdjacentHTML('afterend',btn('voidGuide','星舰战新手指南'));
+    $('voidGuide').onclick=()=>showRecord('星舰战怎么打？',game.quickStart());
+  }
   $('add').textContent=naval?'＋ 添加星舰':'＋ 添加角色';
   document.querySelector('aside .actions').insertAdjacentHTML('beforebegin','<div class="importer">'+btn('import',naval?'导入开卡器舰船':'导入开卡器角色','gold')+
     '<input id="cardFile" type="file" accept=".json,.txt,.md,.markdown" hidden><div class="hint">'+game.importHint+'</div></div>');
   document.querySelector('aside p').textContent=naval?'先攻为 1d10 加探测值十位。点舰名切换，箭头调整顺序。个人战与星舰战分别存档。':'先攻为 1d10 加敏捷加值。点选名字切换行动者，箭头调整顺序。导入后可在星舰战中选用探索者。';
-  document.body.insertAdjacentHTML('beforeend','<dialog id="reference"><div class="line"><h2 id="referenceTitle"></h2>'+btn('closeRef','关闭')+'</div><div id="referenceBody"></div></dialog>');
+  document.body.insertAdjacentHTML('beforeend','<dialog id="reference" aria-labelledby="referenceTitle"><div class="line"><h2 id="referenceTitle"></h2>'+btn('closeRef','关闭')+'</div><div id="referenceBody"></div></dialog>');
   $('closeRef').onclick=()=>$('reference').close();
   document.addEventListener('invalid',e=>{
     const section=e.target.closest('details');

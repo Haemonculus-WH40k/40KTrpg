@@ -5,6 +5,19 @@
 .rt .modes{margin:18px 0 0;padding-bottom:14px;border-bottom:1px solid var(--edge)}
 .rt .modes .switch a{min-width:115px;font-weight:600;text-align:center}
 .rt .modes small{letter-spacing:.12em}
+.rt #voidGuide{margin-right:auto;border-color:#97784b}
+.rt #referenceBody .cycle{padding:10px 14px;background:#192923;border-left:3px solid #739687;color:#e0e6cf}
+.rt .voidGuide ol{list-style:none;counter-reset:turnStep;margin:16px 0;padding:0}
+.rt .voidGuide li{counter-increment:turnStep;position:relative;padding-left:42px;margin-top:14px}
+.rt .voidGuide li::before{content:counter(turnStep,decimal-leading-zero);position:absolute;left:0;top:1px;color:var(--gold);font:18px Georgia,serif;border-bottom:1px solid #8f6947;padding:0 3px 3px}
+.rt #referenceBody .voidGuide li p{margin:3px 0;color:#ddd6c8}
+.rt .voidGuide .details{margin-bottom:0}
+@media(max-width:740px){
+  .naval .modes small{display:none}
+  .naval .modes .switch{width:auto;flex:1}
+  .naval .modes .switch a{min-width:0;flex:1;white-space:nowrap;text-align:center}
+  .rt #voidGuide{font-size:13px;padding:6px 9px}
+}
 .rt .unit,.rt .unit .name{grid-template-columns:minmax(0,1fr) auto}
 .rt .unit .name{grid-template-columns:36px minmax(0,1fr)}
 .rt .unit .cluster button{padding:4px 7px}
