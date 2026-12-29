@@ -366,12 +366,11 @@ def add_references(dest, hhc, terms):
     return hhc, changed, docs
 
 
-def front_page(base, pdf):
+def front_page(base):
     old = read(base/"index.html")
     volumes = old[old.index("<ol>"):old.index("</ol>")+5]
     volumes = volumes.replace('<li><a href="topic008.html">', '<li>'+link("kin.html", VOLUME)+'</li><li><a href="topic008.html">')
     assert volumes.count("<li>")==9
-    paths = "　·　".join(link(k+".html",SUBJECTS[k]) for k in ("kin-wych","kin-sky","kin-flesh","kin-incubus"))
     tables = "　·　".join(link("ref-"+n+".html",name) for n,_,name,_ in SUPPLEMENTS)
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="gb2312">
 <meta http-equiv="X-UA-Compatible" content="IE=9"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -379,11 +378,9 @@ def front_page(base, pdf):
 <div class="rt-mast"><div class="rt-kicker">ROGUE TRADER　 /　 VOLUME I–IX</div>
 <h1>行商浪人<span>整合v6.3</span></h1>
 <div class="rt-front-nav">{link("search.html","全文搜索")}　　{link("topic001.html","核心规则书")}　　{link("core-bookmark84.html","战斗动作")}</div></div>
-<div class="rt-arrival"><div class="rt-kicker">新增译本　 /　 耶利米 译</div>
-<h2>{link("kin.html",BOOK)}</h2><p>{paths}</p></div>
 <h2>分卷目录</h2>{volumes}
 <h2>核心书补表</h2><p>{tables}</p>
-<h2>整合说明</h2><p>本版以《行商浪人整合v2.0》为底稿，新增《{esc(pdf.name)}》。各卷保留原有译者与来源。三张补表依据《行商浪人》英文核心书（含 1.4 勘误）整理，中文原章可供对照。</p>
+<h2>整合说明</h2><p>行商浪人整合v6.3（6.3指GPT-6.3 Astra），提示词和中文翻译收集为卑微摇铃仆人耶利米，译者包括耶利米、向猫头鹰头猫投降、期待新团、铳、黑色、Hill Lampard、Owl's dirge、净尘、石盾人、Anne Nikonov、牛奶猫挥发肥、岩石贸易商、艾丽西亚的航道人、海棠落华等；部分来源未知或者愚蠢耶利米看漏了</p>
 </body></html>"""
 
 
@@ -423,7 +420,7 @@ def rebuild(base, dest, pdf):
     css = (ROOT/"tools"/"roguetrader_v63.css").read_text(encoding="utf-8-sig")
     grids = (ROOT/"tools"/"roguetrader_tables.css").read_text(encoding="utf-8-sig")
     write(dest/"style.css", read(base/"style.css").rstrip()+"\n"+css+WEAPON_CSS+grids)
-    write(dest/"index.html", front_page(base, pdf))
+    write(dest/"index.html", front_page(base))
     revised = fix_outline(base, dest)
     hhc, related, references = add_references(dest, read(base/"roguetrader.hhc"), terms)
     revised += related

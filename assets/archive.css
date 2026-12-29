@@ -45,7 +45,7 @@ nav .active:after{content:"";height:2px;background:#d9aa64;box-shadow:0 -2px 12p
 .overline i,.section-heading i{height:1px;width:44px;background:linear-gradient(90deg,transparent,#d59e56);position:relative}
 .overline i:last-child{transform:scaleX(-1)}
 .overline i:after,.section-heading i:after,.section-heading i:before{content:"";position:absolute;height:6px;width:6px;background:#d6ab6e;right:0;top:50%;transform:translateY(-50%) rotate(45deg)}
-h1{width:fit-content;line-height:1.18;font-size:clamp(49px,4.7vw,75px);letter-spacing:.09em;margin:16px 0 27px;color:#ffe7bc;background:linear-gradient(#fffae5 5%,#f7ddb0 65%,#dbab65);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 5px #000b)}
+h1{width:fit-content;line-height:1.18;font-size:clamp(43px,4.14vw,70px);letter-spacing:.065em;margin:16px 0 27px;color:#ffe7bc;background:linear-gradient(#fffae5 5%,#f7ddb0 65%,#dbab65);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 5px #000b)}
 .bar{width:min(540px,100%);display:flex;align-items:center;background:#100f0df5;border:1px solid #c4995f;box-shadow:0 4px 14px #0006,inset 0 0 16px #0009;min-height:54px;padding:3px}
 .bar:focus-within{border-color:#f6d699;box-shadow:0 0 12px #d7a05245}
 .bar .icon{margin:0 14px;color:#d2b079;width:21px;height:21px}
@@ -101,6 +101,8 @@ h3 sup{display:inline-block;vertical-align:top;padding:1px 4px 0;border:1px soli
 .studio p{padding:2px 22px;border-left:1px solid #826139;color:#cebea7;font-size:14px}
 .studio strong{margin-left:auto;min-width:146px;letter-spacing:.06em;justify-content:center;align-self:center;height:44px;gap:10px;font-size:16px;color:#f3d295;background:linear-gradient(#482c18,#332114);border:1px solid #b68a4e;box-shadow:inset 0 0 0 3px #24170f,inset 0 0 0 4px #88633780}
 footer{border-top:1px solid #463622;padding:22px 0 32px;font-size:13px;color:#b1a18b;justify-content:space-between;gap:12px}
+h1 span{font-family:"Times New Roman",serif;font-size:1.04em;letter-spacing:.015em;margin:0 .08em;vertical-align:.035em}
+footer small{font-size:12px;line-height:1.85;text-wrap:pretty}
 footer img{opacity:.65}
 /* Reference windows */
 body:has(dialog[open]){overflow:hidden}
@@ -154,7 +156,7 @@ mark{color:#ffdc8b;background:#8f421a70}
   .hero:after{background:linear-gradient(0deg,#0b0806f5,#0e09086e 66%,transparent),linear-gradient(90deg,#100b09ad,transparent)}
   .hero .wrap{padding:88px 0 32px}
   .overline{font-size:11px;letter-spacing:.14em;gap:10px}.overline i{width:25px}
-  h1{font-size:clamp(34px,10vw,52px);margin:12px 0 22px}
+  h1{font-size:clamp(22px,7.65vw,50px);margin:12px 0 22px}
   .bar{min-height:48px;max-width:100%}.bar .icon{margin:0 10px;width:18px}.bar input{font-size:14px}
   .bar button{width:70px;font-size:16px}kbd{display:none}
   .quick{font-size:12px;margin-top:8px}.quick span{margin-right:15px}.quick button+button:before{margin:0 9px}
@@ -168,7 +170,7 @@ mark{color:#ffdc8b;background:#8f421a70}
   .studio .studio-name h2{font-size:20px}.studio-name span{font-size:9px}
   .studio img{width:54px;height:58px}.studio strong{font-size:14px;gap:4px;min-width:104px;height:38px}
   .studio p{border:0;border-top:1px solid #795331;padding:10px 2px 0;grid-column:1/-1;grid-row:2}
-  footer{flex-direction:column;gap:4px;padding:16px 0 22px;font-size:12px}footer img{order:-1}
+  footer{flex-direction:column;gap:4px;padding:16px 0 22px;font-size:12px}footer small{text-align:center}footer img{order:-1}
   #again{margin:12px}.dialog-top{padding:9px 13px}#filters{padding:0 12px;gap:5px;flex-wrap:wrap}
   #filters button{font-size:12px;padding:6px}.scroll{padding:0 12px 12px}#status{padding:8px 12px}
 }

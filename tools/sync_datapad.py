@@ -11,11 +11,9 @@ BRIDGE = """
   if (!standalone) {
     const rail = document.getElementById('rail');
     const links = document.createElement('div');
-    links.style.cssText = 'display:flex;justify-content:space-around;font-size:13px;padding:2px 0 12px';
+    links.className = 'portalLinks';
     links.innerHTML = '<a href="index.html">‹ 首页</a><a href="darkheresy/index.html" target="_blank" rel="noopener">规则书</a><a href="tables/index.html?system=darkheresy" target="_blank" rel="noopener">规则速查</a>';
-    const insert = () => { if (!links.isConnected) rail.prepend(links); };
-    insert();
-    new MutationObserver(insert).observe(rail, {childList: true});
+    rail.querySelector('.brand').after(links);
   }
   if (location.protocol !== 'file:') {
     const explain = event => {

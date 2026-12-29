@@ -86,13 +86,26 @@ window.RTRail=(()=>{
       const b=e.target.closest('[data-action]');if(!b)return;
       const u=find(b.closest('article').dataset.id);
       if(b.dataset.action==='edit')return edit(u);
-      if(u.id!==state.actor)change(()=>{state.actor=u.id;});
-      navigate(home());
+      if(chooseActor(u))navigate(home());
     };
   }
+  // Mirror the left initiative list when a narrow screen hides it.
+  function compactOrder(){
+    const strip=$('rtMiniOrder');
+    strip.hidden=!state.units.length;
+    strip.innerHTML=state.units.map(u=>'<button data-actor="'+u.id+'" aria-pressed="'+(state.actor===u.id)+'" title="'+esc(u.name)+'">'+
+      '<b>'+u.init+'</b><span>'+esc(u.name)+'</span></button>').join('');
+    revealActor();
+  }
+  function revealActor(){
+    const box=$('rtMiniOrder'),selected=box.querySelector('[aria-pressed=true]');
+    if(!box.clientWidth||!selected)return;
+    const gap=selected.offsetLeft-box.scrollLeft;
+    if(gap<0||gap+selected.offsetWidth>box.clientWidth)box.scrollLeft=selected.offsetLeft-(box.clientWidth-selected.offsetWidth)/2;
+  }
   function refresh(){
-    const u=active(), host=$('rt-'+current);
-    $('rtActor').textContent=u?u.name:'等待部署';
+    const host=$('rt-'+current);
+    if(current===home())compactOrder();
     $('shipLinks')?.querySelectorAll('button').forEach(b=>b.disabled=!$(b.dataset.jump)?.childElementCount);
     if(isDW)DWCombat.status();
     if(!host)return;
@@ -151,7 +164,7 @@ window.RTRail=(()=>{
       if(a&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
         if(sea(a.dataset.view)===naval){
           e.preventDefault();navigate(a.dataset.view);
-        }else if(($('apply')||$('pending'))&&!confirm('切换个人战与舰战会丢弃本次未确认的攻击预览。继续吗？')){
+        }else if(!canLeavePreview('切换个人战与舰战')){
           e.preventDefault();
         }else toggleMenu(false);
       }
@@ -166,7 +179,14 @@ window.RTRail=(()=>{
     $('logs').closest('.panel').id='rtHistory';
     const panels=[queue(),'dice','powers',...(isDW?['solo','squad','horde']:[]),...(naval?[]:['map','critical','psy','fear'])];
     $('combat').insertAdjacentHTML('afterend','<div id="rtExtra">'+panels.map(k=>'<section class="panel" data-panel="'+k+'" id="rt-'+k+'"></section>').join('')+'</div>');
-    document.querySelector('.columns').insertAdjacentHTML('beforebegin','<div id="rtShortcut"><strong id="rtActor"></strong><div class="cluster">'+btn('rtJoin','添加')+btn('rtImport','导入')+btn('rtOrder',naval?'舰队先攻':'先攻与状态')+'</div></div>');
+    document.querySelector('.columns').insertAdjacentHTML('beforebegin','<div id="rtShortcut"><div id="rtMiniOrder" role="group" aria-label="先攻顺序，点选切换行动者"></div><div class="cluster">'+btn('rtJoin','添加')+btn('rtImport','导入')+btn('rtOrder',naval?'舰队先攻':'先攻与状态')+'</div></div>');
+    $('rtMiniOrder').onclick=e=>{
+      const item=e.target.closest('[data-actor]');
+      if(!item)return;
+      const byKeyboard=e.detail===0;
+      if(chooseActor(find(item.dataset.actor))&&byKeyboard)$('rtMiniOrder').querySelector('[aria-pressed=true]')?.focus();
+    };
+    window.addEventListener('resize',revealActor);
     $('rtJoin').onclick=()=>$('add').click();
     $('rtImport').onclick=()=>$('import').click();
     $('rtOrder').onclick=()=>navigate(queue());

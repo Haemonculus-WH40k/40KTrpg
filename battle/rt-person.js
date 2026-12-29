@@ -23,13 +23,13 @@ const Personal=(()=>{
   function blank(){
     return {id:0,name:'',career:'',master:'',role:'',home:'',init:0,bonus:0,ag:30,bs:30,ws:30,s:30,t:30,int:30,per:30,wp:30,fel:30,sb:3,tb:3,dodge:15,
       hp:12,max:12,fate:0,maxFate:0,head:0,arm:0,body:0,leg:0,cover:0,covered:['body','leg'],talents:[],skills:[],traits:[],powers:[],skillTotals:{},
-      used:0,attacked:false,reacted:false,allout:false,guarded:false,defensive:false,leader:false,aim:0,reactionUsed:[],selected:0,
+      used:0,attacked:false,reacted:false,allout:false,guarded:false,defensive:false,leader:false,aim:0,reactionUsed:[],selected:0,focusId:0,
       weapons:[profile('自动枪'),profile('小刀')].map(sanitize)};
   }
   function normalize(raw={}){
     const u=blank();
     for(const [k,v] of Object.entries(u)){
-      if(typeof v==='number')u[k]=int(raw[k],v,k==='hp'?-99999:['bonus','init'].includes(k)?-99:0,k==='id'?1e9:9999);
+      if(typeof v==='number')u[k]=int(raw[k],v,k==='hp'?-99999:['bonus','init'].includes(k)?-99:0,['id','focusId'].includes(k)?1e9:9999);
       if(typeof v==='string')u[k]=clean(raw[k]);
       if(typeof v==='boolean')u[k]=!!raw[k];
     }
@@ -213,6 +213,12 @@ const Personal=(()=>{
 
 
   function attackForm(u,w,others){
+    // Keep temporary target defences when switching weapons, never write them to the character card.
+    const selected=others.find(o=>o.id===u.focusId)||others[0];
+    const prior=num('target')===selected.id?{
+      tb:str('tb'),cover:str('cover'),preset:str('coverPreset'),grit:yes('grit'),
+      covered:['head','body','arm','leg'].filter(k=>yes('cv'+k))
+    }:null;
     const options=w.melee?['melee','charge','allout','guarded','called']:['single','semi','full','called'].filter(k=>w[k==='called'?'single':k]);
     if(!options.length){
       $('attackBox').innerHTML='<p class="warn">没有可用攻击方式。请在「属性与装备」中允许单发或设置连射发数。</p>';
@@ -234,7 +240,7 @@ const Personal=(()=>{
     if(w.category==='手枪')ranges.push(['engaged','手枪近战 +0']);
     const aimChoices=/不精准|不精确|inaccurate/i.test(w.qualities)?[[0,'不精准 · 无加值']]:[[0,'未瞄准'],[10,'已瞄准 +10'],[20,'已瞄准 +20']];
     $('attackBox').innerHTML='<form id="attack">'+grid(pick('mode','02　攻击方式',options.map(k=>[k,modes[k][0]+' '+sign(modes[k][1])+' · '+(cost(u,k)===2?'全':'半')+'动作']),null,'double')+
-      pick('target','03　攻击目标',others.map(o=>[o.id,o.name+' · '+o.hp+' 承伤']),others[0].id,'double')+
+      pick('target','03　攻击目标',others.map(o=>[o.id,o.name+' · '+o.hp+' 承伤']),selected.id,'double')+
       pick('defense','目标反应',[],null)+field('tb','目标 TB',0)+
       (w.melee?'':pick('range','距离修正',ranges,0))+
       pick('aim','瞄准加值',aimChoices,0)+
@@ -263,11 +269,11 @@ const Personal=(()=>{
       const selected=str('defense');
       $('defense').innerHTML=opts(defense(target(),w,yes('override'),num('stanceMod')>=20),selected);
     }
-    function refreshTarget(){
+    function refreshTarget(draft){
       const t=target();
-      $('tb').value=t.tb;$('cover').value=t.cover;$('coverPreset').value=0;
-      $('grit').checked=has(t,/硬茬|True Grit/i);
-      for(const k of ['head','body','arm','leg'])$('cv'+k).checked=t.covered.includes(k);
+      $('tb').value=draft?.tb??t.tb;$('cover').value=draft?.cover??t.cover;$('coverPreset').value=draft?.preset??0;
+      $('grit').checked=draft?.grit??has(t,/硬茬|True Grit/i);
+      for(const k of ['head','body','arm','leg'])$('cv'+k).checked=(draft||t).covered.includes(k);
       refreshDef();
     }
     function refreshMode(){
@@ -320,13 +326,17 @@ const Personal=(()=>{
         (target().allout?' · 对手全力攻击后不可防御':target().reacted?' · 基础反应已用':'');
     }
     $('attack').oninput=e=>{
-      if(e.target.id==='target')refreshTarget();
+      if(e.target.id==='target'){
+        u.focusId=num('target');save();
+        $('defense').value='none';$('defRoll').value='';$('defMod').value=0;
+        refreshTarget();
+      }
       if(['override','stanceMod'].includes(e.target.id))refreshDef();
       if(e.target.id==='mode')refreshMode();
       if(e.target.id==='coverPreset')$('cover').value=num('coverPreset');
       update();
     };
-    refreshTarget();refreshMode();update();
+    refreshTarget(prior);refreshMode();update();
     $('attack').onsubmit=e=>{
       e.preventDefault();
       if($('roll').disabled||!$('attack').reportValidity())return;

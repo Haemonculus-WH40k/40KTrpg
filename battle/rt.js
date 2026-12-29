@@ -206,7 +206,18 @@ function edit(original,imported=false,warnings=[]){
   };
   $('unit').showModal();$('unit').scrollTop=0;
 }
+function canLeavePreview(action){
+  return !($('apply')||$('pending'))||confirm(action+'会丢弃尚未确认的攻击预览。继续吗？');
+}
+function chooseActor(u){
+  if(!u)return false;
+  if(u.id===state.actor)return true;
+  if(!canLeavePreview(naval?'切换星舰':'切换行动者'))return false;
+  change(()=>{state.actor=u.id;});
+  return true;
+}
 function next(){
+  if(!canLeavePreview('结束回合'))return;
   if(naval&&!active().moved&&!confirm('本舰尚未机动。仅在已线下处理或无法行动时跳过，继续吗？'))return;
   change(()=>{
     const i=state.units.indexOf(active())+1;
@@ -216,6 +227,7 @@ function next(){
   });
 }
 function order(roll){
+  if(!canLeavePreview('重新排列先攻'))return;
   change(()=>{
     const ties=new Map();
     for(const u of state.units) {
@@ -279,8 +291,9 @@ function init(){
     const b=e.target.closest('button');if(!b)return;
     const u=find(b.closest('.unit').dataset.key),action=b.dataset.act;
     if(action==='edit')return edit(u);
+    if(action==='choose')return chooseActor(u);
+    if(!canLeavePreview('调整先攻顺序'))return;
     change(()=>{
-      if(action==='choose'){state.actor=u.id;return;}
       const i=state.units.indexOf(u);
       state.units.splice(i,1);state.units.splice(i+(action==='up'?-1:1),0,u);
     });

@@ -37,7 +37,8 @@ window.DWCombat=(()=>{
     u.parry=int(raw.parry,u.ws,0,200);
     u.dodge=int(raw.dodge,marine?u.ag:Math.floor(u.ag/2),0,200);
     for(const k of ['head','arm','leg','body'])u[k]=int(raw[k],marine?(k==='body'?10:8):2,0,200);
-    for(const k of ['leftArm','rightArm','leftLeg','rightLeg','bodyTB'])if(raw[k]!=null&&raw[k]!=='')u[k]=int(raw[k],0,0,200);
+    // Editors merge into the live unit. An omitted key would retain its old override.
+    for(const k of ['leftArm','rightArm','leftLeg','rightLeg','bodyTB'])u[k]=raw[k]==null||raw[k]===''?null:int(raw[k],0,0,200);
     const ws=Array.isArray(raw.weapons)?raw.weapons:raw.gun?legacy(raw):[weapon(0),weapon(21)];
     u.weapons=ws.map(normalizeWeapon);u.selected=int(raw.selected,0,0,Math.max(0,ws.length-1));
     return DWHorde.normalize(u);

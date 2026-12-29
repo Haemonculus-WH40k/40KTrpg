@@ -121,8 +121,20 @@ window.DWAttack=(()=>{
       $('fire').disabled=!!x.block;
     }
     form.oninput=e=>{
-      if(e.target.id==='weapon')setModes();
-      if(['target','weapon'].includes(e.target.id))config();
+      if(e.target.id==='weapon'){
+        // The same target keeps the GM's defence overrides across a weapon change.
+        const ids=['tb','cover','apMod','dwSize','grit','ignoreBodyTB',...sides.map(([side])=>'cover_'+side)];
+        const previous=ids.map($).filter(Boolean);
+        setModes();config();
+        for(const field of previous){
+          const input=$(field.id);
+          if(!input)continue;
+          if(field.type==='checkbox')input.checked=field.checked;
+          else input.value=field.value;
+        }
+      }else if(e.target.id==='target'){
+        u.target=num('target');save();config();
+      }
       refresh();
     };
     form.onsubmit=e=>{

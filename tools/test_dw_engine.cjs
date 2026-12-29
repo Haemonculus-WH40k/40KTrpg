@@ -60,3 +60,16 @@ test('Published tables use English action costs and include Perils 83',()=>{
     assert.equal(rows('actions').find(r=>r[0].includes(name))[1],cost);
   assert.ok(rows('perils').some(r=>r[0]==='83-86'));
 });
+test('clearing armour or body TB in the editor removes overrides in-place and on reload',()=>{
+  require('../battle/dw-horde.js');
+  require('../battle/battle.js');
+  Object.assign(globalThis,{E,D:DWData,clean:(v,n=100)=>String(v??'').trim().slice(0,n),
+    int:(v,d=0,min=-9999,max=9999)=>v!==''&&Number.isFinite(+v)?Math.min(max,Math.max(min,Math.trunc(+v))):d});
+  const u=DWCombat.normalize({id:1,kind:'marine',arm:6,leg:7,tb:8,leftArm:10,rightArm:9,leftLeg:8,rightLeg:11,bodyTB:12});
+  const defence=v=>[v.leftArm??v.arm,v.rightArm??v.arm,v.leftLeg??v.leg,v.rightLeg??v.leg,v.bodyTB??v.tb];
+  assert.deepEqual(defence(u),[10,9,8,11,12]);
+  // rt.js applies an edit to the live unit so existing references remain valid.
+  Object.assign(u,DWCombat.normalize({...u,leftArm:null,rightArm:0,leftLeg:'',rightLeg:null,bodyTB:null}));
+  assert.deepEqual(defence(u),[6,0,7,7,8]);
+  assert.deepEqual(defence(DWCombat.normalize(JSON.parse(JSON.stringify(u)))),[6,0,7,7,8]);
+});

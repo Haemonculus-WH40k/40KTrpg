@@ -53,7 +53,13 @@ body.rt{--rail:202px;--gold:#e4be82;padding-left:var(--rail);background:radial-g
   .rt .columns:not(.overview){grid-template-columns:minmax(0,1fr)}
   .rt .columns:not(.overview) aside{display:none}
   #rtShortcut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
-  #rtShortcut strong{overflow-wrap:anywhere;color:#f0ce9b}
+  #rtMiniOrder{display:flex;position:relative;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-snap-type:x proximity}
+  #rtShortcut #rtMiniOrder button{display:flex;align-items:center;gap:7px;flex:none;max-width:min(220px,68vw);scroll-snap-align:start;background:var(--input);color:var(--ink);border-color:var(--edge)}
+  #rtMiniOrder b{font:600 17px Georgia,serif;color:var(--gold)}
+  #rtMiniOrder span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rtShortcut #rtMiniOrder button[aria-pressed=true]{background:var(--selected);border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+  #rtShortcut #rtMiniOrder button:focus-visible{outline-offset:-3px}
+  #rtShortcut #rtMiniOrder button:hover{border-color:var(--gold)}
   #rtShortcut .cluster{flex-shrink:0;gap:6px}
   #rtShortcut button,.rtStatus button{padding:6px 8px;min-height:34px;font-size:13px}
   .rt .overview .unit .cluster{grid-column:1/-1}
@@ -89,7 +95,7 @@ body.rt{--rail:202px;--gold:#e4be82;padding-left:var(--rail);background:radial-g
   .rt .overview .unit .cluster{grid-column:1/-1}
   .rt .panel{padding:13px}
   #rtShortcut{flex-wrap:wrap}
-  #rtShortcut strong{display:none}
+  #rtMiniOrder{width:100%;order:2}
   #rtShortcut .cluster{width:100%}
   #rtShortcut button{flex:1}
   #rtShortcut button:last-child{flex:1.5}

@@ -335,28 +335,31 @@ const Space=(()=>{
       if(area.reason)return {reason:area.reason};
       const gunner=cu.find(c=>c.id===num('gunner'+i));
       const talent=tactician(gunner);
-      const bonus=talent+(u.newHeading?-20:0)+(str('locked')===String(i)?u.lock:0)+v.evasion+num('fireMod'+i);
-      return {v,w,i,talent,gunner,order:num('order'+i),...area,...E.voidShot(u,w,area.distance,num('gunBS'+i),bonus,roll)};
+      const lock=str('locked')===String(i)?u.lock:0;
+      const bonus=talent+(u.newHeading?-20:0)+lock+v.evasion+num('fireMod'+i);
+      return {v,w,i,talent,lock,gunner,order:num('order'+i),...area,...E.voidShot(u,w,area.distance,num('gunBS'+i),bonus,roll)};
     }
     function update(e){
       $('consequence').innerHTML='';
       let count=0,invalid=false;
+      const unusedLock=str('locked')!==''&&!num('aimAt'+str('locked'));
       for(const m of mounts){
         const {i}=m;
         if(e?.target.id==='gunner'+i)$('gunBS'+i).value=officerSkill(u,'gunner'+i,'bs',cu);
         const a=check(m,1);
         for(const key of ['gunner','gunBS','fireMod','fireRoll','order'])$(key+i).disabled=!a;
         $('aimInfo'+i).textContent=!a?'本轮不发射':a.reason||
-          '命中 ≤ '+a.target+(a.talent?'　虚空战术家 +10':'')+(u.newHeading?'　新航向 −20':'')+'　射程 '+sign(a.shift)+'　目标规避 '+sign(a.v.evasion)+'　命中'+arcName(a.facing)+' · 装甲 '+a.armor+' · 盾 '+a.v.shields;
+          '命中 ≤ '+a.target+(a.lock?'　锁定 +'+a.lock:'')+(a.talent?'　虚空战术家 +10':'')+(u.newHeading?'　新航向 −20':'')+'　射程 '+sign(a.shift)+'　目标规避 '+sign(a.v.evasion)+'　命中'+arcName(a.facing)+' · 装甲 '+a.armor+' · 盾 '+a.v.shields;
         if(a?.reason)invalid=true;
         if(a)count++;
       }
-      $('fireNow').disabled=invalid||!count;
-      $('fireStatus').textContent=invalid?'请调整射界外、超程或离线的武器':count?'发射 '+count+' 组武器 · 留空自动投骰':'请选择可射击的目标';
+      $('fireNow').disabled=invalid||unusedLock||!count;
+      $('fireStatus').textContent=unusedLock?'获得锁定加值的舰炮已停火。请重新分配锁定或选择「不使用」。':invalid?'请调整射界外、超程或离线的武器':count?'发射 '+count+' 组武器 · 留空自动投骰':'请选择可射击的目标';
     }
     $('fire').oninput=update;update();
     $('fire').onsubmit=e=>{
       e.preventDefault();
+      if($('fireNow').disabled)return;
       const fire=mounts.map(m=>check(m,num('fireRoll'+m.i)||die())).filter(Boolean).sort((a,b)=>a.order-b.order);
       if(!fire.length||fire.some(a=>a.reason))return;
       for(let i=0;i<fire.length;i++){
@@ -404,7 +407,7 @@ const Space=(()=>{
         (g.crit?field('critical'+id,'暴击 d5',die(5),1,5):'')+field('gunAdj'+id,'伤害修正',0,-999,999))+
         '<div id="damageOut'+id+'"></div></div>';
     }
-    for(const a of attacks)a.report=a.hits.map(h=>h.w.name+' '+resultText(h)+' · '+h.hits+' 中，盾挡 '+h.blocked+(h.crit?' · 暴击':'')).join('　');
+    for(const a of attacks)a.report=a.hits.map(h=>h.w.name+(h.lock?' 锁定 +'+h.lock:'')+' '+resultText(h)+' · '+h.hits+' 中，盾挡 '+h.blocked+(h.crit?' · 暴击':'')).join('　');
     $('consequence').innerHTML='<form id="pending"><div class="line sub"><h2>损伤预览</h2>'+btn('hold','取消射击')+'</div>'+
       attacks.map(({v,groups,report})=>'<h3>'+esc(v.name)+'</h3><p>'+esc(report)+'</p>'+groups.map(section).join('')+
         '<strong id="loss'+v.id+'"></strong>').join('')+
@@ -445,6 +448,7 @@ const Space=(()=>{
         a.summary='耐久 '+v.hp+' → '+result.hp+'　船员 '+v.crew+' → '+result.crew+'　士气 '+v.morale+' → '+result.morale;
         $('loss'+v.id).textContent=valid?a.summary:'请核对伤害骰点';
       }
+      $('commitFire').disabled=!valid;
       return valid;
     }
     $('pending').oninput=calculate;calculate();

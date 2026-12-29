@@ -1,4 +1,4 @@
-# 帝国跑团档案馆 · 40K TRPG
+# 战锤40,000跑团档案馆 · 40K TRPG
 
 [进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
 
@@ -12,7 +12,7 @@
 
 ## 上桌使用
 
-- **黑暗异端 1e**　支持手动建单位、导入角色、先攻、攻击结算、战术地图和 [灵能速查](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html?ref=powers)。[DH 角色卡模板 V3.72.xlsx](darkheresy/downloads/DH角色卡模板V3.72.xlsx) 可直接导入。首页的「离线资源」提供单文件数据板，英文页码链接需要在 HTML 旁放置自己的 `PDF原文` 文件夹。
+- **黑暗异端 1e**　支持手动建单位、导入角色、先攻、攻击结算、战术地图和 [灵能速查](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html?view=powers)。侧栏的灵能速查收录 82 项一版核心灵能，可按学派、动作与维持条件筛选。点星标收藏，或在攻击和检定页用速查弹窗。查完返回原页会保留手填骰点。[DH 角色卡模板 V3.72.xlsx](darkheresy/downloads/DH角色卡模板V3.72.xlsx) 可直接导入。首页的「离线资源」提供单文件数据板，英文页码链接需要在 HTML 旁放置自己的 `PDF原文` 文件夹。
 - **死亡守望**　v6.3 核心采用短人工匠译本，含十四章与预设剧本。新版还收录《战斗仪式》两章、《失落灵魂之舟》、阿克戎斯突出部、战团与混沌势力等中文资料。参见[来源与原文疑点](deathwatch/index.html?doc=about.html)及[构建说明](tools/deathwatch.md)。
 - **[死亡守望战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch)**　可直接使用演练队伍，或点「新遭遇」导入开卡器的 DW JSON、TXT 或 MD。TXT / MD 带有最终属性和能力说明。JSON 草稿没有记录的临时掷骰与改装请按提示核对。选行动者、武器、攻击方式和目标，预览时可以逐击改骰，确认后扣弹、应用伤害或规模损失。
   - [单人模式](battle/?system=deathwatch&view=solo)按战团和等级显示能力。[小队与凝聚力](battle/?system=deathwatch&view=squad)可指定队长、宣誓、核对支援范围、集结与发动战术。队长从这里处理待抵御的凝聚力损害。战术地图可提供距离，也能手填。
@@ -27,6 +27,8 @@
 - **行商浪人 v6.3**　新增[《黑暗亲族》](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/?doc=kin.html)，重排跨页表格和分组表头，补齐职业晋升、灵能及致命伤等漏项。表 6-2、6-3 和 9-11 另附独立速查。[校对记录与重建说明](roguetrader/docs/行商浪人整合v6.3_校对记录.md)列出来源和需 GM 裁定的原稿分歧。
 - **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。三套规则共用同一个文书局。
 
+手机上可横滑先攻序列切换角色或星舰。点名字只切换行动者，点「下一位」或「下一舰」才会推进回合。DW 和 RT 对同一目标换武器时会保留临时 TB、掩体设置，切换目标后按新目标资料重新填写。
+
 战斗存档、收藏及文书草稿保存在当前浏览器，旧站的数据不会自动迁移。文书的本地草稿含未遮盖的原文，在共用设备上使用后可点「清空草稿」。
 
 ## 维护
@@ -37,6 +39,7 @@
 - 死亡守望的角色导入、攻击、小队与集群规则可用 `node --test tools/test_dw_import.cjs tools/test_dw_engine.cjs tools/test_dw_squad.cjs tools/test_dw_horde.cjs tools/test_dw_chapters.cjs tools/test_dw_powers.cjs tools/test_rt_powers.cjs` 检查。
 - 行商浪人武器与舰战用表由 `python tools/build_rt_battle.py` 从本站手册生成，需要 lxml。用 `node --test tools/test_rt_import.cjs tools/test_void_import.cjs tools/test_rt_engine.cjs` 运行模拟开卡器档案和规则回归测试。
 - 更新手册后，使用安装了 lxml 的 Python 运行 `python tables/build.py`，从当前站点正文、审判庭数据板与 `tables/rt-supplement.json` 重建各规则的战斗速查。请同时核对跨页表格、缺项提示与战斗终端直接引用的表格编号。
+- 安装 Node.js、Playwright 和 Chrome 后，可运行 `node tools/check_battle_ui.cjs`，检查首页窄屏标题、三个终端的先攻与灵能、切换武器和星舰战伤害预览。测试读取本地文件，不需要启动网站。
 - `python tools/sync_datapad.py <原始单文件路径>` 同步新版审判庭数据板，添加站点导航和在线英文资料提示，保留离线能力。
 - [行商浪人 v1.0 对比审计与优化实施方案](roguetrader/docs/行商浪人整合v1.0_对比审计与优化实施方案.md)
 

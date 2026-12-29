@@ -71,7 +71,7 @@
   const powersURL = "../battle/index.html?system="+system+"&view=powers";
   {
     const powers = el("a", "灵能速查");
-    powers.href = system==="darkheresy" ? "../forthefalsegod.html?ref=powers" : powersURL;
+    powers.href = system==="darkheresy" ? "../forthefalsegod.html?view=powers" : powersURL;
     $("combat").before(powers);
   }
   $("q").value = params.get("q") || "";

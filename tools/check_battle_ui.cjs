@@ -1,0 +1,151 @@
+// Run with Node, Playwright and Chrome. All archive requests use the working tree.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const root = path.resolve(__dirname, '..');
+const base = 'https://archive.invalid/40KTrpg/';
+
+async function check(browser) {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 850 } });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (!url.href.startsWith(base)) return route.abort();
+    const local = decodeURIComponent(url.pathname.slice('/40KTrpg/'.length));
+    const file = path.resolve(root, local + (url.pathname.endsWith('/') ? 'index.html' : ''));
+    assert.ok(file.startsWith(root + path.sep));
+    await route.fulfill({ path: file });
+  });
+  const resize = async width => {
+    await page.setViewportSize({ width, height: 800 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url()+' at '+width);
+  };
+  const goto = url => page.goto(base + url);
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  await goto('');
+  assert.equal(await page.textContent('h1'), '战锤40,000跑团档案馆');
+  for (const width of [1366, 741, 390, 320]) {
+    await resize(width);
+    assert.ok(await page.locator('h1').evaluate(el => el.offsetHeight < 1.5 * parseFloat(getComputedStyle(el).lineHeight)));
+  }
+
+  await resize(1366);
+  await goto('forthefalsegod.html');
+  await click('试用示例战斗');
+  await page.click('.targetDeck .troop');
+  await page.fill('#qDie','37');
+  await click('灵能速查');
+  const rows = page.locator('#desk-powerMatches tr');
+  assert.equal(await rows.count(),82);
+  await page.fill('#desk-powerQuery','Fire Bolt');
+  assert.equal(await rows.count(),1);
+  await page.click('#desk-powerMatches .powerStar');
+  await page.click('#desk-powerClear');
+  await page.click('#desk-powerOnly');
+  assert.equal(await rows.getAttribute('data-power'),'fireBolt');
+  await click('灵能现象表');
+  await page.click('[data-ref="powers"]');
+  await page.click('#powerOnly');
+  assert.equal(await page.locator('#powerMatches tr').count(),1);
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('[id]')].every(el => document.getElementById(el.id) === el)));
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  assert.equal(await page.inputValue('#qDie'),'37');
+  await resize(320);
+  await page.click('#menu');
+  await click('灵能速查');
+  assert.equal(await rows.count(),1);
+  await click('返回攻击结算');
+  assert.equal(await page.inputValue('#qDie'),'37');
+  await goto('forthefalsegod.html?view=powers');
+  await page.click('#desk-powerOnly');
+  assert.equal(await rows.count(),1);
+  await goto('forthefalsegod.html?ref=powers');
+  assert.equal(await page.locator('#codex[open] #powerMatches tr').count(),82);
+
+  for (const system of ['deathwatch','roguetrader','roguetrader&mode=void']) {
+    const naval = system.includes('void');
+    await resize(1366);
+    await goto('battle/?system='+system);
+    await page.waitForSelector('#stage');
+    const left = await page.locator('aside').boundingBox();
+    assert.ok(left.x + left.width <= (await page.locator('#combat').boundingBox()).x);
+    if (system === 'roguetrader') {
+      await page.evaluate(() => {
+        const bot = { ...structuredClone(state.units[1]), name:'第三人', id:state.nextId++ };
+        state.units.push(bot);
+        render();
+      });
+    }
+    await resize(390);
+    const list = page.locator('#rtMiniOrder button');
+    assert.equal(await list.count(),await page.locator('#roster .unit').count());
+    if (!naval) {
+      const dw = system === 'deathwatch';
+      const target = dw ? '6' : '3';
+      await page.selectOption('#target',target);
+      await page.fill('#tb','8');
+      await page.fill('#cover','4');
+      await page.selectOption('#weapon','1');
+      await page.selectOption('#weapon','0');
+      for (const [key,value] of [['target',target],['tb','8'],['cover','4']]) {
+        assert.equal(await page.inputValue('#'+key),value,key);
+      }
+      await page.fill(dw ? '#attackRoll' : '#toHit','15');
+      await page.click(dw ? '#fire' : '#roll');
+    } else {
+      await page.click('#execute');
+      await page.evaluate(() => { active().lock=10; render(); });
+      await page.selectOption('#locked','0');
+      await page.selectOption('#aimAt0','');
+      assert.ok(await page.isDisabled('#fireNow'));
+      await page.selectOption('#aimAt0','2');
+      await page.fill('#fireRoll0','24');
+      await page.fill('#fireRoll1','36');
+      await page.click('#fireNow');
+      await page.fill('#damage0_0','0 6');
+      assert.ok(await page.isDisabled('#commitFire'));
+      await page.fill('#damage0_0','6 6');
+      assert.ok(await page.isEnabled('#commitFire'));
+    }
+    const pending = naval ? '#pending' : '#apply';
+    await list.first().click();
+    assert.ok(await page.isVisible(pending));
+    let warning='';
+    page.once('dialog', async d => { warning = d.message(); await d.dismiss(); });
+    await list.last().click();
+    assert.match(warning,/预览/);
+    assert.ok(await page.isVisible(pending));
+    page.once('dialog', d => d.accept());
+    await list.last().click();
+    assert.equal(await list.last().getAttribute('aria-pressed'),'true');
+    assert.ok(!await page.isVisible(pending));
+    await resize(320);
+    await page.click('#rtMenu');
+    await page.click('[data-view="powers"]');
+    await page.waitForSelector('#powerSearch');
+  }
+  await page.unroute('**/*');
+  // A local copy in /40KTrpg/ keeps the portal links. A downloaded file stands alone.
+  const fs = require('node:fs/promises');
+  const dir = await fs.mkdtemp(path.join(require('node:os').tmpdir(),'datapad-'));
+  const file = path.join(dir,'forthefalsegod.html');
+  await fs.copyFile(path.join(root,'forthefalsegod.html'),file);
+  try {
+    await page.goto(pathToFileURL(file).href+'?view=powers');
+    assert.equal(await rows.count(),82);
+    assert.equal(await page.locator('.portalLinks').count(),0);
+  } finally {
+    await fs.unlink(file);
+    await fs.rmdir(dir);
+  }
+  assert.deepEqual(errors,[]);
+}
+(async () => {
+  const browser = await chromium.launch({ channel:'chrome', headless:true });
+  try { await check(browser); console.log('Archive, DH, DW, RT and void combat passed.'); }
+  finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

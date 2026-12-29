@@ -133,3 +133,31 @@ test('Novamarine laurels permit only the specific exception for Ultramarines',()
   s.laurels=false;Q.normalize(state);
   assert.deepEqual(s.running[0].with,[1]);
 });
+test('pending cohesion checks survive normalization, reload and resolution in order',()=>{
+  const [a]=encounter('极限战士');
+  a.mode='squad';
+  for(let i=0;i<54;i++)Q.hit(a,{name:'shot '+i,qualities:'Devastating (1)'},1);
+  globalThis.state=JSON.parse(JSON.stringify(state));
+  Q.normalize(state);
+  const queue=state.squad.pendingHits;
+  assert.equal(queue.length,54);
+  for(let i=0;i<54;i++){
+    assert.ok(queue[0].name.includes('shot '+i+' ·'));
+    Q.checkShock(1,0);
+  }
+  assert.equal(queue.length,0);
+});
+test('Exploit Weakness cannot grant permanent rerolls after the marker leaves play',()=>{
+  const [a,b,t,s]=encounter('暗鸦守卫');
+  a.mode=b.mode='squad';
+  assert.equal(Q.useTactic(a,'exploit',[b.id]),undefined);
+  const tactic=s.running[0];
+  Object.assign(tactic,{marker:b.id,target:t.id});
+  Q.normalize(state);
+  assert.ok(Q.modifiers(a,t,{},'single',0).reroll);
+  state.units=state.units.filter(v=>v!==b);
+  Q.normalize(state);
+  assert.ok(!Q.modifiers(a,t,{},'single',0).reroll);
+  assert.equal(tactic.target,undefined);
+  assert.equal(s.running[0],tactic);
+});

@@ -80,12 +80,17 @@
     if(!units.length){
       Object.assign(s,{current:0,initial:0,configured:false,oath:'none',leadUsed:false,name:'',oathTarget:'',extra:0,links:{},pendingHits:[],shared:{},paid:{}});
     }
-    s.pendingHits=(Array.isArray(s.pendingHits)?s.pendingHits:[]).filter(x=>x&&typeof x==='object'&&typeof x.name==='string').slice(0,50);
+    // These are unresolved saves, not a display history. Never drop a queued hit.
+    s.pendingHits=(Array.isArray(s.pendingHits)?s.pendingHits:[]).filter(x=>x&&typeof x==='object'&&typeof x.name==='string');
     const occupied=new Set();
     s.running=(Array.isArray(s.running)?s.running:[]).filter(a=>{
       if(!a||!valid(tactics,a.key)||!exists(a.by)||!Array.isArray(a.with))return false;
       const source=units.find(u=>u.id===a.by);
       if(source.mode!=='squad'||occupied.has(source.id)||(tactics[a.key].chapter&&!a.override&&!hasTactic(source,a.key)))return false;
+      // A departed marker cannot take the next turn that would expire this bonus.
+      if(a.key==='exploit'&&(!exists(a.marker)||!battle.units.some(u=>u.id===a.target))){
+        delete a.target;delete a.marker;
+      }
       a.with=[source.id,...units.filter(u=>u!==source&&u.mode==='squad'&&a.with.includes(u.id)&&
         !occupied.has(u.id)&&support(source,u,battle).ok&&(!tactics[a.key].chapter||a.shared||sameChapter(source,u,s))).map(u=>u.id)];
       a.with.forEach(id=>occupied.add(id));
