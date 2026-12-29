@@ -1,7 +1,8 @@
 'use strict';
-const E=window.RTEngine, D=window.RTData;
-const naval=new URLSearchParams(location.search).get('mode')==='void';
-const game=naval?Space:Personal;
+const isDW=new URLSearchParams(location.search).get('system')!=='roguetrader';
+const E=isDW?window.DWEngine:window.RTEngine, D=isDW?window.DWData:window.RTData;
+const naval=!isDW&&new URLSearchParams(location.search).get('mode')==='void';
+const game=isDW?DWCombat:naval?Space:Personal;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=id=>Number($(id)?.value||0), str=id=>$(id)?.value||'', yes=id=>!!$(id)?.checked;
@@ -37,9 +38,12 @@ function readForm(form) {
   }
   return result;
 }
-const activeKey='40ktrpg.battle.v1.'+(naval?'roguetrader.void':'roguetrader');
+const activeKey='40ktrpg.battle.v1.'+(isDW?'deathwatch':naval?'roguetrader.void':'roguetrader');
 const idle=()=>({units:[],round:1,nextId:1,actor:0,logs:[],demo:false});
-const demos=()=>({...idle(),actor:1,nextId:3,demo:true,units:game.demo().map((u,i)=>game.normalize({...u,id:i+1}))});
+function demos(){
+  const units=game.demo().map((u,i)=>game.normalize({...u,id:i+1}));
+  return {...idle(),actor:1,demo:true,units,nextId:units.length+1};
+}
 function stored() {
   try{
     const s=JSON.parse(localStorage.getItem(activeKey));
@@ -53,6 +57,7 @@ function stored() {
     }
     out.actor=used.has(s.actor)?s.actor:(out.units[0]?.id||0);
     out.logs=Array.isArray(s.logs)?s.logs.filter(x=>typeof x==='string').slice(0,60):[];
+    if(isDW&&s.squad&&typeof s.squad==='object')out.squad=s.squad;
     if(!naval&&s.map&&typeof s.map==='object')out.map=s.map;
     out.demo=!!s.demo;
     return out;
@@ -64,10 +69,12 @@ const find=id=>state.units.find(u=>u.id===Number(id));
 const active=()=>find(state.actor);
 const rivals=()=>state.units.filter(u=>u.id!==state.actor);
 const log=msg=>{state.logs.unshift('第 '+state.round+' 轮　'+msg);state.logs.length=Math.min(state.logs.length,60);};
-function change(fn,{mapOnly=false}={}){
-  historyStack.push({snapshot:JSON.stringify(state),mapOnly});
+function change(fn,{mapOnly=false,reject=false}={}){
+  const entry={snapshot:JSON.stringify(state),mapOnly};
+  const result=fn();
+  if(reject&&typeof result==='string')return result;
+  historyStack.push(entry);
   if(historyStack.length>35)historyStack.shift();
-  fn();
   render(mapOnly);
 }
 function save(){
@@ -86,6 +93,7 @@ function showRecord(title,content) {
   $('reference').showModal();$('reference').scrollTop=0;
 }
 function render(mapOnly=false) {
+  if(isDW)DWSquad.normalize(state);
   report('');save();
   $('round').textContent='第 '+state.round+' '+(naval?'战略轮':'轮');
   $('undo').disabled=!historyStack.length;
@@ -99,7 +107,13 @@ function render(mapOnly=false) {
       '<div class="bar"><span style="width:'+Math.min(100,Math.max(0,100*u.hp/u.max))+'%"></span></div></div>';
   }).join('');
   $('logs').innerHTML=state.logs.map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>保留最近 60 条结算，可撤销本次打开后的操作。</li>';
-  if(mapOnly){RTRail.refresh();return;}
+  if(mapOnly){
+    // A move can end a squad tactic. A preview based on that bonus is stale.
+    if(isDW&&active()&&$('stage')?.dataset.support!==JSON.stringify(state.squad.running)){
+      game.draw(active());report('支援范围变化，小队战术与攻击预览已刷新。');
+    }
+    RTRail.refresh();return;
+  }
   const pane=$('combat');
   if(!active()){
     pane.innerHTML='<h2>部署'+(naval?'舰队':'交战双方')+'</h2><p class="note">'+game.importHint+'</p><div class="cluster sub">'+btn('create','手动添加')+btn('try','载入演练','primary')+'</div>';
@@ -138,7 +152,7 @@ function edit(original,imported=false,warnings=[]){
     if(state.actor===original.id)state.actor=state.units[i%state.units.length]?.id||0;
     log(original.name+' 离场');$('unit').close();
   });
-  $('fields').innerHTML=(imported?'<div class="review"><b>开卡器 · '+(naval?'舰船档案':'探索者')+'</b>　'+esc(draft.name)+' · '+draft.weapons.length+' 件'+(naval?'舰炮':'武器')+
+  $('fields').innerHTML=(imported?'<div class="review"><b>开卡器 · '+(isDW?'战斗兄弟':naval?'舰船档案':'探索者')+'</b>　'+esc(draft.name)+' · '+draft.weapons.length+' 件'+(naval?'舰炮':'武器')+
     '<p>核对数据后保存，原文件不会改变。</p>'+warnings.map(w=>'<p class="warn">'+esc(w)+'</p>').join('')+'</div>':'')+
     '<div id="profile"></div><h3>'+(naval?'舰载武器':'随身武器')+'</h3><div class="cluster" id="armory"></div><div id="equipped"></div>'+
     '<div id="weaponForm"></div><p class="warn" role="alert" id="editError"></p>';
@@ -196,7 +210,7 @@ function next(){
   if(naval&&!active().moved&&!confirm('本舰尚未机动。仅在已线下处理或无法行动时跳过，继续吗？'))return;
   change(()=>{
     const i=state.units.indexOf(active())+1;
-    if(i===state.units.length){state.round++;state.units.forEach(game.round);}
+    if(i===state.units.length){state.round++;state.units.forEach(game.round);if(isDW)DWSquad.round();}
     state.actor=state.units[i%state.units.length].id;
     game.begin(active());log(active().name+' 开始行动');
   });
@@ -215,12 +229,12 @@ function order(roll){
 }
 function init(){
   document.body.classList.add('rt',naval?'naval':'ground');
-  $('systemName').textContent='行商浪人';
-  document.title=(naval?'星舰战':'个人战')+' · 行商浪人';
-  $('designation').textContent=naval?'ROGUE TRADER  /  VOID COMBAT':'ROGUE TRADER  /  ARMSMEN';
-  $('roguetrader').setAttribute('aria-current','page');
-  $('book').href='../roguetrader/';
-  $('tables').href='../tables/?system=roguetrader';
+  if(isDW)document.body.classList.add('dw');
+  const system=isDW?'deathwatch':'roguetrader';
+  $('systemName').textContent=isDW?'死亡守望':'行商浪人';
+  $(system).setAttribute('aria-current','page');
+  $('book').href='../'+system+'/';
+  $('tables').href='../tables/?system='+system;
   $('sources').innerHTML=game.links();
   $('limits').textContent=game.limits;
   document.querySelector('.strip').insertAdjacentHTML('beforebegin','<div class="review warn" id="notice" role="status" hidden></div>');
@@ -234,6 +248,10 @@ function init(){
   document.querySelector('aside .actions').insertAdjacentHTML('beforebegin','<div class="importer">'+btn('import',naval?'导入开卡器舰船':'导入开卡器角色','gold')+
     '<input id="cardFile" type="file" accept=".json,.txt,.md,.markdown" hidden><div class="hint">'+game.importHint+'</div></div>');
   document.querySelector('aside p').textContent=naval?'先攻为 1d10 加探测值十位。点舰名切换，箭头调整顺序。个人战与星舰战分别存档。':'先攻为 1d10 加敏捷加值。点选名字切换行动者，箭头调整顺序。导入后可在星舰战中选用探索者。';
+  if(isDW){
+    document.querySelector('aside p').textContent='点选名字切换行动者，箭头可调整先攻。用“下一位”推进回合并刷新行动与反应。';
+    $('add').textContent='＋ 添加单位';
+  }
   document.body.insertAdjacentHTML('beforeend','<dialog id="reference" aria-labelledby="referenceTitle"><div class="line"><h2 id="referenceTitle"></h2>'+btn('closeRef','关闭')+'</div><div id="referenceBody"></div></dialog>');
   $('closeRef').onclick=()=>$('reference').close();
   document.addEventListener('invalid',e=>{
@@ -252,7 +270,7 @@ function init(){
       let content;
       if(bytes[0]===255&&bytes[1]===254)content=new TextDecoder('utf-16le').decode(bytes);
       else try{content=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{content=new TextDecoder('gb18030').decode(bytes);}
-      const parsed=(naval?VoidImport:RTImport).parse(content,f.name);
+      const parsed=(isDW?DWImport:naval?VoidImport:RTImport).parse(content,f.name);
       report('');
       edit(game.normalize(naval?parsed.ship:parsed.unit),true,parsed.warnings||[]);
     }catch(e){report('无法导入「'+f.name+'」　'+e.message);}
@@ -272,7 +290,7 @@ function init(){
     const {snapshot,mapOnly}=historyStack.pop();
     // A pending attack holds live unit references. Undoing a map move must
     // restore only the layout so that applying the preview still hits them.
-    if(mapOnly)state.map=JSON.parse(snapshot).map;
+    if(mapOnly){const prev=JSON.parse(snapshot);state.map=prev.map;if(isDW)state.squad=prev.squad;}
     else state=JSON.parse(snapshot);
     render(mapOnly);
   };

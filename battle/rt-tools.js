@@ -4,7 +4,7 @@ window.RTTools=(()=>{
   'use strict';
   const tables=window.tableLibrary;
   const table=k=>tables.find(t=>t.key===k);
-  const link=(t,label=t.title)=>'<a target="_blank" rel="noopener" href="../tables/?system=roguetrader&amp;id='+encodeURIComponent(t.id)+'">'+esc(label)+' ↗</a>';
+  const link=(t,label=t.title)=>'<a target="_blank" rel="noopener" href="../tables/?system='+(isDW?'deathwatch':'roguetrader')+'&amp;id='+encodeURIComponent(t.id)+'">'+esc(label)+' ↗</a>';
   const header=(title,links)=>'<div class="line rtToolHead"><h2>'+title+'</h2><div class="cluster">'+links+'</div></div>';
   const submit=label=>'<button class="primary">'+label+'</button>';
   const output=id=>'<div class="rtResult" role="status" id="'+id+'"></div>';
@@ -39,7 +39,7 @@ window.RTTools=(()=>{
     const list=allCrit();
     const choices=k=>[...new Set(list.map(t=>t[k]))].map(x=>[x,x]);
     const u=state.units.find(x=>x.hp<0)||active();
-    host.innerHTML=header('累计致命伤',bookRef(111,'致命伤规则'))+
+    host.innerHTML=header('累计致命伤',isDW?DWCombat.book('0008-s04','致命伤规则'):bookRef(111,'致命伤规则'))+
       '<form id="critForm">'+grid(name('crit','受伤者')+field('critValue','累计致命伤',Math.max(0,-(u?.hp||0)),0,9999)+
         pick('critType','伤害类型',choices('damage'),'能量')+pick('critPart','命中部位',choices('limb'),'躯干'))+'</form>'+
       '<p class="note">从承伤负值读取累计致命伤。可改填本次受击后的总值，10 及以上查最后一行。查表不会重复扣血。</p>'+output('critOut');
@@ -58,7 +58,7 @@ window.RTTools=(()=>{
   }
   function previewCritical(index,hp,id){
     window.rtNavigate('critical');
-    const t=allCrit().find(row=>row.id==='core-bookmark111-'+index);
+    const t=isDW?allCrit().find(row=>row.damage===index.damage&&row.limb===index.limb):allCrit().find(row=>row.id==='core-bookmark111-'+index);
     if(!t)return;
     $('critWho').value=id;
     $('critType').value=t.damage;
@@ -125,7 +125,7 @@ window.RTTools=(()=>{
     });
   }
   function dice(host){
-    host.innerHTML=header('骰台','<a href="../tables/?system=roguetrader" target="_blank" rel="noopener">完整速查 ↗</a>')+
+    host.innerHTML=header('骰台','<a href="../tables/?system='+(isDW?'deathwatch':'roguetrader')+'" target="_blank" rel="noopener">完整速查 ↗</a>')+
       '<div class="cluster rtQuick">'+[5,10,100].map(s=>'<button data-die="'+s+'">掷 d'+s+'</button>').join('')+'</div>'+
       '<form id="diceForm">'+grid(field('diceCount','颗数',1,1,100)+field('diceSides','面数',100,2,1000)+field('diceMod','总值修正',0,-9999,9999)+submit('掷骰'))+
       '<label>手动骰点（可选）<input id="diceManual" maxlength="600" placeholder="留空自动掷骰。多颗以逗号或空格分隔"></label></form>'+
@@ -169,5 +169,5 @@ window.RTTools=(()=>{
     $('tableQuery').oninput=lookup;
     lookup();
   }
-  return {draw:(view,host)=>({critical,psy,fear,dice})[view](host),previewCritical};
+  return {result,link,table,roll,header,testText,output,submit,draw:(view,host)=>({critical,psy,fear,dice})[view](host),previewCritical};
 })();

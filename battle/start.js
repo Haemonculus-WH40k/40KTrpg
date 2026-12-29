@@ -1,13 +1,16 @@
 // Load only the rules needed for this encounter. Classic scripts work offline.
 (() => {
   const rt = new URLSearchParams(location.search).get('system') === 'roguetrader';
-  if (rt) for (const file of ['rt','rt-rail','rt-map']) {
+  for (const file of ['rt','rt-rail','rt-map',...rt?[]:['dw-squad','dw-horde','dw']]) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = file + '.css';
     document.head.append(css);
   }
-  for (const name of rt ? ['rt-engine','rt-data','rt-import','void-import','rt-advice','rt-person','rt-void','../tables/roguetrader','rt-tools','rt-map','rt-rail','rt'] : ['battle']) {
+  for (const name of rt ? ['rt-engine','rt-data','rt-import','void-import','rt-advice','rt-person','rt-void','../tables/roguetrader','rt-tools','rt-map','rt-rail','rt'] : [
+    'rt-engine','dw-engine','dw-data','dw-import','dw-abilities','dw-squad','dw-horde',
+    '../tables/deathwatch','rt-tools','dw-tools','rt-map','rt-rail','dw-attack','battle','rt'
+  ]) {
     const script = document.createElement('script');
     script.async = false;
     script.src = name + '.js';

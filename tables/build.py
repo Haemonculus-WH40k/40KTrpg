@@ -197,11 +197,19 @@ def deathwatch():
             assert rolls == list(range(1, expected+1)), (key, marker, rolls)
 
     add(533, "location", "命中部位", combat+"-5",
-        note="将命中骰的十位和个位对调后查表。第 533 页以 71–85 为右腿，86–00 为左腿，旧版战斗终端的左右顺序相反。")
+        note="将命中骰的十位和个位对调后查表，例如掷出 14 时查 41，命中躯干。00 按 100 处理。见英文核心规则第 244 页表 8–3。")
     add(519, "multiple", "多次命中", combat+"-4",
-        note="按第 519 页，首次命中躯干时第 3 击命中手臂，首次命中腿部时第 3 击命中躯干。这两处与旧版战斗终端不同。")
-    add(511, "actions", "战斗动作", combat+"-1",
-        note="本表照录第 511 页。动作耗时与分项说明有出入。按第 512、529、530 页，全力攻击为全动作，标准攻击和站立／骑乘为半动作。")
+        note="对同一目标造成多次命中时，按首次命中的部位选择一行，从左到右依次查表。第 6 击及以后均取最后一列。见英文核心规则第 239 页表 8–2。")
+    actions = matrix(511)
+    # Table 8-1 (p. 237) and the action descriptions agree on these costs.
+    costs = {"All Out Attack": "全", "Stand/Mount": "半", "Standard Attack": "半"}
+    for row in actions[1:]:
+        row[0] = row[0].replace("WeAP值on", "Weapon").replace("GrAP值ple", "Grapple").replace("LeAP值", "Leap")
+        for name, cost in costs.items():
+            if f"({name})" in row[0]:
+                row[1] = cost
+    add(511, "actions", "战斗动作", combat+"-1", rows=actions,
+        note="按英文核心第 237 页表 8–1 和中文分项说明修正第 511 页的耗时。全力攻击为全动作，标准攻击和站立／骑乘为半动作。")
     # The replacement core discusses cover on p.537 but does not tabulate AP.
     # Keep the sole table unique to the previous CHM, with explicit attribution.
     cover_path = "topic038-h0008-s04"
@@ -222,13 +230,13 @@ def deathwatch():
     add(245, "size", "体型调整", DW+"4-6")
     add(382, "phenomena", "灵能现象", psy+"-phenomena", last=383)
     perils = matrix(384)
-    position = next(i for i, r in enumerate(perils) if r[0] == "84-86")
-    perils.insert(position, ["83", "旧版作「迷失亚空间」，见下行。新版未列此点数，交由 GM 裁定。"])
+    # The translated table skips 83. Restore the printed English range (p. 188).
+    next(r for r in perils if r[0] in ("84-86", "83-86"))[0] = "83-86"
     add(384, "perils", "亚空间险象（亚空间危险）", psy+"-perils", rows=perils, last=385,
-        note="第 385 页从 79–82 跳至 84–86。旧版中文 CHM 第 VI 章「亚空间事故」将 83–86 列为同一结果。")
+        note="中文本第 385 页漏列 83。按英文核心规则第 188 页，83–86 均为「迷失亚空间」。")
     add(430, "test", "检定难度", checks+"-3")
     add(606, "fear", "恐惧检定难度", gm+"-6",
-        note="本表用于盟友和敌人。战斗兄弟面对恐惧（X）时，个人模式的恐惧检定受 −10×X 修正。小队模式由领袖检定，失败则小队受到 X 点凝聚力伤害，通常每场遭遇仅一次。")
+        note="战斗兄弟每轮只取最高恐惧等级 X，引发恐惧的集群等级再加 1。单人模式下，面对该敌人时意志力检定 −10×X，聚焦灵能检定除外。小队模式由领袖按本表进行意志力检定，失败则损失 X 点凝聚力，通常每场遭遇中同一恐惧源只造成一次损失。见英文核心规则第 277 页及勘误 v1.1 第 6 页。")
     add(608, "shock", "休克检定（震惊）", gm+"-8",
         note="战斗兄弟请先按第 606 页的个人／小队模式特殊规则判定。")
     add(433, "move", "战斗移动距离（米）", checks+"-4", note="假定战场相对开阔。")
@@ -270,11 +278,14 @@ def deathwatch():
         for j, limb in enumerate(("手臂", "躯干", "头部", "腿部"), 1):
             page = 547+(i-1)*4+(([0, 2, 1, 3][j-1]) if i == 1 else j-1)
             note = ""
+            rows = matrix(page)
             if page == 562:
                 note = "第 562 页原题为「冲击致命伤害效果-腿部」，第 558 页已有同名表。此处按相邻三张撕裂表及本页内容归为撕裂腿部，供 GM 核对。"
             elif page == 554:
-                note = "第 554 页第 4 级的击飞距离原印为「1dD 米」，骰式不明，请 GM 裁定。"
-            add(page, "critical", damage+" · "+limb, f"topic036-{i}-{j}", note=note)
+                level = next(r for r in rows if r[0] == "4")
+                level[1] = level[1].replace("1dD米", "1D5米")
+                note = "中文本第 554 页第 4 级的击飞距离原印为「1dD 米」，按英文核心规则第 255 页修正为 1D5 米。"
+            add(page, "critical", damage+" · "+limb, f"topic036-{i}-{j}", rows=rows, note=note)
     book.write()
 
 

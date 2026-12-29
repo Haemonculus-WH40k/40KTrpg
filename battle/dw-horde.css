@@ -1,0 +1,21 @@
+.dwH .dwH-pick{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:14px 0}
+.dwH-pick label{flex:1 1 220px;min-width:0}
+.dwH-pick select{max-width:100%;text-overflow:ellipsis}
+.dwH-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 14px;background:#151413;border:1px solid #514333}
+.dwH-metrics div{font-size:13px;color:var(--muted)}
+.dwH-metrics strong{display:block;margin-top:3px;font-size:17px;color:#efddbe}
+.dwH-meter{height:5px;background:#39312d;margin:0 0 10px;position:relative}
+.dwH-meter:before,.dwH-meter:after{position:absolute;content:"";inset:0 auto 0 25%;border-left:2px solid #151413}
+.dwH-meter:after{left:50%}
+.dwH-meter i{display:block;height:100%;background:linear-gradient(90deg,#ae4635,#e7b269)}
+.dwH .grid{align-items:end}
+.dwH .dwH-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0}
+.dwH .dwH-bottom .note{margin-top:0}
+.dwH h3{margin:20px 0 10px;border-top:1px solid var(--edge);padding-top:14px}
+@media(max-width:1060px){.dwH-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+  .dwH-metrics{padding:10px;gap:9px 4px}
+  .dwH-metrics strong{font-size:15px}
+  .dwH-pick button{flex:1 1 120px}
+  .dwH .dwH-bottom button{width:100%}
+}

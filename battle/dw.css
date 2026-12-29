@@ -1,0 +1,39 @@
+/* Silver pauldron, black plate, and the red of the Ordo Xenos. */
+body.rt.dw{--gold:#e8c890;background:radial-gradient(ellipse at 82% 0,#342222,transparent 48rem),#111114}
+.dw #rtRail{background:linear-gradient(155deg,#252124 0,#1b171a 35%,#151519 90%);border-color:#4c4140}
+.dw #rtBrand svg{color:#dbd5c8}
+.dw .stats{background:#19191c;border-left-color:#a7abaf;gap:7px 14px}
+.dw .stats b{color:#f1e6ce}
+.dw #dwTeam{padding:5px 10px;border-color:#86584c}
+.dw #dwIntro{padding:5px 10px}
+.dw #dwForm{margin-top:14px}
+.dw .dwRead{color:#d8c5aa;font-size:14px;margin:12px 0;padding-bottom:10px;border-bottom:1px solid #4c3930}
+.dw #dwSummary,.dw #dwTotal{margin:14px 0;padding:11px 14px;color:#e6dbca;background:#181619;border:1px solid #574339;border-left:3px solid #b86a4e;font-size:15px}
+.dw .summary .note{margin:4px 0 0}
+.dw #dwForm .flags{margin:10px 0}
+.dw .dwDamage{display:grid;grid-template-columns:24px 100px minmax(95px,1fr) minmax(150px,1.4fr);align-items:center;gap:8px;padding:9px 0;border-top:1px solid #483936;font-size:14px}
+.dw .dwDamage>*{min-width:0}
+.dw .dwFury{grid-column:2/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.dw .dwFury label{flex:1 1 110px;min-width:0}
+.dw textarea{font:inherit;color:inherit;background:#181416;border:1px solid #584231;padding:7px;resize:vertical;min-width:0;width:100%}
+.dw #dwResolve{margin-top:14px;border-top:1px solid #8a5b48;padding-top:12px}
+.dw #dwUtility{margin-top:14px}
+.dw #dwUtility .sub,.dw .dwSubmit{gap:10px}
+.dw #dwUtility .hint{flex:1 1 220px}
+.dw [hidden]{display:none!important}
+@media(max-width:1190px){.dw .dwDamage{grid-template-columns:20px 90px 1fr}.dw .dwDamage>[id^=net]{grid-column:2/-1}}
+@media(max-width:680px){.dw .dwSubmit button,.dw #apply{width:100%}.dw .strip .cluster{flex-wrap:wrap}.dw #dwTeam,.dw #dwIntro{font-size:12px}.dw .dwDamage{grid-template-columns:16px 78px minmax(0,1fr)}}
+
+.dw .dwReady,.dw .dwTemplates{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dw .dwTemplates{margin:12px 0 18px}
+.dw .dwTemplates label,.dw .dwReady .summary{flex:1 1 240px}
+.dw #dwSummary{margin:0}
+.dw #dwForm .details{margin:9px 0}
+.dw #dwForm .hint{margin:7px 0}
+.dw #fire{min-height:46px;flex:1 0 128px}
+.dw #dwForm .grid{gap:9px 12px}
+.dw #dwW{margin:8px 0;padding-bottom:8px}
+.dw #dwForm .flags{margin:7px 0}
+.dw #dwForm .summary .note{margin:0}
+.dw #dwForm details[open] .flags{margin:12px 0}
+.dw .dwAgain{grid-column:2/-1;justify-self:start;font-size:13px;padding:5px 9px;min-height:32px}

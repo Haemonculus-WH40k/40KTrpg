@@ -9,18 +9,21 @@ window.RTRail=(()=>{
     critical:['致命伤害','CRITICAL DAMAGE','M8 21v-4l-4-2V9a8 7 0 0 1 16 0v6l-4 2v4z M7 10l3 1-2 2-1-1z M17 10l-3 1 2 2 1-1z M11 18v3m3-3v3'],
     psy:['灵能检定','FOCUS POWER','M12 1v22M1 12h22M4 4l16 16M20 4L4 20M12 5l3 4 4 3-4 3-3 4-3-4-4-3 4-3z'],
     fear:['恐惧检定','FEAR & SHOCK','M1 12Q12-4 23 12 12 28 1 12z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 11v2'],
+    solo:['单人模式','SOLO MODE','M12 2l7 4-1 9-6 7-6-7-1-9z M8 9h8m-4-4v12'],
+    squad:['小队与凝聚力','SQUAD MODE','M12 3l4 2v5l-4 2-4-2V5z M5 9l-3 2v4l3 2 3-2v-2m11-4 3 2v4l-3 2-3-2v-2 M7 22v-4l5-3 5 3v4'],
+    horde:['集群战斗','HORDE COMBAT','M2 4l5 5 5-5 5 5 5-5 M2 10l5 5 5-5 5 5 5-5 M2 16l5 5 5-5 5 5 5-5'],
     void:['星舰战','VOID COMBAT','M12 1l3 7 7 6v3l-7-3 1 7-4-2-4 2 1-7-7 3v-3l7-6z M12 7v8'],
     crew:['舰队先攻','FLEET ROSTER','M2 5h13l-3 3 3 3H2M4 2v20 M8 15h14M8 20h10'],
     dice:['骰子与查表','DICE & TABLES','M12 1l10 6v10l-10 6-10-6V7zM2 7l10 6 10-6M12 13v10M12 7h.1M7 14h.1M17 15h.1']
   };
   let current;
   const sea=k=>k==='void'||k==='crew'||(naval&&k==='dice');
-  const path=k=>'?system=roguetrader'+(sea(k)?'&mode=void':'')+(['attack','void'].includes(k)?'':'&view='+k);
+  const path=k=>'?system='+(isDW?'deathwatch':'roguetrader')+(sea(k)?'&mode=void':'')+(['attack','void'].includes(k)?'':'&view='+k);
   const home=()=>naval?'void':'attack';
   const queue=()=>naval?'crew':'queue';
   function readView(){
     const k=new URLSearchParams(location.search).get('view');
-    return Object.hasOwn(views,k)&&sea(k)===naval?k:home();
+    return Object.hasOwn(views,k)&&sea(k)===naval&&$('rtRail').querySelector('[data-view="'+k+'"]')?k:home();
   }
   function item(k){
     const [name,,icon]=views[k];
@@ -37,7 +40,7 @@ window.RTRail=(()=>{
     current=k;
     document.body.dataset.view=k;
     const [name,en]=views[k];
-    document.title=name+' · 行商浪人战斗终端';
+    document.title=name+(isDW?' · 死亡守望战斗终端':' · 行商浪人战斗终端');
     $('rtTitle').textContent=name;
     $('designation').textContent=en;
     document.querySelectorAll('.rtTab').forEach(a=>{
@@ -50,9 +53,9 @@ window.RTRail=(()=>{
     document.querySelector('.columns').classList.toggle('overview',k===queue());
     document.querySelector('.columns').classList.toggle('single',![home(),queue()].includes(k));
     $('rtShortcut').hidden=k!==home();
-    $('rtHistory').hidden=!['attack','queue','void','crew','map'].includes(k);
+    $('rtHistory').hidden=!['attack','queue','void','crew','map','solo','squad','horde','fear'].includes(k);
     document.querySelector('main footer').hidden=$('rtHistory').hidden;
-    $('shipLinks').hidden=k!=='void';
+    if(!isDW)$('shipLinks').hidden=k!=='void';
   }
   function navigate(k,push=true){
     if(!Object.hasOwn(views,k))return;
@@ -66,7 +69,7 @@ window.RTRail=(()=>{
   }
   function overview(host){
     const rows=state.units.map(u=>{
-      const stats=naval?[
+      const stats=isDW?DWCombat.stats(u):naval?[
         ['耐久',u.hp+' / '+u.max],['机动',u.moved?'已完成':'未行动'],['射击',u.fired?'已完成':'未射击']
       ]:[
         ['承伤',u.hp+' / '+u.max],['行动',u.used>=2?'已用尽':u.used?'剩半动作':'全动作'],
@@ -89,10 +92,14 @@ window.RTRail=(()=>{
   function refresh(){
     const u=active(), host=$('rt-'+current);
     $('rtActor').textContent=u?u.name:'等待部署';
-    $('shipLinks').querySelectorAll('button').forEach(b=>b.disabled=!$(b.dataset.jump)?.childElementCount);
+    $('shipLinks')?.querySelectorAll('button').forEach(b=>b.disabled=!$(b.dataset.jump)?.childElementCount);
+    if(isDW)DWCombat.status();
     if(!host)return;
     if(current===queue())overview(host);
     else if(current==='map')RTMap.draw(host);
+    else if(isDW&&['solo','squad'].includes(current))DWSquad.draw(host,current);
+    else if(isDW&&current==='horde')DWHorde.draw(host);
+    else if(isDW&&['psy','fear'].includes(current))DWTools.draw(current,host);
     else {
       // Keep rolls and overrides until the roster or acting profile changes.
       const signature=current==='dice'?'session':JSON.stringify([state.actor,state.units.map(x=>[x.id,x.name,x.wp,x.hp])]);
@@ -105,11 +112,12 @@ window.RTRail=(()=>{
   function init(){
     const bar=document.querySelector('header .wrap');
     bar.insertAdjacentHTML('beforebegin','<button id="rtShade" aria-label="关闭菜单" hidden></button><div id="rtRail">'+
-      '<div id="rtBrand"><div>行商浪人<small>ROGUE TRADER</small></div><button aria-label="关闭菜单" id="rtClose">×</button></div>'+
+      '<div id="rtBrand"><div>'+(isDW?'死亡守望<small>DEATHWATCH</small>':'行商浪人<small>ROGUE TRADER</small>')+'</div><button aria-label="关闭菜单" id="rtClose">×</button></div>'+
       '<nav aria-label="战斗模块"><div class="rtGroup">战斗终端</div>'+
       ['attack','queue','map','critical','psy','fear'].map(item).join('')+
+      (isDW?'<div class="rtGroup">杀戮小队</div>'+['solo','squad','horde'].map(item).join(''):
       '<div class="rtGroup">舰桥</div>'+item('void')+item('crew')+
-      '<div id="shipLinks">'+[['chart','战术投影'],['extended','扩展行动'],['orders','机动指令'],['closeAction','近战接触'],['salvos','火力分配']].map(([k,l])=>'<button data-jump="'+k+'">'+l+'</button>').join('')+'</div>'+
+      '<div id="shipLinks">'+[['chart','战术投影'],['extended','扩展行动'],['orders','机动指令'],['closeAction','近战接触'],['salvos','火力分配']].map(([k,l])=>'<button data-jump="'+k+'">'+l+'</button>').join('')+'</div>')+
       '<div class="rtGroup">GM 工具</div>'+item('dice')+'</nav></div>');
     $('rtBrand').prepend(bar.querySelector('.identity svg'));
     bar.querySelector('h1').innerHTML='<span tabindex="-1" id="rtTitle"></span>';
@@ -118,7 +126,7 @@ window.RTRail=(()=>{
     $('rtMenu').setAttribute('aria-label','打开战斗菜单');
     $('rtMenu').setAttribute('aria-controls','rtRail');
     $('rtMenu').setAttribute('aria-expanded','false');
-    bar.querySelector('nav').firstElementChild.after($('deathwatch'));
+    bar.querySelector('nav').firstElementChild.after($(isDW?'roguetrader':'deathwatch'));
     bar.querySelector('.switch').remove();
     $('rtMenu').onclick=()=>toggleMenu(true);
     $('rtClose').onclick=$('rtShade').onclick=()=>{toggleMenu(false);$('rtMenu').focus();};
@@ -144,13 +152,17 @@ window.RTRail=(()=>{
       section?.scrollIntoView({block:'start'});
     };
     $('logs').closest('.panel').id='rtHistory';
-    const panels=[queue(),'dice',...(naval?[]:['map','critical','psy','fear'])];
+    const panels=[queue(),'dice',...(isDW?['solo','squad','horde']:[]),...(naval?[]:['map','critical','psy','fear'])];
     $('combat').insertAdjacentHTML('afterend','<div id="rtExtra">'+panels.map(k=>'<section class="panel" data-panel="'+k+'" id="rt-'+k+'"></section>').join('')+'</div>');
     document.querySelector('.columns').insertAdjacentHTML('beforebegin','<div id="rtShortcut"><strong id="rtActor"></strong><div class="cluster">'+btn('rtJoin','添加')+btn('rtImport','导入')+btn('rtOrder',naval?'舰队先攻':'先攻与状态')+'</div></div>');
     $('rtJoin').onclick=()=>$('add').click();
     $('rtImport').onclick=()=>$('import').click();
     $('rtOrder').onclick=()=>navigate(queue());
     window.rtNavigate=navigate;
+    if(isDW){
+      window.dwNavigate=navigate;
+      DWCombat.init();
+    }
     window.addEventListener('popstate',()=>navigate(readView(),false));
     select(readView());
   }

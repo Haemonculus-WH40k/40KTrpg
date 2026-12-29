@@ -1,4 +1,4 @@
-// Rogue Trader personal encounters. Positions are grid indices keyed by unit ID, never initiative order.
+// Personal encounters. Positions are grid indices keyed by unit ID, never initiative order.
 window.RTMap=(()=>{
   'use strict';
   const cols=16, scales=[0.5,1,2,3,5,10,20,25,50,100];
@@ -33,7 +33,7 @@ window.RTMap=(()=>{
     if(!w.single&&!w.semi&&!w.full)return {label:'请先设置武器射速',blocked:true};
     const r=w.range;
     if(!r)return {label:'射程未填 · 请手动判断距离修正'};
-    if(/火焰|\bFlame\b/i.test(w.qualities))return {label:d>r?'超出火焰射程':'火焰锥 · 由 GM 判定敏捷检定',blocked:true};
+    if(/火焰|\bFlame\b/i.test(w.qualities))return {label:d>r?'超出火焰射程':isDW?'火焰范围内 · 由 GM 确认覆盖':'火焰锥 · 由 GM 判定敏捷检定',blocked:!isDW||d>r};
     const mod=E.range(w,d);
     if(mod===null)return {label:'超出最大射程 '+metres(4*r),blocked:true};
     return {label:{30:'贴身 +30',10:'近距 +10',0:'常规 +0','-30':'极远 −30','-10':'远距 −10'}[mod],mod};
@@ -71,7 +71,7 @@ window.RTMap=(()=>{
       (span(a,b)>5?'<span class="rt-map-span" aria-hidden="true" style="left:clamp(34px,'+midX+'%,100% - 34px);top:'+midY+'%">'+metres(distance)+'</span>':''):'';
     const tokens=units.map(u=>{
       const i=pos[u.id], cls=u===actor?'origin':u===target?'mark':'';
-      const label=esc(tag(u)+' · '+coord(i)+' · 承伤 '+u.hp+'/'+u.max);
+      const label=esc(tag(u)+' · '+coord(i)+(u.kind==='horde'?' · 规模 ':' · 承伤 ')+u.hp+'/'+u.max);
       return '<button type="button" class="rt-piece '+cls+'" data-id="'+u.id+'" title="'+label+'" aria-label="'+label+
         '" style="left:'+px(i)+';top:'+py(i)+'">'+order.get(u)+'</button>';
     }).join('');
@@ -87,7 +87,7 @@ window.RTMap=(()=>{
         axes+sight+tokens+'<span class="rt-map-cursor" hidden></span></div></div>'+
       '<div class="line"><div id="mapHint" role="status"></div>'+btn('mapReset','重置位置')+'</div>'+
       '<p class="note">拖动棋子，或选中后点空白格、按方向键移动。点选其他角色可测直线距离。移动不扣动作。'+
-      (result.mod===30?'若已接战，手枪请改选「手枪近战」，其他枪械通常无法开火。':'')+'</p></div>');
+      (result.mod===30?isDW?'若已接战，手枪不享受抵近加值，请改选通常距离。':'若已接战，手枪请改选「手枪近战」，其他枪械通常无法开火。':'')+'</p></div>');
     $('mapTarget').disabled=!target;
     $('mapApply').disabled=!!result.blocked;
     const board=host.querySelector('.rt-map-board'), cursor=board.querySelector('.rt-map-cursor');

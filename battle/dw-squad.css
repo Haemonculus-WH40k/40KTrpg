@@ -1,0 +1,23 @@
+.rt .dwTeam {overflow-wrap:anywhere}
+.rt .dwTeam .dwControls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px 12px;margin:12px 0}
+.rt .dwTeam .dwControls>label{flex:1 0 95px;max-width:210px}
+.rt .dwTeam .dwControls>.tick{flex:0 1 auto;align-self:center}
+.rt .dwTeam .dwControls>span{align-self:center;margin-top:18px;color:var(--gold)}
+.rt .dwTeam .dwControls>label:has(#teamMember){max-width:320px;flex-basis:170px}
+.rt .dwTeam .dwRange{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(100px,145px));align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--edge)}
+.rt .dwTeam .dwRange>span{font-size:14px}
+.rt .dwTeam .hint{line-height:1.75;margin-block:8px}
+.rt .dwTeam .hit b,.rt .dwTeam #teamPlan>b,.rt .dwTeam .dwRange b{color:var(--gold)}
+.rt .dwTeam .hit .line>span{color:#c6b8a3;font-size:13px}
+.rt .dwTeam #teamMsg:not(:empty){background:#43231a;color:#ffdbb6;padding:10px 14px;margin:10px 0;border-left:3px solid #c67855}
+.rt .dwTeam .stats b{font-size:17px}
+.rt .dwTeam .dwControls input,.rt .dwTeam .dwRange input{min-width:0}
+.rt .dwTeam .dwControls .tick input{flex:0 0 17px}
+@media(max-width:540px){
+  .rt .dwTeam .dwRange{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rt .dwTeam .dwRange>span{grid-column:1/-1}
+  .rt .dwTeam .dwControls>label{max-width:none}
+  .rt .dwTeam .dwControls>button{flex-grow:1}
+  .rt .dwTeam .line{gap:8px}
+  .rt .dwTeam .line .cluster{gap:6px}
+}
