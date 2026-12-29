@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171615">
+  <title>战斗终端 · 战锤 40K</title>
+  <link rel="stylesheet" href="battle.css">
+  <script defer src="battle.js"></script>
+<link rel="icon" href="../assets/wing.svg">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a href="../index.html">‹　返回首页</a>
+      <a href="#" id="book" target="_blank" rel="noopener">规则书 ↗</a>
+      <a href="#" id="tables" target="_blank" rel="noopener">快速查表 ↗</a>
+    </nav>
+    <div class="line title">
+      <div class="identity">
+        <svg width="98" height="69" viewBox="-56 -38 112 76" aria-hidden="true">
+          <g id="wing" fill="currentColor"><path d="M-53-19h34l4 7h-29zM-45-9h28v6h-19zM-37 0h20v6h-12zM-29 9h13v5h-6z"/></g>
+          <use href="#wing" transform="scale(-1 1)"/>
+          <g fill="#1a1512" stroke="currentColor" stroke-width="2">
+            <circle r="19"/><circle r="14" stroke-width="1"/>
+            <path d="M0-31V-9M0 31V9M-25 0h17M25 0H8"/>
+            <path d="M0-7L5 0L0 7L-5 0Z" fill="#a04331"/>
+          </g>
+        </svg>
+        <div><small id="designation"></small><h1><span id="systemName"></span> <b>战斗终端</b></h1></div>
+      </div>
+      <div class="switch"><a id="deathwatch" href="?system=deathwatch">死亡守望</a><a id="roguetrader" href="?system=roguetrader">行商浪人</a></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="line strip">
+    <div class="cluster"><em id="round"></em><span id="save"></span></div>
+    <div class="cluster"><button id="undo">↶ 撤销</button><button id="reset">新遭遇</button><button class="gold" id="next">下一位 →</button></div>
+  </div>
+  <div class="columns">
+    <aside class="panel">
+      <div class="line"><h2>先攻序列</h2><button class="primary" id="add">＋ 添加单位</button></div>
+      <div class="line actions"><button id="initiative">投先攻</button><button id="sort">按先攻排序</button></div>
+      <div id="roster"></div>
+      <p class="note">点选名字切换行动者，箭头调整顺序。投先攻按 d10 加敏捷加值重排，同值先比敏捷，再掷骰。</p>
+    </aside>
+    <div class="stack">
+      <section class="panel" id="combat"></section>
+      <section class="panel">
+        <div class="line"><h2>战斗记录</h2><small>ACTA BELLI</small></div>
+        <ol id="logs"></ol>
+      </section>
+    </div>
+  </div>
+  <footer class="panel">
+    <div class="line"><h2>规则依据</h2><div class="cluster" id="sources"></div></div>
+    <p id="limits"></p>
+  </footer>
+</main>
+<dialog id="unit">
+  <form id="edit">
+    <div class="line"><h2 id="editTitle"></h2><button type="button" id="close" aria-label="关闭">✕</button></div>
+    <div id="fields"></div>
+    <div class="line dialogNav"><button type="button" id="remove">移除单位</button><button class="primary">保存单位</button></div>
+  </form>
+</dialog>
+</body>
+</html>

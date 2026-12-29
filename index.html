@@ -1,3 +1,142 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warhammer 40,000 TRPG 中文资料</title><style>
-body{margin:0;background:#15191f;color:#eef1f4;font-family:"Microsoft YaHei","Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center}.wrap{width:min(920px,92vw);padding:50px 0}h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px;color:#fff}.sub{color:#aeb8c4;margin-bottom:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}.card{display:block;padding:28px;border:1px solid #46515e;border-radius:10px;background:#20262e;color:#fff;text-decoration:none;transition:.15s}.card:hover{transform:translateY(-2px);border-color:#b33449}.card h2{margin:0 0 8px;color:#d85a6e}.card p{margin:0;color:#bdc5ce;line-height:1.7}.note{margin-top:32px;color:#7f8a96;font-size:13px}
-</style></head><body><div class="wrap"><h1>Warhammer 40,000 TRPG 中文资料</h1><p class="sub">网页版资料集：左侧目录、右侧正文，支持全文搜索。</p><div class="cards"><a class="card" href="deathwatch/"><h2>死亡守望</h2><p>Deathwatch 中文规则与扩展资料。</p></a><a class="card" href="roguetrader/"><h2>行商浪人</h2><p>Rogue Trader 中文规则与扩展资料。</p></a><a class="card" href="darkheresy/"><h2>黑暗异端</h2><p>Dark Heresy 1e 中文规则与扩展资料（v6.4）。</p></a></div><p class="note">译者有没有标取决于文件内有没有译者说明；网页与 CHM 制作人耶利米，有问题请抓住耶利米拷打。</p></div></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100f0e">
+  <meta name="description" content="战锤 40K TRPG 中文规则档案馆。在线读《黑暗异端》1e、《死亡守望》《行商浪人》，下载 CHM，查表、管理战斗或生成帝国文书。">
+  <title>帝国跑团档案馆 · 战锤 40K TRPG</title>
+  <link rel="icon" href="assets/wing.svg">
+  <link rel="stylesheet" href="assets/archive.css">
+  <script defer src="assets/archive.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 3.5 5 3 2 3.5v15c3-.5 7 .1 10 2.5 3-2.4 7-3 10-2.5v-15C19 3 15 3.5 12 6v15M5.2 8l3.5.9m-3.5 3 3.5.9m6.6-3.9 3.5-.9m-3.5 4.8 3.5-.9"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path d="m14 8 5.6-5.6L22 2l-.4 3L9 17.5l-2.5-2.6L14 8Zm-9 5 6 6M3 21l4.5-4.5M2 20l2 2M9.6 12 2.5 5 2 2l3 .5 7 7m3 3L17.5 15 15 17.5 12.4 15m1 4.2L19 13.5m-2.7 2.9L21 21m-1 1 2-2"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="1"/><path d="M3 9h18M3 15h18M9 9v11M15.5 9v11"/></symbol>
+  <symbol id="i-feather" viewBox="0 0 24 24"><path d="M2 22 16 8M6 18l1-8 7-6 8-2-2 8-3.5.8 1 2.2-5 4-6.5 1Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13M6 10l6 6 6-6M3 16v5h18v-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.1"/><path d="m16 16 5.4 5.4"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.56 21.83c.53.1.74-.24.74-.54v-2.06c-3.1.67-3.76-1.32-3.76-1.32-.5-1.31-1.24-1.65-1.24-1.65-1.01-.68.08-.67.08-.67 1.11.08 1.71 1.16 1.71 1.16.99 1.73 2.61 1.23 3.25.94.1-.73.39-1.23.71-1.52-2.48-.28-5.1-1.25-5.1-5.53 0-1.22.43-2.23 1.15-3.01-.11-.29-.49-1.43.11-2.97 0 0 .94-.3 3.08 1.14a11 11 0 0 1 5.59 0c2.14-1.44 3.07-1.14 3.07-1.14.61 1.54.23 2.68.12 2.97.72.78 1.15 1.79 1.15 3.01 0 4.29-2.62 5.25-5.1 5.53.4.34.76 1.03.76 2.09v3.03c0 .3.2.64.76.53A11.2 11.2 0 0 0 12 1Z"/></symbol>
+</svg>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html"><img src="assets/wing.svg" width="75" height="41" alt="">40K TRPG</a>
+    <nav aria-label="主导航">
+      <a class="active" href="#books"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>规则典籍</a>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg>战斗终端<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <div class="submenu"><a href="forthefalsegod.html">黑暗异端 1e<small>Dark Heresy</small></a><a href="battle/index.html?system=deathwatch">死亡守望<small>Deathwatch</small></a><a href="battle/index.html?system=roguetrader">行商浪人<small>Rogue Trader</small></a></div>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>规则速查<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <div class="submenu"><a href="tables/index.html?system=darkheresy">黑暗异端 1e<small>Dark Heresy</small></a><a href="tables/index.html?system=deathwatch">死亡守望<small>Deathwatch</small></a><a href="tables/index.html?system=roguetrader">行商浪人<small>Rogue Trader</small></a></div>
+      </details>
+      <a href="dispatch/index.html"><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>帝国文书</a>
+    </nav>
+    <a class="github" href="https://github.com/Haemonculus-WH40k/40KTrpg" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="heading">
+    <div class="wrap">
+      <div class="overline"><i></i>Warhammer 40,000 Roleplay<i></i></div>
+      <h1 id="heading">帝国跑团档案馆</h1>
+      <form role="search" id="query" class="bar">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="phrase" type="search" placeholder="搜索三套规则书的条目与正文…" maxlength="80" required aria-label="规则全文检索" autocomplete="off">
+        <kbd>/</kbd><button>检索</button>
+      </form>
+      <div class="quick"><span>常用检索</span><button>先攻</button><button>全自动射击</button><button>灵能现象</button><button>致命伤害</button></div>
+    </div>
+    <div class="rosette" aria-hidden="true"><b>✦</b></div>
+  </section>
+  <div class="wrap lower">
+    <section id="books" aria-labelledby="codex">
+      <div class="section-heading">
+        <h2 id="codex">规则典籍</h2><span>Codices</span><i></i>
+        <button id="resources"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>离线资源</button>
+      </div>
+      <div class="shelves">
+      <article class="system darkheresy" aria-label="黑暗异端">
+        <div class="cover">
+          <a class="title" href="darkheresy/index.html">
+            <h3>黑暗异端<sup>1E</sup></h3>
+            <span>Dark Heresy</span>
+          </a>
+          <a class="chm" href="darkheresy/downloads/黑暗异端1e汉化整合v6.4.chm" download aria-label="下载黑暗异端 CHM 6.4"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> CHM v6.4</a>
+        </div>
+        <div class="paths">
+          <a href="darkheresy/index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>在线阅读</a>
+          <a href="forthefalsegod.html"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg>战斗终端</a>
+          <a href="tables/index.html?system=darkheresy"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>规则速查</a>
+        </div>
+      </article>
+      <article class="system deathwatch" aria-label="死亡守望">
+        <div class="cover">
+          <a class="title" href="deathwatch/index.html">
+            <h3>死亡守望</h3>
+            <span>Deathwatch</span>
+          </a>
+          <a class="chm" href="deathwatch/downloads/死亡守望整合v2.0.chm" download aria-label="下载死亡守望 CHM 2.0"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> CHM v2.0</a>
+        </div>
+        <div class="paths">
+          <a href="deathwatch/index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>在线阅读</a>
+          <a href="battle/index.html?system=deathwatch"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg>战斗终端</a>
+          <a href="tables/index.html?system=deathwatch"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>规则速查</a>
+        </div>
+      </article>
+      <article class="system roguetrader" aria-label="行商浪人">
+        <div class="cover">
+          <a class="title" href="roguetrader/index.html">
+            <h3>行商浪人</h3>
+            <span>Rogue Trader</span>
+          </a>
+          <a class="chm" href="roguetrader/downloads/行商浪人整合v2.0.chm" download aria-label="下载行商浪人 CHM 2.0"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> CHM v2.0</a>
+        </div>
+        <div class="paths">
+          <a href="roguetrader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>在线阅读</a>
+          <a href="battle/index.html?system=roguetrader"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg>战斗终端</a>
+          <a href="tables/index.html?system=roguetrader"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>规则速查</a>
+        </div>
+      </article>
+      </div>
+    </section>
+    <a class="studio" href="dispatch/index.html">
+      <img src="assets/seal.svg" alt="" width="88" height="88">
+      <div class="studio-name"><h2>帝国文书局</h2><span>Administratum</span></div>
+      <p>自选花体、纹章与纸张，将战令、密函或特许状制成图片。</p>
+      <strong>拟制文书 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></strong>
+    </a>
+  </div>
+</main>
+<footer class="wrap">
+  <span>网页与 CHM 制作　耶利米</span><img src="assets/wing.svg" width="54" height="30" alt="">
+  <span>译者署名详见各书原始说明</span>
+</footer>
+<dialog id="offline" aria-labelledby="downloads">
+  <div class="dialog-top"><h2 id="downloads">离线资源</h2><button data-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="scroll">
+    <h3>中文规则书 · CHM</h3>
+    <a class="file" href="darkheresy/downloads/黑暗异端1e汉化整合v6.4.chm" download>黑暗异端1e汉化整合v6.4 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <a class="file" href="deathwatch/downloads/死亡守望整合v2.0.chm" download>死亡守望整合v2.0 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <a class="file" href="roguetrader/downloads/行商浪人整合v2.0.chm" download>行商浪人整合v2.0 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <h3>黑暗异端 1e</h3>
+    <a class="file" download href="forthefalsegod.html">审判庭数据板 · 单文件 HTML <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <a class="file" download href="darkheresy/downloads/DH角色卡模板V3.72.xlsx">DH 角色卡模板 V3.72 · XLSX <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <p>此模板支持直接导入数据板。数据板下载后可离线打开，英文页码链接需自备同目录的「PDF原文」文件夹。</p>
+  </div>
+</dialog>
+<dialog id="search" aria-labelledby="result-title">
+  <div class="dialog-top"><h2 id="result-title">全文检索</h2><button data-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <form class="bar" id="again"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="keyword" type="search" maxlength="80" aria-label="更改检索词" required><button>检索</button></form>
+  <div id="filters" aria-label="按规则筛选"></div>
+  <p id="status" role="status"></p>
+  <div class="scroll" id="results"></div>
+</dialog>
+</body>
+</html>

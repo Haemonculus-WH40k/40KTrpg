@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>规则速查 · 帝国档案馆</title>
+<link rel="stylesheet" href="tables.css">
+<script defer src="tables.js"></script>
+<link rel="icon" href="../assets/wing.svg">
+</head>
+<body>
+<header>
+  <div class="bar shell">
+    <a class="back" href="../index.html"><span aria-hidden="true">‹</span> 返回首页</a>
+    <nav aria-label="相关工具"><a id="book" href="../darkheresy/index.html">规则书</a><a id="combat" href="../forthefalsegod.html">战斗终端 <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div class="heading">
+      <svg viewBox="0 0 68 72" width="65" height="70" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M34 2 56 14v23L34 68 12 37V14Z" fill="#2a1918"/><path d="M34 7 52 17v19L34 60 16 36V17Z" stroke-width=".7"/>
+        <path d="M34 24Q25 17 5 19l4 22q13-1 25 6 12-7 25-6l4-22q-20-2-29 5Z" fill="#171413"/><path d="M34 24v23M10 23q14-1 20 4m-19 0q10-1 19 4m-18 0q9-1 18 4m-17 0q9 0 17 4m28-16q-14-1-20 4m19 0q-10-1-19 4m18 0q-9-1-18 4m17 0q-9 0-17 4" stroke-width="1.1"/>
+        <path d="m34 10 2 4 4 1-4 1-2 4-2-4-4-1 4-1Z" fill="currentColor"/>
+      </svg>
+      <div><small>TABULAE IMPERIALES</small><h1>规则速查</h1></div>
+    </div>
+    <nav id="systems" aria-label="切换规则"></nav>
+  </section>
+  <div class="layout">
+    <aside>
+      <div class="controls">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+          <input type="search" id="q" aria-label="检索表格名称和内容" placeholder="搜索表名、武器、效果…" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div id="categories" aria-label="筛选表格"></div>
+      </div>
+      <button id="summary" aria-controls="list" aria-expanded="true"><strong>表格目录</strong><span id="count" aria-live="polite">读取中</span></button>
+      <div id="list"></div>
+    </aside>
+    <article id="detail" aria-label="规则表详情"><p>正在调阅档案…</p></article>
+  </div>
+</main>
+<noscript>请启用 JavaScript 以读取本地规则表。</noscript>
+</body>
+</html>

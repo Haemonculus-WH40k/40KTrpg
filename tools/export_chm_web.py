@@ -13,7 +13,7 @@ REPO = ROOT / "build" / "40KTrpg-pages"
 SITES = [
     ("deathwatch", "死亡守望整合v2.0", ROOT / "build" / "deathwatch-v2-chm", "deathwatch.hhc"),
     ("roguetrader", "行商浪人整合v2.0", ROOT / "build" / "roguetrader-chm", "roguetrader.hhc"),
-    ("darkheresy", "黑暗异端资料集", ROOT / "build" / "darkheresy-chm", "darkheresy.hhc"),
+    ("darkheresy", "黑暗异端1e汉化整合v6.4", ROOT / "build" / "darkheresy-chm", "darkheresy.hhc"),
 ]
 COPY_SUFFIXES = {".html", ".css", ".js", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
 
@@ -147,6 +147,7 @@ def repair_heading_links(content_dir: Path) -> tuple[int, int]:
 def viewer(title: str, tree: list[dict], slug: str) -> str:
     data = json.dumps(tree, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     download_names = {
+        "darkheresy": "黑暗异端1e汉化整合v6.4.chm",
         "deathwatch": "死亡守望整合v2.0.chm",
         "roguetrader": "行商浪人整合v2.0.chm",
     }
@@ -165,20 +166,28 @@ body{{display:grid;grid-template-columns:330px 1fr;background:#eef1f4}}aside{{he
 details>summary{{cursor:pointer;color:#5c6670}}details>summary::marker{{color:#8c2433}}details .children{{border-left:1px solid #d9dde2;margin-left:5px;padding-left:5px}}
 main{{height:100vh;min-width:0}}iframe{{width:100%;height:100%;border:0;background:#fff}}#toggle{{display:none}}
 @media(max-width:760px){{body{{display:block}}aside{{position:fixed;z-index:5;width:min(88vw,340px);transform:translateX(-105%);transition:.2s;box-shadow:2px 0 12px #0003}}body.open aside{{transform:none}}main{{height:100vh}}#toggle{{display:block;position:fixed;z-index:6;right:14px;top:12px;border:0;border-radius:5px;background:#76202e;color:white;padding:9px 12px}}}}
-</style></head><body><button id="toggle" type="button">目录</button><aside><a class="brand" href="../">{html.escape(title)}</a><a class="home" href="content/index.html" target="content">资料首页</a> · <a class="home" href="content/search.html" target="content">全文搜索</a>{download_link}<input id="filter" placeholder="筛选目录…"><nav id="tree"></nav></aside><main><iframe name="content" title="正文" src="content/index.html"></iframe></main>
+</style><link rel="icon" href="../assets/wing.svg"><link rel="stylesheet" href="../assets/reader.css"></head><body><button id="toggle" type="button">目录</button><aside><a class="brand" href="../">{html.escape(title)}</a><a class="home" href="content/index.html" target="content">资料首页</a> · <a class="home" href="content/search.html" target="content">全文搜索</a>{download_link}<input id="filter" placeholder="筛选目录…"><nav id="tree"></nav></aside><main><iframe name="content" title="正文" src="content/index.html"></iframe></main>
 <script>
 var TREE={data};
 function esc(s){{return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}}
 function render(nodes,q){{var out='';for(var i=0;i<nodes.length;i++){{var n=nodes[i],kids=render(n.children||[],q),match=!q||n.name.toLowerCase().indexOf(q)>=0||kids;if(!match)continue;var link=n.local?'<a target="content" href="content/'+esc(n.local)+'">'+esc(n.name)+'</a>':esc(n.name);if(n.children&&n.children.length)out+='<details '+(q?'open':'')+'><summary>'+link+'</summary><div class="children">'+kids+'</div></details>';else out+='<div class="node">'+link+'</div>'}}return out}}
 function refresh(){{document.getElementById('tree').innerHTML=render(TREE,document.getElementById('filter').value.toLowerCase())}}
 document.getElementById('filter').oninput=refresh;document.getElementById('toggle').onclick=function(){{document.body.classList.toggle('open')}};document.getElementById('tree').onclick=function(e){{if(e.target.tagName==='A'&&innerWidth<=760)document.body.classList.remove('open')}};refresh();
-</script></body></html>'''
+</script><script src="../assets/reader.js" data-system="{slug}"></script></body></html>'''
 
 
-def landing() -> str:
-    return '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warhammer 40,000 TRPG 中文资料</title><style>
-body{margin:0;background:#15191f;color:#eef1f4;font-family:"Microsoft YaHei","Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center}.wrap{width:min(920px,92vw);padding:50px 0}h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px;color:#fff}.sub{color:#aeb8c4;margin-bottom:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}.card{display:block;padding:28px;border:1px solid #46515e;border-radius:10px;background:#20262e;color:#fff;text-decoration:none;transition:.15s}.card:hover{transform:translateY(-2px);border-color:#b33449}.card h2{margin:0 0 8px;color:#d85a6e}.card p{margin:0;color:#bdc5ce;line-height:1.7}.note{margin-top:32px;color:#7f8a96;font-size:13px}
-</style></head><body><div class="wrap"><h1>Warhammer 40,000 TRPG 中文资料</h1><p class="sub">网页版资料集：左侧目录、右侧正文，支持全文搜索。</p><div class="cards"><a class="card" href="deathwatch/"><h2>死亡守望</h2><p>Deathwatch 中文规则与扩展资料。</p></a><a class="card" href="roguetrader/"><h2>行商浪人</h2><p>Rogue Trader 中文规则与扩展资料。</p></a><a class="card" href="darkheresy/"><h2>黑暗异端</h2><p>Dark Heresy 中文规则与扩展资料。</p></a></div><p class="note">译者有没有标取决于文件内有没有译者说明；网页与 CHM 制作人耶利米，有问题请抓住耶利米拷打。</p></div></body></html>'''
+def sync_portal(repo: Path, landing: bool) -> None:
+    # Keep the maintained portal and reader assets when exporting a CHM.
+    if repo == ROOT:
+        return
+    (repo / "assets").mkdir(parents=True, exist_ok=True)
+    for name in ("wing.svg", "reader.css", "reader.js"):
+        shutil.copy2(ROOT / "assets" / name, repo / "assets" / name)
+    if landing:
+        for name in ("index.html", "forthefalsegod.html"):
+            shutil.copy2(ROOT / name, repo / name)
+        for name in ("assets", "dispatch", "battle", "tables", "darkheresy/downloads", "deathwatch/downloads", "roguetrader/downloads"):
+            shutil.copytree(ROOT / name, repo / name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
 
 
 def main() -> None:
@@ -190,7 +199,7 @@ def main() -> None:
         choices=[site[0] for site in SITES],
         help="Site(s) to export; defaults to all",
     )
-    parser.add_argument("--write-landing", action="store_true", help="Regenerate the repository landing page")
+    parser.add_argument("--write-landing", action="store_true", help="Copy the portal, tools and downloads to the target repository")
     parser.add_argument(
         "--source-dir",
         type=Path,
@@ -219,8 +228,7 @@ def main() -> None:
         target.mkdir(parents=True, exist_ok=True)
         (target / "index.html").write_text(viewer(title, tree, slug), encoding="utf-8")
         stats.append({"site": slug, "files": copied, "toc_roots": len(tree), "links_repaired": repaired, "links_unresolved": unresolved})
-    if args.write_landing:
-        (repo / "index.html").write_text(landing(), encoding="utf-8")
+    sync_portal(repo, args.write_landing)
     (repo / ".nojekyll").write_text("", encoding="ascii")
     print(json.dumps(stats, ensure_ascii=False, indent=2))
 

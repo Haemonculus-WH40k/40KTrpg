@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161311">
+  <title>帝国文书局 · 40K TRPG</title>
+  <link rel="stylesheet" href="dispatch.css">
+  <script defer src="dispatch-paper.js"></script>
+  <script defer src="dispatch-arms.js"></script>
+  <script defer src="dispatch-script.js"></script>
+  <script defer src="render.js"></script>
+  <script defer src="dispatch.js"></script>
+<link rel="icon" href="../assets/wing.svg">
+</head>
+<body>
+  <header>
+    <div class="masthead">
+      <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l7-7M3 12l7 7"/></svg>返回首页</a>
+      <div class="identity">
+        <svg class="crest" viewBox="0 0 120 74" aria-hidden="true">
+          <circle cx="60" cy="35" r="27" fill="none" stroke="currentColor"/>
+          <circle cx="60" cy="35" r="23" fill="none" stroke="currentColor" stroke-width=".7"/>
+          <path id="wing" d="M56 33L39 24 0 14l7 9 25 8 7 5-29-9 6 8 24 6-20-2 7 7 17-1-13 5 6 4 18-10zM52 17l-3-9 6 7-2-11 6 13zM54 49L42 63l11-5 3-6-3 14 6-7V48z"/>
+          <use href="#wing" transform="translate(120 0) scale(-1 1)"/>
+          <path d="M60 0l4 19-4 52-4-52z"/><path stroke="#181615" stroke-width="3" d="M60 18c-17 0-19 19-11 23l5 2v7h12v-7l5-2c8-4 6-23-11-23z"/>
+          <path fill="#181615" d="M50 31l8 3-2 4-5-1zM70 31l-8 3 2 4 5-1zM60 37l2 5h-4zM57 46h1v5h-1zM62 46h1v5h-1z"/>
+        </svg>
+        <div><h1>帝国文书局</h1><small>Scriptorium Imperialis</small></div>
+      </div>
+      <div class="actions">
+        <button id="enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/></svg>放大预览</button>
+        <button class="primary" id="dispatchSave" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13l-5-5m5 5 5-5M3 15v6h18v-6"/></svg>导出 PNG</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="editor">
+      <div class="row">
+        <h2><label for="body">文书正文</label></h2>
+        <button class="minor" id="useExample">填入示例</button>
+      </div>
+      <textarea id="body" rows="5" aria-describedby="hint" placeholder="输入或粘贴要交给玩家的文字…"></textarea>
+      <p id="hint">保留换行，长文自动加高。用 <strong>[[双中括号]]</strong> 涂黑机密。</p>
+      <div class="row split">
+        <h2>整套样式</h2>
+        <button class="minor" id="docShuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>随机搭配</button>
+      </div>
+      <div id="presets" role="group" aria-label="整套样式"></div>
+      <div class="fields">
+        <label>文书抬头<select id="doc-heading"></select></label>
+        <label>花体标题<select id="doc-script"></select></label>
+        <label>纸张<select id="doc-paper"></select></label>
+        <label>边饰<select id="doc-border"></select></label>
+        <label>纹章<select id="doc-arms"></select></label>
+        <label>封蜡<select id="doc-wax"></select></label>
+        <label>正文字体<select id="doc-face"></select></label>
+        <label>字号<select id="doc-size"></select></label>
+      </div>
+      <div class="row switch">
+        <label><input type="checkbox" id="doc-watermark">纹章水印</label>
+        <button class="minor" id="docReset">还原样式</button>
+      </div>
+      <details>
+        <summary>行距、对齐与封蜡位置</summary>
+        <div class="fields">
+          <label>行距<select id="doc-spacing"></select></label>
+          <label>正文对齐<select id="doc-align"></select></label>
+          <label>封蜡位置<select id="doc-position"></select></label>
+        </div>
+      </details>
+      <details>
+        <summary>副标题、编号、拉丁铭文与署名</summary>
+        <label>副标题<input id="doc-subject" maxlength="36" placeholder="如 第七港封锁令"></label>
+        <label>文书编号<input id="doc-serial" maxlength="38" placeholder="如 PORTUS · 071-IX"></label>
+        <label>拉丁铭文<input id="doc-motto" maxlength="56" placeholder="留空隐藏"></label>
+        <label>署名<input id="doc-sender" maxlength="38" placeholder="留空使用默认署名"></label>
+      </details>
+      <div class="row bottom">
+        <button id="docCopy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h12v13H9zM15 5V2H3v13h3"/></svg>复制图片</button>
+        <button class="primary" id="docSaveBottom" disabled>导出 PNG</button>
+      </div>
+      <div class="row privacy">
+        <span id="status">草稿含未遮盖的原文，仅存于本机。</span>
+        <button id="clearDraft">清空草稿</button>
+      </div>
+    </section>
+    <section class="proofPanel" aria-label="文书预览">
+      <div class="row caption"><span>文书预览</span><span id="dispatchInfo" role="status"></span></div>
+      <canvas id="proof" role="button" tabindex="0" aria-label="放大文书预览"></canvas>
+      <div id="dispatchError" role="alert" hidden>正文超过一张长图的容量，请分段导出。</div>
+    </section>
+  </main>
+  <dialog id="pop" aria-label="文书预览">
+    <div class="row">
+      <h2>文书预览</h2>
+      <button id="zoom" aria-pressed="false">原图大小</button>
+      <button id="close" autofocus>关闭</button>
+    </div>
+    <div id="scrollArea"><canvas id="largeDispatch"></canvas></div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <noscript>请启用 JavaScript 以绘制帝国文书。</noscript>
+</body>
+</html>

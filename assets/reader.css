@@ -1,0 +1,21 @@
+aside{background:linear-gradient(155deg,#281d16,#151412 310px);color:#b9a283;border-right:1px solid #765934;scrollbar-color:#725435 #1b1916;padding:12px 14px}
+aside .tools{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 4px 20px;padding:0 0 11px;border-bottom:1px solid #5e462e}
+.tools a,.home{color:#dbbb82;text-decoration:none;padding:4px 0}
+.tools a:hover,.home:hover{color:#ffefc7;text-decoration:underline}
+aside .brand{font:700 19px "Songti SC",SimSun,serif;letter-spacing:.04em;color:#fee6b5;margin:0 0 12px 7px}
+#filter{background:#0f0e0c;color:#f5e6cf;border:1px solid #82643e;border-radius:0;padding:10px;font-size:14px}
+#filter::placeholder{color:#c2b097}
+#tree{font-size:15px}
+#tree details>summary,#tree a{color:#e4d7c3;text-decoration:none;line-height:1.7;overflow-wrap:anywhere}
+#tree summary::marker{color:#c79c5d}
+#tree .children{border-left:1px solid #594832}
+#tree a:hover{color:#f2c478;text-decoration:underline}
+#tree [aria-current]{color:#ffdb8f;background:#64351f;box-decoration-break:clone}
+@media(max-width:760px){
+  #toggle{color:#ffe9b7;background:#611e16;border:1px solid #b68645;border-radius:1px;box-shadow:0 1px 5px #0003}
+  body.open #toggle{top:auto;bottom:20px}
+  aside,main{height:100dvh}
+  aside{padding-bottom:64px}
+}
+aside .tools{position:sticky;top:-12px;margin:-12px -14px 18px;padding:11px 17px;background:#201914;z-index:1}
+@media(max-width:760px){.open #toggle{right:8px}}
