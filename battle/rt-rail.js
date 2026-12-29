@@ -8,6 +8,7 @@ window.RTRail=(()=>{
     map:['战术地图','TACTICAL MAP','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17M15 5v17'],
     critical:['致命伤害','CRITICAL DAMAGE','M8 21v-4l-4-2V9a8 7 0 0 1 16 0v6l-4 2v4z M7 10l3 1-2 2-1-1z M17 10l-3 1 2 2 1-1z M11 18v3m3-3v3'],
     psy:['灵能检定','FOCUS POWER','M12 1v22M1 12h22M4 4l16 16M20 4L4 20M12 5l3 4 4 3-4 3-3 4-3-4-4-3 4-3z'],
+    powers:['灵能速查','PSYCHIC POWERS','M12 6Q6 2 2 4v15q4-2 10 2 6-4 10-2V4q-4-2-10 2v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1'],
     fear:['恐惧检定','FEAR & SHOCK','M1 12Q12-4 23 12 12 28 1 12z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 11v2'],
     solo:['单人模式','SOLO MODE','M12 2l7 4-1 9-6 7-6-7-1-9z M8 9h8m-4-4v12'],
     squad:['小队与凝聚力','SQUAD MODE','M12 3l4 2v5l-4 2-4-2V5z M5 9l-3 2v4l3 2 3-2v-2m11-4 3 2v4l-3 2-3-2v-2 M7 22v-4l5-3 5 3v4'],
@@ -17,7 +18,7 @@ window.RTRail=(()=>{
     dice:['骰子与查表','DICE & TABLES','M12 1l10 6v10l-10 6-10-6V7zM2 7l10 6 10-6M12 13v10M12 7h.1M7 14h.1M17 15h.1']
   };
   let current;
-  const sea=k=>k==='void'||k==='crew'||(naval&&k==='dice');
+  const sea=k=>k==='void'||k==='crew'||(naval&&['dice','powers'].includes(k));
   const path=k=>'?system='+(isDW?'deathwatch':'roguetrader')+(sea(k)?'&mode=void':'')+(['attack','void'].includes(k)?'':'&view='+k);
   const home=()=>naval?'void':'attack';
   const queue=()=>naval?'crew':'queue';
@@ -96,6 +97,7 @@ window.RTRail=(()=>{
     if(isDW)DWCombat.status();
     if(!host)return;
     if(current===queue())overview(host);
+    else if(current==='powers')PowerIndex.draw(host);
     else if(current==='map')RTMap.draw(host);
     else if(isDW&&['solo','squad'].includes(current))DWSquad.draw(host,current);
     else if(isDW&&current==='horde')DWHorde.draw(host);
@@ -108,13 +110,23 @@ window.RTRail=(()=>{
         host.dataset.signature=signature;
       }
     }
+    if(current==='dice'||(current==='psy'&&!isDW)){
+      const slot=host.querySelector('.rtToolHead .cluster')||host.querySelector('.rtQuick');
+      if(slot&&!slot.querySelector('.toPowers')){
+        const jump=document.createElement('button');
+        jump.className='toPowers';
+        jump.textContent='灵能速查';
+        jump.onclick=()=>navigate('powers');
+        slot.prepend(jump);
+      }
+    }
   }
   function init(){
     const bar=document.querySelector('header .wrap');
     bar.insertAdjacentHTML('beforebegin','<button id="rtShade" aria-label="关闭菜单" hidden></button><div id="rtRail">'+
       '<div id="rtBrand"><div>'+(isDW?'死亡守望<small>DEATHWATCH</small>':'行商浪人<small>ROGUE TRADER</small>')+'</div><button aria-label="关闭菜单" id="rtClose">×</button></div>'+
       '<nav aria-label="战斗模块"><div class="rtGroup">战斗终端</div>'+
-      ['attack','queue','map','critical','psy','fear'].map(item).join('')+
+      ['attack','queue','map','critical','psy','powers','fear'].map(item).join('')+
       (isDW?'<div class="rtGroup">杀戮小队</div>'+['solo','squad','horde'].map(item).join(''):
       '<div class="rtGroup">舰桥</div>'+item('void')+item('crew')+
       '<div id="shipLinks">'+[['chart','战术投影'],['extended','扩展行动'],['orders','机动指令'],['closeAction','近战接触'],['salvos','火力分配']].map(([k,l])=>'<button data-jump="'+k+'">'+l+'</button>').join('')+'</div>')+
@@ -152,7 +164,7 @@ window.RTRail=(()=>{
       section?.scrollIntoView({block:'start'});
     };
     $('logs').closest('.panel').id='rtHistory';
-    const panels=[queue(),'dice',...(isDW?['solo','squad','horde']:[]),...(naval?[]:['map','critical','psy','fear'])];
+    const panels=[queue(),'dice','powers',...(isDW?['solo','squad','horde']:[]),...(naval?[]:['map','critical','psy','fear'])];
     $('combat').insertAdjacentHTML('afterend','<div id="rtExtra">'+panels.map(k=>'<section class="panel" data-panel="'+k+'" id="rt-'+k+'"></section>').join('')+'</div>');
     document.querySelector('.columns').insertAdjacentHTML('beforebegin','<div id="rtShortcut"><strong id="rtActor"></strong><div class="cluster">'+btn('rtJoin','添加')+btn('rtImport','导入')+btn('rtOrder',naval?'舰队先攻':'先攻与状态')+'</div></div>');
     $('rtJoin').onclick=()=>$('add').click();

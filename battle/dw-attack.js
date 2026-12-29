@@ -78,7 +78,13 @@ window.DWAttack=(()=>{
         '<div id="dwCall">'+grid(pick('called','指定命中部位',sides,'head','double'))+'</div>';
       const targetFx=DWSquad.effects(t);
       const adjustSB=melee&&!w.noSB?field('dwSB','本次 SB',u.sb+extraSB+effects.sb):'';
-      const zealFlags=(melee&&effects.zeal?tick('zealDaemon','正义狂热 · 恶魔目标，忽略 TB',has(t,/恶魔特质|^恶魔|daemonic/i))+
+      const solo=id=>u.mode==='solo'&&DWAbilities.hasSolo(u,id);
+      const zealFlags=(u.rank>=3&&(solo('wind')||solo('shadows'))?tick('surprised','目标受突袭'):'')+
+        (solo('fireBorn')?tick('fireProven','火焰降生 · 本武器久经考验(2)'):'')+
+        (solo('orkSlayer')?tick('orkTarget','兽人目标',/兽人|绿皮|\bork/i.test(t.name)):'')+
+        (th&&u.rank>=5&&state.squad.members[u.id]?.powers.carnage&&solo('carnage')?tick('carnageMag','杀戮 · 换为单次规模伤害'):'')+
+        (melee&&['weakSpot','savageFinish'].includes(effects.tactic)?tick('outnumber','享有人数优势'):'')+
+        (melee&&effects.zeal?tick('zealDaemon','正义狂热 · 恶魔目标，忽略 TB',has(t,/恶魔特质|^恶魔|daemonic/i))+
         (effects.zeal>=3?tick('zealPsy','正义狂热 · 灵能生物 +10 / +2',t.pr>0):''):'')+
         (targetFx.zeal?tick('zealResist','目标抵御恶魔或灵能攻击 TB +'+(targetFx.zeal>=5?8:4),has(u,/恶魔特质|^恶魔|daemonic/i)):'')+
         (melee&&effects.thunder?tick('thunderCall','雷霆之吼 · 单独挑战 +10'):'');
@@ -135,15 +141,18 @@ window.DWAttack=(()=>{
     const shots=melee||h||!w.clip?0:(burst?w[k]:1)*(storm?2:1);
     const base=melee?u.ws:u.bs+(h?p.bsBonus:0),range=num('range'),untrained=yes('untrained'),unbraced=yes('unbraced');
     const master=bolter(u,w),acc=hasAcc(w)&&aim>0,scatter=/散射|scatter/i.test(w.qualities);
-    const raw=(yes('zealPsy')?10:0)+(yes('thunderCall')?10:0)+(yes('knowEnemy')?10:0)+modes[k][1]+num('atkMod')+num('condition')+num('dwSize')+range+aim+fx.hit+(melee?fx.meleeHit:0)+(acc?10:0)+(master?10:0)
+    const chapter=DWSquad.modifiers(u,t,w,k,range,{surprised:yes('surprised'),unaware:num('condition')===30,cover:!fire&&num('cover')>0,
+      ork:yes('orkTarget'),outnumber:yes('outnumber'),carnage:yes('carnageMag')});
+    const raw=chapter.hit+(yes('zealPsy')?10:0)+(yes('thunderCall')?10:0)+(yes('knowEnemy')?10:0)+modes[k][1]+num('atkMod')+num('condition')+num('dwSize')+range+aim+fx.hit+(melee?fx.meleeHit:0)+(acc?10:0)+(master?10:0)
       -(untrained?20:0)-(unbraced?30:0)+(h&&!melee&&p.pinned?-20:0);
     const mod=Math.max(-60,Math.min(60,raw)),avoid=t.ag+num('agMod')+(unbraced?30:untrained?20:0);
     const melta=/热熔|melta/i.test(w.qualities+' '+w.name)&&range>0;
-    const pen=Math.max(0,w.pen*(melta?2:1)+num('penMod')+(melee?fx.meleePen:0));
-    const bonus=(yes('zealPsy')?2:0)+num('dmgMod')+num('dwSB')+fx.damage+(master?2:0);
+    const pen=Math.max(0,w.pen*(melta?2:1)+chapter.pen+num('penMod')+(melee?fx.meleePen:0));
+    const bonus=chapter.damage+(yes('zealPsy')?2:0)+num('dmgMod')+num('dwSB')+fx.damage+(master?2:0);
     const def=str('defense'),react=!!def&&def!=='none';
     const pool=h?react&&!melee?0:p.damageDice:0;
-    const notes=[],issues=[];
+    const notes=chapter.notes,issues=[];
+    if(yes('fireProven'))notes.push('火焰降生 · 久经考验(2)');
     if(h&&p.bsBonus&&!melee)notes.push('集中火力 · BS +'+p.bsBonus);
     if(th)notes.push('规模 '+t.hp+' · 统一甲 '+t.body+' · '+DWHorde.status(t));
     if(fire)notes.push('忽略掩体与射击检定');
@@ -175,13 +184,13 @@ window.DWAttack=(()=>{
     if(th&&!t.hp)issues.push('目标规模已耗尽');
     if(react&&(h||t.allout||t.reacted||DWSquad.effects(t).noParryDodge))issues.push('当前无法使用基础反应');
     if(issues.length&&override)notes.push('GM 放行 · '+issues.join('、'));
-    return {u,w,t,k,h,th,fx,fire,cost,base,mod,avoid,pen,bonus,shots,def,react,pool,notes,free,
+    return {u,w,t,k,h,th,fx,chapter,fire,cost,base,mod,avoid,pen,bonus,shots,def,react,pool,notes,free,
       block:override?'':issues.join(' · '),acc,storm,scatter,range,untrained};
   }
   function preview(x){
     const {u,w,t,k,h,th,fx,fire,base,mod,avoid,def,react,pool,acc,storm,scatter,range,untrained}=x;
     const r=fire?th?0:roll('avoid'):roll('attackRoll'),dodgedFire=fire&&!th&&r<=avoid;
-    const settings={w,base,mod,mode:k,untrained,reliability:roll('reliability',10),immune:h||fx.weaponOath,storm,scatter:scatter&&range===30};
+    const settings={w,base,mod,degree:x.chapter.degree,mode:k,untrained,reliability:roll('reliability',10),immune:h||fx.weaponOath,storm,scatter:scatter&&range===30};
     const check=fire?{ok:!dodgedFire,dos:0,hits:dodgedFire?0:1}:E.attack({...settings,roll:r});
     const {dos,jammed,heat}=check;
     let n=check.hits;
@@ -189,7 +198,7 @@ window.DWAttack=(()=>{
       '攻击 '+r+' / '+check.target+(check.ok?' · 成功度 '+dos+' · '+n+' 击':heat?' · 过热，按规则处理':jammed?' · 卡壳':check.failed?(settings.immune?' · 失手，免卡壳':' · 可靠性 '+settings.reliability+'，失手'):' · 未命中')];
     const defended=react&&n>0;
     if(defended){
-      const d=E.test(t[def],num('defMod')+(t.guarded?10:0)+(def==='parry'?DWSquad.effects(t).parry:0),roll('defRoll'));
+      const d=E.test(t[def],num('defMod')+x.chapter.defence+(def==='dodge'?x.chapter.dodge:0)+(t.guarded?10:0)+(def==='parry'?DWSquad.effects(t).parry:0),roll('defRoll'));
       const stopped=d.ok?Math.min(n,1+d.dos):0;
       detail.push((def==='dodge'?'闪避':'格挡')+' '+d.roll+' / '+d.target+' · 抵消 '+stopped+' 击');n-=stopped;
     }
@@ -199,7 +208,7 @@ window.DWAttack=(()=>{
     if(n>300){$('preview').textContent='本次超过 300 击，请分批处理。';return;}
     const first=k==='called'?str('called'):fire?'body':E.hitLocation(r);
     const q=w.qualities,expr=E.dice(w.damage),tear=/撕裂|撕扯|tearing/i.test(q);
-    const proven=Number(q.match(/(?:稳定|保底|proven)\s*[(（]?(\d+)/i)?.[1]||1);
+    const proven=Math.max(yes('fireProven')?2:1,Number(q.match(/(?:稳定|保底|久经考验|proven)\s*[(（]?(\d+)/i)?.[1]||1));
     const precise=acc&&/基础|基本|basic/i.test(w.category)&&['single','called'].includes(k)?Math.min(2,Math.floor(dos/2)):0;
     if(precise)detail.push('精准 +'+precise+'d10');
     const extra=pool+precise, count=expr.n+Number(tear)+extra;
@@ -217,7 +226,7 @@ window.DWAttack=(()=>{
       list(detail)+(n?'<p class="hint">每行填写 '+count+' 个出目'+(tear?'，撕裂舍弃最低骰':'')+'。可改命中部位及正义之怒骰点。</p>':'')+
       rows.map((row,i)=>'<div class="dwDamage"><b>'+(i+1)+'</b>'+(th?'<span>集群</span>':pick('limb'+i,'命中',sides,row.part))+
       txt('hit'+i,'伤害骰',row.dice.join(' '),'')+'<div id="net'+i+'"></div>'+
-      (w.melee&&fx.furyAt<10?btn('frenzy'+i,'血怒 · 重掷全部','dwAgain'):'')+'<div class="dwFury" id="furyRow'+i+'" hidden>'+
+      (x.chapter.reroll||w.melee&&fx.furyAt<10?btn('frenzy'+i,(x.chapter.reroll?'利用弱点':'血怒')+' · 重掷全部','dwAgain'):'')+'<div class="dwFury" id="furyRow'+i+'" hidden>'+
       (yes('autoFury')?'<b>免确认</b>':field('confirm'+i,'正义之怒 d100',row.confirm,1,100)+
         (fx.weaponOath&&w.melee?field('retry'+i,'誓言重掷',row.retry,1,100):''))+
       txt('chain'+i,'追加 d10（10 连掷）','','',false)+'</div></div>').join('')+
@@ -258,8 +267,9 @@ window.DWAttack=(()=>{
         }
         const ap=Math.max(0,(t[part]??t[zone])+num('apMod'))*(scatter&&range<0?2:1);
         const localTB=zone==='body'&&!th&&!yes('ignoreBodyTB')&&num('tb')===t.tb?t.bodyTB??t.tb:num('tb');
-        const tb=yes('zealDaemon')?0:localTB+(yes('zealResist')?(te.zeal>=5?8:4):0);
-        const shield=th||yes('cover_'+part)?cover:0;
+        const fullTB=localTB+x.chapter.tb+(yes('zealResist')?(te.zeal>=5?8:4):0);
+        const tb=yes('zealDaemon')?0:x.chapter.halfTB?Math.ceil(fullTB/2):fullTB;
+        const shield=th||yes('cover_'+part)?(x.chapter.halfCover?Math.ceil(cover/2):cover):0;
         const result=E.soak({power,ap,tb,half:te.halfDamage,pen:x.pen,cover:shield,hp,temp,grit:!th&&yes('grit')});
         powers.push(power);
         if(result.breach)cover=Math.max(0,cover-1);
@@ -271,7 +281,7 @@ window.DWAttack=(()=>{
       });
       if(wrath)notes.push('愤怒袭击 +'+wrath);
       if(damaging&&heavy)notes.push('无情毁灭 +'+heavy);
-      const extraMag=num('extraMag')+wrath+(damaging?heavy:0);
+      const extraMag=num('extraMag')+(n?x.chapter.magnitude||0:0)+wrath+(damaging?heavy:0);
       const loss=th?Math.min(t.hp,DWHorde.loss({weapon:w,damaging,hits:n,extra:extraMag,attacker:u,mode:k})):t.hp-hp;
       if(fire&&damaging&&!th)notes.push('防着火 '+ignite+' / '+t.ag+(ignite<=t.ag?' 通过':' 失败，请标记着火'));
       if(cover!==num('cover')&&!fire&&!w.melee)notes.push('剩余掩体 '+cover+' AP');
@@ -286,7 +296,7 @@ window.DWAttack=(()=>{
       const button=$('frenzy'+i);
       if(button)button.onclick=()=>{
         $('hit'+i).value=[...diceList(count-extra,expr.s),...diceList(extra)].join(' ');
-        button.disabled=true;button.textContent='血怒 · 已重掷';
+        button.disabled=true;button.textContent='已重掷';
         total();
       };
     });
@@ -296,6 +306,7 @@ window.DWAttack=(()=>{
       if(!result.ok)return;
       change(()=>{
         u.target=t.id;
+        DWSquad.committed(u,t,k,n);
         if(h)DWHorde.spend(u,t,w.melee);
         else{
           if(!x.free){u.used=Math.min(2,u.used+x.cost);u.attacked=true;}

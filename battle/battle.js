@@ -28,7 +28,7 @@ window.DWCombat=(()=>{
       maxFate:int(raw.maxFate,marine?3:0,0),used:int(raw.used,0,0,2),follow:int(raw.follow,0,0,2),target:int(raw.target,0,0,1e9),
       horde:raw.horde,mission:raw.mission,skillTotals:raw.skillTotals,abilities:Array.isArray(raw.abilities)?raw.abilities:[]};
     u.fate=int(raw.fate,u.maxFate,0,u.maxFate);
-    for(const k of ['chapter','specialty','ability','armorMark'])u[k]=clean(raw[k],180);
+    for(const k of ['chapter','chapterPath','specialty','ability','armorMark'])u[k]=clean(raw[k],180);
     for(const k of ['talents','traits','skills','powers','gearNotes'])u[k]=Array.isArray(raw[k])?raw[k].map(x=>clean(x,600)).filter(Boolean):[];
     for(const k of ['attacked','reacted','allout','guarded','alien','wrathUsed'])u[k]=!!raw[k];
     for(const k in statsLabels)u[k]=int(raw[k],marine?40:30,0,200);
@@ -82,7 +82,8 @@ window.DWCombat=(()=>{
     const side={leftArm:'左臂',rightArm:'右臂',leftLeg:'左腿',rightLeg:'右腿',bodyTB:'躯干 TB'};
     $('profile').innerHTML=grid(txt('ed_name','名称',u.name)+pick('ed_kind','类型',Object.entries(roles),u.kind)+f('init','先攻',-200)+
       f('hp','承伤 / 规模',-9999,9999)+f('max','上限',1,9999)+f('bonus','先攻修正',-200)+tick('ed_alien','异形目标',u.alien))+
-      '<div id="marineInfo">'+grid(text('chapter','战团')+text('specialty','专长')+text('ability','专属能力')+f('rank','等级',1,8)+
+      '<div id="marineInfo">'+grid(text('chapter','战团').replace('<input ','<input list="dwChapterOptions" ')+
+        '<datalist id="dwChapterOptions">'+Object.values(DWAbilities.chapters).map(c=>'<option value="'+esc(c.name)+'">'+esc(c.en)+'</option>').join('')+'</datalist>'+text('specialty','专长')+text('ability','专属能力')+f('rank','等级',1,8)+
       pick('cmd','指挥训练',[[-1,'未受训'],[0,'受训'],[10,'+10'],[20,'+20']],u.commandTrained||u.command?u.command:-1)+
       f('renown','声望',0,9999)+text('armorMark','动力甲')+f('pr','灵能等级',0,30))+'</div>'+
       '<h3>属性与防护</h3>'+grid(Object.entries(statsLabels).map(([k,n])=>f(k,n)).join('')+f('fate','命运点')+f('maxFate','命运上限')+
@@ -90,7 +91,7 @@ window.DWCombat=(()=>{
       '<p class="note">SB、TB、闪避与格挡请填最终值，含非自然属性和装备。集群使用躯干甲，规模以当前值计。</p>'+
       disclosure('分区例外与回合状态',grid(Object.entries(side).map(([k,n])=>field('ed_'+k,n,u[k]??'',0,200,'',true)).join('')+
       f('used','已用半动作',0,2)+tick('ed_attacked','已攻击',u.attacked)+tick('ed_reacted','已反应',u.reacted)+tick('ed_allout','全力攻击',u.allout))+
-      '<p class="note">左右护甲或躯干 TB 留空时使用通用值。单人及小队模式从左栏管理。</p>',Object.keys(side).some(k=>u[k]!=null))+
+      '<p class="note">左右护甲或躯干 TB 留空时使用通用值。可直接输入中英文战团名，或在单人、小队面板选用战团方案。</p>',Object.keys(side).some(k=>u[k]!=null))+
       disclosure('天赋、特质、技能与灵能',grid(area('talents','天赋')+area('traits','特质')+area('skills','技能')+area('powers','灵能'))+
       '<p class="note">用顿号或换行分隔。'+u.gearNotes.map(x=>esc(x)).join(' · ')+'</p>');
     $('ed_kind').onchange=()=>{$('marineInfo').hidden=str('ed_kind')!=='marine';};
@@ -101,6 +102,7 @@ window.DWCombat=(()=>{
         const k=key.slice(3);
         out[k]=Array.isArray(u[k])?val.split(/[、\n](?![^()（）]*[)）])/):Object.hasOwn(side,k)&&!str(key)?null:val;
       }
+      if(DWAbilities.chapter(u)!==DWAbilities.chapter(out))out.chapterPath='';
       return out;
     };
   }
@@ -108,6 +110,7 @@ window.DWCombat=(()=>{
   const links=()=>book('0008','战斗')+book('0007','杀戮小队')+book('0013-s03','集群')+book('0005','军械库')+
     '<a href="https://images-cdn.fantasyflightgames.com/filer_public/ce/5e/ce5ee4eb-8277-4545-b673-e1dc6a6cf502/deathwatch-living-errata-v1-1.pdf" target="_blank" rel="noopener">英文勘误 v1.1 ↗</a>';
   const reference=()=>'<p>从先攻序列选择行动者，再选武器、攻击方式和目标。骰点留空会自动掷骰。预览可以改骰，确认结算后才扣除资源。</p>'+
+    '<p>在「单人模式」或「小队与凝聚力」展开「战团能力速查」，选择战团和等级，点应用即可更新当前成员。子团沿用母团能力时仍保有自己的身份。灵能速查可按名称、战团或效果搜索。</p>'+
     '<p>战斗兄弟默认进入单人模式。先到“小队与凝聚力”指定队长、宣誓并确认支援范围，再选择入队方式与战术。额外攻击请勾选免费攻击。</p>'+
     '<p>集群每次受到至少 1 点实际伤害通常减 1 规模。攻击后到“集群战斗”处理溃散与压制。规模、体型、统一护甲与 TB 均可调整。</p>'+
     ['actions','cover','modifiers','size'].map(k=>RTTools.table(k)).filter(Boolean).map(t=>disclosure(esc(t.title),t.rows.slice(1).map(r=>'<p><b>'+esc(r[0])+'</b>　'+esc(r.slice(1).join(' · '))+'</p>').join(''))).join('')+links();
@@ -148,5 +151,5 @@ window.DWCombat=(()=>{
     blank:()=>normalize(),weapons:()=>D.weapons,weaponFields,newWeapon,readWeapon,describe,
     draw:u=>DWAttack.draw(u),initiative:u=>Math.floor(u.ag/10)+u.bonus,tie:u=>u.ag,round:u=>{u.reacted=false;},
     importHint:'支持开卡器的 DW JSON、TXT 和 MD。导入后可核对属性、天赋及武器。',eyebrow:'DEATHWATCH  /  杀戮小队',
-    limits:'依据英文核心规则与 Living Errata v1.1。武器默认使用核心数值，另列可选勘误数据。一次处理一个目标，分火、特殊天赋、持续状态及叙事条件由 GM 核定。'};
+    limits:'依据核心规则、Rites of Battle、First Founding、Honour the Chapter 与 Living Errata v1.1。武器默认使用核心数值，另列可选勘误数据。一次处理一个目标，分火、特殊天赋、持续状态及叙事条件由 GM 核定。'};
 })();

@@ -250,6 +250,7 @@
     return details('查阅规则与裁定口径',
       '<div class="cluster">'+ref('m1911','攻击集群')+ref('m1917','击溃集群')+ref('m1918','集群攻击')+
       '<a href="https://images-cdn.fantasyflightgames.com/filer_public/ce/5e/ce5ee4eb-8277-4545-b673-e1dc6a6cf502/deathwatch-living-errata-v1-1.pdf#page=6" target="_blank" rel="noopener">勘误 v1.1 ↗</a></div>'+
+      '<p><strong>灵能集群</strong>　可用攻击次数换取同等次数的显能，允许重复施放同一项。PR 取规模首位数字与单体 PR 中较高者。见 Mark of the Xenos p.131，显能与次数由 GM 确认。</p>'+
       '<p><strong>规模</strong>　规模值代表集群战力。表 13–1 给出 30、60、90、120+ 四个体型示例，对应 +30、+40、+50、+60。自动档沿用最近的较低示例，低于 30 时按每满 10 点 +10 估算。GM 可在下方指定。</p>'+
       '<p><strong>受击</strong>　统一护甲、无部位，不享受围攻。每次穿防且造成伤害的命中减 1 规模。X 型伤害每次攻击最后加 1 击。集群通常不闪避或格挡，也不会持续燃烧。</p>'+
       '<p><strong>行动</strong>　同一次攻击动作可逐个攻击所有近身对手，另可对远处目标射击。每满 10 点规模可射击一次，不消耗弹药，不会卡壳，也不能瞄准。对手无法闪避或格挡集群近战，通常也不能闪避密集射击。若只有个别成员操作特殊武器，GM 可允许闪避并移除集群的额外伤害骰。</p>'+

@@ -1,0 +1,151 @@
+/* The same three engraved panels as the archive's title cards. */
+body.rt{
+  --rail:222px;--position:99.9%;--gold:#e8c582;--bright:#fff0ce;--muted:#afc3b9;
+  --deep:#070f10;--base:#0c1b1b;--panel:#112725;--surface:#173230;--input:#091717;
+  --edge:#45534a;--line:#786445;--accent:#56baa2;--ink:#e3e9d9;
+  --selected:#16443d;--key:#225e54;--strong:#327463;
+  --corner:linear-gradient(135deg,transparent 6px,#d9ab61 6px 7px,transparent 7px 9px,#916e40 9px 10px,transparent 10px);
+  background-color:var(--deep);background-image:radial-gradient(ellipse at 75% 0,#163430b3,transparent 75%),
+    repeating-linear-gradient(34deg,#c1aa6807 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(124deg,#c1aa6807 0 1px,transparent 1px 64px);
+  background-attachment:fixed;color:var(--ink)
+}
+body.rt.dw{
+  --position:50%;--gold:#e3c48c;--muted:#bac1c7;--bright:#fff1d7;
+  --deep:#0a0d11;--base:#14181d;--panel:#20252c;--surface:#2a3038;--input:#0f141a;
+  --edge:#474d55;--line:#857053;--accent:#bfc9d2;--ink:#e3e6e8;
+  --selected:#502525;--key:#773632;--strong:#91453a;
+  background-color:var(--deep);background-image:radial-gradient(ellipse at 60% 0,#31394391,transparent 76%),
+    repeating-linear-gradient(90deg,#fff1c306 0 1px,transparent 1px 82px)
+}
+.rt header{background:linear-gradient(110deg,var(--panel),var(--deep));border-bottom-color:var(--line);box-shadow:0 2px 0 #000,0 3px 0 #ae854332}
+.rt #rtRail{background:linear-gradient(160deg,var(--panel),var(--base) 32%,var(--deep));border-right:1px solid var(--line);box-shadow:3px 0 18px #0004}
+.rt #rtBrand{
+  position:relative;isolation:isolate;aspect-ratio:2.7;display:flex;padding:0 0 0 13px;
+  background:linear-gradient(90deg,#04090d99,transparent 64%),url(../assets/insignia.webp) 50% var(--position)/100% 303% no-repeat;
+  color:var(--bright);font-size:20px;letter-spacing:.14em;text-shadow:1px 2px 4px black;
+  border:1px solid #c49a5b;box-shadow:inset 0 0 0 3px #000a,inset 0 0 0 4px #97744499,0 4px 10px #0006
+}
+.rt #rtBrand svg{display:none}
+.rt #rtBrand small{font:bold 10px Georgia,serif;letter-spacing:.09em;color:var(--gold);margin-top:7px}
+.rt #rtRail nav{padding:0 10px 26px;gap:2px}
+.rt #rtRail nav a:first-child{margin-right:0}
+.rt .rtGroup{color:var(--gold);margin-top:17px}
+.rt .rtTab{color:var(--ink)}
+.rt .rtTab svg{color:var(--accent);width:17px;height:17px}
+.rt .rtTab:hover{background:var(--surface)}
+.rt .rtTab[aria-current],.rt .steps .now,.rt .rtStatus.now,.rt .unit.active{
+  color:var(--bright);background:linear-gradient(105deg,var(--selected),var(--base) 115%);border-color:#ae8954;box-shadow:inset 3px 0 var(--gold)
+}
+.rt .rtTab[aria-current] svg,.rt .rtTab[aria-current]:after{color:var(--gold)}
+.rt h1,.rt h2{color:var(--bright);letter-spacing:.12em}
+.rt h3,.rt .stats b,.rt .hit b,.rt #reference b,.rt .gear b,.rt .battery b,.rt #pending strong,.rt #weaponInfo,.rt .rtStatus strong{color:var(--gold)}
+.rt #designation{color:var(--gold);letter-spacing:.24em}
+.rt .panel,.rt dialog,.rt #reference>.line{
+  background:linear-gradient(124deg,var(--panel),var(--base) 82%);
+  border-color:var(--edge);box-shadow:inset 0 1px #ffffff07,0 8px 23px #0003
+}
+.rt .panel{position:relative}
+.rt #combat,.rt #rtExtra>.panel,.rt .columns aside{border-top:1px solid #b9945e}
+.rt #rtBrand:before,.rt #rtBrand:after,.rt .panel:before,.rt .panel:after{
+  content:"";position:absolute;pointer-events:none;inset:0 auto auto 0;
+  background:var(--corner);width:15px;height:15px
+}
+.rt #rtBrand:after,.rt .panel:after{inset:0 0 auto auto;transform:scaleX(-1)}
+.rt :is(input,select,textarea){background-color:var(--input);color:var(--ink);border-color:var(--edge)}
+.rt label,.rt .dwTeam .hit .line>span,.rt .dwRead,.rt .stats,.rt #dwSummary,.rt #dwTotal{color:var(--ink)}
+.rt :is(input,select,textarea):focus-visible,.rt :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rt button:not(.name,.primary,.gold,#rtShade,#rtClose,.powerStar){background:var(--surface);border-color:var(--edge);color:var(--gold)}
+.rt button:hover:not(:disabled,.name){border-color:var(--gold)}
+.rt button.primary{color:var(--bright);background:linear-gradient(var(--strong),var(--key));border:1px solid var(--line);box-shadow:inset 0 1px #ffebba21}
+.rt .gold{color:#1b1810;background:linear-gradient(#efce90,#d3a75f);border:1px solid #ffdca0}
+.rt .tick input{accent-color:var(--key)}
+.rt .stats,.rt .details,.rt .unit:not(.active),.rt .summary,.rt .hit,.rt .rtResult,.rt .rtStatus:not(.now),.rt .steps b:not(.now),.rt #dwSummary,.rt #dwTotal{
+  background:var(--input);border-color:var(--edge)
+}
+.rt .stats,.rt .hit,.rt .rtResult,.rt #dwSummary,.rt #dwTotal{border-left-color:var(--accent)}
+.rt .unit .bar{background:var(--edge);margin-top:4px}
+.rt .bar span{background:var(--accent)}
+.rt .unit.active .bar span{background:var(--gold)}
+.rt .unit .name{color:var(--bright)}
+.rt .unit .name:hover{background:#ffffff06}
+.rt #roster{scrollbar-width:thin;scrollbar-color:var(--line) var(--input)}
+.rt #logs li,.rt .dwDamage,.rt .dwRead,.rt .gear,.rt #tableMatches :is(th,td){border-color:var(--edge)}
+.rt #tableMatches th,.rt #tableMatches tr:nth-child(even){background:var(--input)}
+.rt #shipLinks button{color:var(--muted);background:transparent}
+.rt .review{background:var(--surface);border-color:var(--line)}
+.rt .teamSource,.rt #powerList small{display:block;margin:3px 0;font:13px/1.5 Georgia,serif;letter-spacing:.035em;color:var(--muted)}
+.rt .dwTeam .teamLibrary .dwControls>label:first-child{flex:1 1 250px;max-width:400px}
+.rt .dwTeam .hit .line label{max-width:100%}
+.rt .powerFilters{display:grid;grid-template-columns:2fr 1.45fr 1fr auto;align-items:end;gap:12px}
+.rt .powerBar{margin:10px 0;color:var(--muted);font-size:13px}
+.rt .powerBar button,.rt .toPowers{min-height:32px;padding:5px 10px}
+#powerList article{position:relative;background:var(--input);border:1px solid var(--edge);margin:6px 0}
+#powerList article:has(details[open]){border-color:var(--line)}
+#powerList summary{display:grid;grid-template-columns:18px 2fr 1.3fr 1fr 1.1fr;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:10px 50px 10px 13px;font-size:14px}
+#powerList summary::-webkit-details-marker{display:none}
+#powerList summary:before{content:"＋";color:var(--gold);font-size:17px}
+#powerList details[open] summary:before{content:"−"}
+#powerList details[open] summary,#powerList summary:hover{background:var(--surface)}
+#powerList summary b{font-size:16px;color:var(--bright)}
+#powerList .powerStar{position:absolute;right:6px;top:7px;border:0;background:transparent;font-size:21px;color:var(--muted);padding:4px 9px}
+#powerList .powerStar[aria-pressed=true],#powerList .powerText b{color:var(--gold)}
+#powerList .powerText{padding:13px 40px 14px;line-height:1.85}
+#powerList .powerText p{margin:6px 0}
+#powerList .powerExtra{color:var(--muted);font-size:14px}
+@media(min-width:1091px) and (max-width:1240px){
+  body.rt{--rail:200px}
+  .rt .wrap{padding-inline:16px}
+  .rt .panel{padding:15px}
+  .rt #combat :is(input,select){padding-inline:5px}
+}
+@media(max-width:1090px){body.rt{--rail:205px}}
+@media(max-width:900px){
+  body.rt{--rail:245px}
+  .rt #rtClose{position:absolute;top:2px;right:2px;min-height:29px;font-size:18px;padding:1px 9px;background:#03080ccc}
+  .rt .powerFilters{grid-template-columns:1fr 1fr}
+}
+@media(max-width:670px){
+  .rt .powerFilters label:first-child{grid-column:1/-1}
+  .rt .powerFilters button{grid-column:1/-1;min-height:32px}
+  #powerList summary{grid-template-columns:14px 1.3fr 1fr;gap:5px 8px;font-size:12px;padding-left:9px}
+  #powerList summary span:first-child{grid-column:2/-1}
+  #powerList summary span:nth-child(2){grid-column:2/-1;color:var(--muted)}
+  #powerList summary span:nth-child(3){grid-column:2}
+  #powerList .powerText{padding:12px 15px;font-size:14px}
+  .rt .rtToolHead .cluster{gap:9px}
+  .rt .rtToolHead button{padding-inline:8px}
+}
+
+/* Keep the reserve controls together, leaving the active roster in view. */
+.rt .columns aside>.line:first-child{gap:6px}
+.rt .columns aside>.line:first-child button{padding-inline:7px;font-size:13px;min-height:34px}
+.dw .columns aside>.line:first-child h2{font-size:17px;letter-spacing:.06em}
+.rt .columns aside>.line:first-child h2{margin-right:auto}
+.rt .columns aside .importer{margin:12px 0 8px}
+.rt .columns aside .importer button{margin-bottom:4px}
+.rt .columns aside .actions{margin-block:10px}
+.rt .columns aside .actions button{padding:6px;min-height:34px}
+.rt .columns:not(.overview) .unit{padding:9px 11px;gap:2px}
+.rt .columns:not(.overview) .unit .cluster{grid-column:2;grid-row:1;gap:3px}
+.rt .columns:not(.overview) .unit .cluster button{font-size:12px;padding:4px 6px;min-height:29px}
+.rt .columns:not(.overview) .unit .name{grid-template-columns:29px minmax(0,1fr);gap:6px}
+.rt .columns:not(.overview) .unit .init{font-size:22px}
+.rt .columns:not(.overview) .unit .unitInfo{font-size:12px}
+.rt .columns:not(.overview) .unit strong{font-size:15px}
+.rt #combat .stats{margin:10px 0}
+@media(max-width:900px){
+  .rt header .wrap .title{flex-grow:1;background:linear-gradient(90deg,var(--panel) 0%,transparent 42%)}
+  .rt header .wrap .title:after{
+    content:"";width:52px;aspect-ratio:1;margin-left:auto;
+    background:url(../assets/insignia.webp) 100% var(--position)/270% 303% no-repeat;
+    mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);flex:none
+  }
+  .rt header .wrap>nav{margin-left:15px}
+}
+@media(max-width:600px){
+  .rt header .wrap>nav{margin-left:0;border-color:var(--line)}
+  .rt header .wrap .title{padding-block:4px}
+  .rt header .wrap .title:after{width:46px}
+}
+@media(max-width:415px){.rt #designation{display:none}}

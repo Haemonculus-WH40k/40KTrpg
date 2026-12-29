@@ -22,7 +22,7 @@ const Personal=(()=>{
   const profile=name=>D.weapons.find(w=>w.name.startsWith(name));
   function blank(){
     return {id:0,name:'',career:'',master:'',role:'',home:'',init:0,bonus:0,ag:30,bs:30,ws:30,s:30,t:30,int:30,per:30,wp:30,fel:30,sb:3,tb:3,dodge:15,
-      hp:12,max:12,fate:0,maxFate:0,head:0,arm:0,body:0,leg:0,cover:0,covered:['body','leg'],talents:[],skills:[],traits:[],skillTotals:{},
+      hp:12,max:12,fate:0,maxFate:0,head:0,arm:0,body:0,leg:0,cover:0,covered:['body','leg'],talents:[],skills:[],traits:[],powers:[],skillTotals:{},
       used:0,attacked:false,reacted:false,allout:false,guarded:false,defensive:false,leader:false,aim:0,reactionUsed:[],selected:0,
       weapons:[profile('自动枪'),profile('小刀')].map(sanitize)};
   }
@@ -33,7 +33,7 @@ const Personal=(()=>{
       if(typeof v==='string')u[k]=clean(raw[k]);
       if(typeof v==='boolean')u[k]=!!raw[k];
     }
-    for(const k of ['talents','skills','traits','reactionUsed','covered'])if(Array.isArray(raw[k]))u[k]=raw[k].map(v=>clean(v,220)).filter(Boolean);
+    for(const k of ['talents','skills','traits','powers','reactionUsed','covered'])if(Array.isArray(raw[k]))u[k]=raw[k].map(v=>clean(v,220)).filter(Boolean);
     for(const k of ['pilot','scrutiny','tech','command'])if(Number.isFinite(raw.skillTotals?.[k]))u.skillTotals[k]=int(raw.skillTotals[k],0,0,300);
     if(Array.isArray(raw.weapons))u.weapons=raw.weapons.map(sanitize);
     else if(raw.gun)u.weapons=[sanitize({...weapon(),name:raw.gun,range:0,damage:raw.nd+'d10'+sign(raw.add),pen:raw.pen,type:raw.gunType,semi:raw.semi,full:raw.full}),
@@ -69,7 +69,7 @@ const Personal=(()=>{
       disclosure('更多属性、反应、职业与舰战技能',grid(lineFields(profile,[['s','力量'],['t','坚韧'],['per','感知'],['int','智力'],['wp','意志'],['fel','交际'],['unitCover','掩体 AP']])+
         pick('reacted','基础反应',[[0,'可用'],[1,'已用']],+u.reacted)+pick('stance','姿态',[['','通常'],['allout','不可防御'],['guarded','谨慎打击'],['defensive','防御姿态']],u.allout?'allout':u.guarded?'guarded':u.defensive?'defensive':'')+
         txt('master','武器大师类别 / 舰战专精',u.master,'double',false)+
-        ['talents','traits','skills'].map((k,i)=>'<label class="wide">'+['天赋','特质','技能'][i]+'（一行一项）<textarea id="'+k+'" rows="2">'+esc(u[k].join('\n'))+'</textarea></label>').join(''))+
+        ['talents','traits','skills','powers'].map((k,i)=>'<label class="wide">'+['天赋','特质','技能','已知灵能或导航者能力'][i]+'（一行一项）<textarea id="'+k+'" rows="2">'+esc(u[k].join('\n'))+'</textarea></label>').join(''))+
         '<p class="note">SB、TB、闪避与护甲均按最终值填写。武器大师填手枪、基础、重型、投掷或近战。</p>'+
         '<h3>舰战技能总值</h3><p class="hint">填写角色最终检定值，不含舰船加值。留空则不记录该技能总值。</p>'+
         grid(Object.entries(bridgeSkills).map(([key,label])=>
@@ -88,7 +88,7 @@ const Personal=(()=>{
         const input=$('bridge-'+key);
         if(input.value!=='')r.skillTotals[key]=input.valueAsNumber;
       }
-      for(const k of ['talents','skills','traits'])r[k]=r[k].split(/[\n;；、]+/);
+      for(const k of ['talents','skills','traits','powers'])r[k]=r[k].split(/[\n;；、]+/);
       r.reacted=!!+r.reacted;r.reactionUsed=r.reacted===u.reacted?u.reactionUsed:r.reacted?['base']:[];
       r.guarded=r.stance==='guarded';r.allout=r.stance==='allout';r.defensive=r.stance==='defensive';return r;
     };

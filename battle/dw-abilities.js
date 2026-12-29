@@ -2,12 +2,6 @@
    Use the initiator's Rank when resolving the benefits of a squad ability. */
 (function(scope){
   'use strict';
-  const canon=[
-    ['templar',/黑色?圣堂|黑色?圣殿|black templar/i],['blood',/圣血天使|血天使|blood angel/i],
-    ['dark',/暗黑天使|黑暗天使|dark angel/i],['wolf',/太空野狼|太空狼|space wol/i],
-    ['storm',/风暴守[望卫护]|storm warden/i],['ultra',/极限战士|ultramarine/i]
-  ];
-  const chapter=u=>canon.find(([,p])=>p.test(u.chapter))?.[0]||'';
   const oaths={
     none:{name:'未宣誓',allowed:/.*/,req:'无',benefit:'不开放圣典战术。仍可使用本战团的战术。',keys:[]},
     astartes:{name:'阿斯塔特之誓',allowed:/战术|突击|毁灭|重火|tactical|assault|devastator/i,req:'战术、突击或毁灭者',benefit:'初始凝聚力 +2。',keys:['advance','bolter','spacing']},
@@ -15,6 +9,8 @@
     glory:{name:'荣耀之誓',allowed:/战术|突击|tactical|assault/i,req:'战术或突击',benefit:'完成主要或次要目标，亲自参与者每项目标另获 1 声望。',keys:['advance','bolter','charge']},
     knowledge:{name:'知识之誓',allowed:/智库|典籍|药剂|技术|科技|技师|librarian|apothecary|techmarine/i,req:'智库、药剂师或技术军士',benefit:'选定一种敌人，针对它的近战及射击检定 +10。智库可改为重掷灵能现象。',keys:['ground','dig','strongpoint']},
     loyalty:{name:'忠诚之誓',allowed:/战术|药剂|tactical|apothecary/i,req:'战术或药剂师',benefit:'凝聚挑战获得 1 点优势，按通过上限 +1 处理。队长抵御凝聚力损害的检定 +10。',keys:['spacing','regroup','soak']},
+    endless:{name:'无尽远征之誓',allowed:/.*/,chapter:'templar',req:'黑色圣堂领队',benefit:'获得残暴冲锋。亲自参与突击并消灭主要或次要目标时，每次额外 +1 声望。Honour the Chapter p.16',keys:['bolter','charge','regroup']},
+    duel:{name:'最终决斗之誓',allowed:/.*/,chapter:'storm',req:'风暴守望者领队',benefit:'单挑时武器技能 +10。Honour the Chapter p.25',keys:['charge','soak','tank']},
     weapon:{name:'武器之誓',allowed:/技术|科技|技师|毁灭|重火|techmarine|devastator/i,req:'技术军士或毁灭者',benefit:'个人武器无视卡壳效果，近战确认正义之怒时可重掷武器技能检定。',keys:['support','fire','tank']}
   };
   function oathKey(label){
@@ -75,6 +71,59 @@
   defend('pack','集群战略',2,'自由','combat',r=>'一名队友放弃未用反应以干扰单一目标，攻击者本回合对它的攻击无法被闪避或格挡。'+(r>=3?'对该目标近战 +10。':''),'wolf');
   defend('shield','盾与剑',2,'自由','mission',r=>'可以为 2 米内队友格挡，近战被命中时可用反应作标准近战反击。'+(r>=5?'格挡 +20。':''),'storm');
   defend('rally','战争口号',0,'自由','instant',(r,u)=>'本场次一次，立即恢复 '+Math.floor(u.fel/10)+' 凝聚力。','ultra');
-  const actionOf=(t,r)=>((['support','advance'].includes(t.key)&&r>=3)||(t.key==='holy'&&r>=4))?'自由':t.action;
-  scope.DWAbilities={chapter,oaths,oathKey,solo,tactics,actionOf};
+  const chapters={};
+  for(const [key,name,en,aliases] of [
+    ['templar','黑色圣堂','Black Templars',['黑色圣殿','黑圣堂','Black Templar']],
+    ['blood','圣血天使','Blood Angels',['血天使','Blood Angel']],
+    ['dark','暗黑天使','Dark Angels',['黑暗天使','Dark Angel']],
+    ['wolf','太空野狼','Space Wolves',['太空狼','Space Wolf']],
+    ['storm','风暴守望者','Storm Wardens',['风暴守卫','风暴守护者','Storm Warden']],
+    ['ultra','极限战士','Ultramarines',['Ultramarine']]
+  ]){
+    const keys=list=>Object.keys(list).filter(id=>list[id].chapter===key);
+    chapters[key]={name,en,aliases,source:'Core Rulebook pp.217–219, 222–225',solo:keys(solo),tactics:keys(tactics)};
+  }
+  // Register primary chapters before applying supplements. Resolve descent
+  // last so a successor inherits the complete list, never its parent's identity.
+  const books=[scope.DWFounding,scope.DWHonour].filter(Boolean);
+  for(const book of books){
+    for(const [key,c] of Object.entries(book.chapters))chapters[key]={...c,solo:c.solo?.slice(),tactics:c.tactics?.slice()};
+    Object.assign(solo,book.solo);
+    Object.assign(tactics,book.tactics);
+  }
+  for(const book of books)for(const [key,c] of Object.entries(book.extra)){
+    if(!chapters[key])continue;
+    for(const type of ['solo','tactics'])chapters[key][type].push(...c[type]);
+  }
+  for(const [key,c] of Object.entries(chapters)){
+    for(const [type,list] of [['solo',solo],['tactics',tactics]])for(const id of c[type]||[]){
+      list[id].key=id;
+      list[id].chapter||=key;
+    }
+  }
+  const index=new Map();
+  const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s·’'.,—-]/g,'').replace(/(?:战团|chapter)$/,'');
+  for(const [key,c] of Object.entries(chapters)){
+    for(const type of ['solo','tactics'])c[type]??=chapters[c.parent]?.[type]?.slice()||[];
+    for(const label of [c.name,c.en,...c.aliases||[]])index.set(norm(label),key);
+  }
+  function chapter(u){
+    const raw=String(u?.chapter||'');
+    for(const label of [raw,...raw.split(/[（()）【】\/|，,]/)]){
+      const key=index.get(norm(label));
+      if(key)return key;
+    }
+    return '';
+  }
+  chapters.templar.note='帝皇冠军挑战智力至少 15 的领袖或冠军时，立即退出小队模式，详见 Honour the Chapter p.14。';
+  const variants={medusa:'hands',crimson:'fists',flesh:'blood',nova:'ultra'};
+  function rulesOf(u){
+    const key=chapter(u);
+    return chapters[u?.chapterPath&&variants[key]===u.chapterPath?u.chapterPath:key];
+  }
+  const hasSolo=(u,k)=>!!solo[k]&&(!solo[k].chapter||!!rulesOf(u)?.solo.includes(k));
+  const hasTactic=(u,k)=>!!rulesOf(u)?.tactics.includes(k);
+  const actionOf=(t,r)=>t.actionAt?t.actionAt(r):((['support','advance'].includes(t.key)&&r>=3)||(t.key==='holy'&&r>=4))?'自由':t.action;
+  const costOf=(t,r,u)=>chapter(u)==='flesh'&&u.chapterPath==='blood'&&['ground','charge'].includes(t.key)?(t.key==='charge'?1:3):t.costAt?t.costAt(r):t.cost;
+  scope.DWAbilities={chapter,chapters,variants,rulesOf,hasSolo,hasTactic,oaths,oathKey,solo,tactics,actionOf,costOf};
 })(typeof window==='object'?window:globalThis);

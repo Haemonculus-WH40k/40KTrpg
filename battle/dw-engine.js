@@ -9,12 +9,12 @@
     return {pr,bonus:pr*5+modifier,autoFail:roll>=91,mod:phenomena+(keep>=2?10*keep:0),
       trigger:pr>0&&(level==='push'||level==='full'&&doubles),fatigue:level==='push'&&doubles};
   }
-  function attack({w,base,mod,roll,mode,untrained,reliability=10,immune,scatter=false,storm=false}){
+  function attack({w,base,mod,roll,mode,untrained,reliability=10,immune,degree=0,scatter=false,storm=false}){
     const burst=mode==='semi'||mode==='full',rule=jam(w,burst,untrained);
     // The weapon oath ignores the jam, not the automatic miss (DW01 p.249).
     const failed=roll>=rule.at;
     const t=test(base,mod,roll),ok=t.ok&&!failed;
-    const dos=ok?t.dos:0;
+    const dos=ok?t.dos+degree:0;
     const hits=!ok?0:((burst?Math.min(w[mode],1+Math.floor(dos/(mode==='semi'?2:1))):1)
       +(scatter?Math.floor(dos/2):0))*(storm?2:1);
     return {...t,ok,dos,hits,failed,jammed:failed&&!immune&&!rule.heat&&(!rule.reliable||reliability===10),heat:failed&&rule.heat};

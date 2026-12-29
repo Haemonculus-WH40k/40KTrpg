@@ -2,7 +2,7 @@
    separate from the mutable encounter and the pending attack. */
 window.RTTools=(()=>{
   'use strict';
-  const tables=window.tableLibrary;
+  const tables=window.tableLibrary.concat(window.PowerIndex?.tables()||[]);
   const table=k=>tables.find(t=>t.key===k);
   const link=(t,label=t.title)=>'<a target="_blank" rel="noopener" href="../tables/?system='+(isDW?'deathwatch':'roguetrader')+'&amp;id='+encodeURIComponent(t.id)+'">'+esc(label)+' ↗</a>';
   const header=(title,links)=>'<div class="line rtToolHead"><h2>'+title+'</h2><div class="cluster">'+links+'</div></div>';
@@ -47,7 +47,9 @@ window.RTTools=(()=>{
     function show(){
       if(!$('critForm').checkValidity())return $('critOut').replaceChildren();
       const t=list.find(t=>t.damage===str('critType')&&t.limb===str('critPart'));
-      $('critOut').innerHTML=(num('critValue')?result(t,num('critValue')):'<p>当前没有累计致命伤。</p>')+link(t,'查看整表');
+      const reduction=isDW?DWSquad.effects(find(num('critWho'))).critical||0:0;
+      const level=Math.max(1,num('critValue')-reduction);
+      $('critOut').innerHTML=(num('critValue')?(reduction?'<p>坚忍典范 · 查表等级 −'+reduction+'，按 '+level+' 查表，累计值不变。</p>':'')+result(t,level):'<p>当前没有累计致命伤。</p>')+link(t,'查看整表');
     }
     $('critForm').oninput=e=>{
       if(e.target.id==='critWho')$('critValue').value=Math.max(0,-(find(num('critWho'))?.hp||0));

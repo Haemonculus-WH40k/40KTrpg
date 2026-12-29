@@ -23,7 +23,7 @@ function start(u,extra=0){
 }
 assert.equal(Object.keys(A.tactics).length,24);
 assert.equal(Object.keys(A.solo).length,12);
-assert.equal(Object.keys(A.oaths).length,7);
+assert.equal(Object.keys(A.oaths).length,9);
 assert.deepEqual(A.oaths.astartes.keys,['advance','bolter','spacing']);
 assert.ok(A.oaths.knowledge.allowed.test('技术军士'));
 assert.equal(Q.leader(),a);

@@ -27,8 +27,8 @@ body.rt{--rail:202px;--gold:#e4be82;padding-left:var(--rail);background:radial-g
 #rtShade{position:fixed;inset:0;width:100%;background:#000a;z-index:14;border:none}
 #rtClose,#rtMenu,#rtShortcut{display:none}
 .rt :is(#chart,#extended,#orders,#closeAction,#salvos){scroll-margin:20px}
-.rt .columns{grid-template-columns:minmax(0,1fr) clamp(293px,28%,364px);gap:16px}
-.rt .columns aside{grid-area:1/2;padding:17px}
+.rt .columns{grid-template-columns:clamp(292px,28%,356px) minmax(0,1fr);gap:16px}
+.rt .columns aside{grid-area:1/1;padding:17px}
 .rt .columns:not(.overview) .unit .cluster{grid-column:1/-1}
 .rt .columns.single{grid-template-columns:minmax(0,1fr)}
 .rt .single aside{display:none}
@@ -47,7 +47,7 @@ body.rt{--rail:202px;--gold:#e4be82;padding-left:var(--rail);background:radial-g
 .rtStatus dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));margin:14px 0 0;gap:10px}
 .rtStatus dt{color:var(--muted);font-size:12px}
 .rtStatus dd{margin:2px 0 0}
-@media(max-width:1220px){
+@media(max-width:1090px){
   body.rt{--rail:186px}
   .rt .wrap{padding-inline:18px}
   .rt .columns:not(.overview){grid-template-columns:minmax(0,1fr)}

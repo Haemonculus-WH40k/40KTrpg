@@ -58,7 +58,7 @@
   const currentID = id => oldIDs.get(id) || id;
   function sectionFor(key) {
     if (key==="critical") return "致命伤";
-    if (["phenomena","perils"].includes(key)) return "灵能";
+    if (["phenomena","perils","powers"].includes(key)) return "灵能";
     if (["test","fear","shock"].includes(key)) return "检定";
     return "战斗";
   }
@@ -68,9 +68,10 @@
   let all, filtered, active, terms, category, visible;
   $("book").href = "../"+system+"/index.html";
   $("combat").href = system==="darkheresy" ? "../forthefalsegod.html" : "../battle/index.html?system="+system;
-  if (system === "darkheresy") {
+  const powersURL = "../battle/index.html?system="+system+"&view=powers";
+  {
     const powers = el("a", "灵能速查");
-    powers.href = "../forthefalsegod.html?ref=powers";
+    powers.href = system==="darkheresy" ? "../forthefalsegod.html?ref=powers" : powersURL;
     $("combat").before(powers);
   }
   $("q").value = params.get("q") || "";
@@ -289,7 +290,10 @@
     title.append(el("div",[t.section,t.number,systems.get(system)].filter(Boolean).join("  /  "),"meta"),el("h2",t.title));
     const actions = el("div",undefined,"actions");
     const source = el("a",t.supplement ? "中文对应章节 ↗" : "查看原文 ↗");
-    source.href=rulesURL(t.url);
+    if(t.key==="powers"){
+      source.textContent="灵能速查 ↗";
+      source.href=powersURL+"&group="+encodeURIComponent(t.group);
+    }else source.href=rulesURL(t.url);
     source.target="_blank"; source.rel="noopener";
     const pin = button("", () => {
       if (pins.has(t.id)) pins.delete(t.id); else pins.add(t.id);
@@ -311,12 +315,12 @@
   const loader = el("script");
   loader.src=system+".js";
   loader.onload=() => {
-    all = window.tableLibrary;
+    all = window.tableLibrary.concat(window.PowerIndex?.tables() || []);
     pins = new Set([...pins].map(currentID).filter(id=>all.some(t=>t.id===id)));
     for (const t of all) {
       t.section=sectionFor(t.key);
       t.name=norm(t.title).replace(/[·（）()]/g,"");
-      t.alias=aliases[t.key] || "";
+      t.alias=t.key==="powers"?norm(t.aliases):aliases[t.key] || "";
       if (t.key==="critical") {
         if (["劈刺","撕裂"].includes(t.damage)) t.alias+=" 劈刺 撕裂";
         if (t.limb==="躯干") t.alias+=" 身体";
@@ -349,5 +353,16 @@
     });
   };
   loader.onerror=()=>{ $("detail").replaceChildren(el("p","读取表格失败，请检查本地数据文件或刷新页面。","blank")); };
+  // Classic scripts preserve offline use. If a supplement is missing,
+  // the combat charts still load.
+  if(system!=="darkheresy"){
+    for(const src of [system==="deathwatch"?"dw-powers":"rt-powers","power-index"]){
+      const script=el("script");
+      script.async=false;
+      script.src="../battle/"+src+".js";
+      document.head.append(script);
+    }
+    loader.async=false;
+  }
   document.head.append(loader);
 })();

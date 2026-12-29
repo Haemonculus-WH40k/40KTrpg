@@ -219,7 +219,7 @@ function order(roll){
   change(()=>{
     const ties=new Map();
     for(const u of state.units) {
-      if(roll)u.init=die(10)+game.initiative(u);
+      if(roll)u.init=(isDW&&state.squad.members[u.id]?.powers?.descent?10:die(10))+game.initiative(u);
       ties.set(u.id,Math.random());
     }
     state.units.sort((a,b)=>b.init-a.init||game.tie(b)-game.tie(a)||ties.get(a.id)-ties.get(b.id));
