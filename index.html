@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#100f0e">
+  <meta name="theme-color" content="#23211d">
   <meta name="description" content="战锤 40K TRPG 中文规则档案馆。在线读《黑暗异端》1e、《死亡守望》《行商浪人》，下载 CHM，查表、管理战斗或生成帝国文书。">
   <title>战锤40,000跑团档案馆 · 战锤 40K TRPG</title>
   <link rel="icon" href="assets/wing.svg">
@@ -32,7 +32,7 @@
       <a class="active" href="#books"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>规则典籍</a>
       <details>
         <summary><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg>战斗终端<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
-        <div class="submenu"><a href="forthefalsegod.html">黑暗异端 1e<small>Dark Heresy</small></a><a href="battle/index.html?system=deathwatch">死亡守望<small>Deathwatch</small></a><a href="battle/index.html?system=roguetrader">行商浪人 · 个人战<small>RT</small></a><a href="battle/?system=roguetrader&amp;mode=void">行商浪人 · 星舰战<small>Void</small></a></div>
+        <div class="submenu"><a href="forthefalsegod.html">黑暗异端 1e<small>Dark Heresy</small></a><a href="battle/index.html?system=deathwatch">死亡守望<small>Deathwatch</small></a><a href="battle/index.html?system=roguetrader">行商浪人 · 个人战<small>RT</small></a><a href="battle/index.html?system=roguetrader&amp;mode=void">行商浪人 · 星舰战<small>Void</small></a></div>
       </details>
       <details>
         <summary><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>规则速查<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
@@ -46,7 +46,7 @@
 <main>
   <section class="hero" aria-labelledby="heading">
     <div class="wrap">
-      <div class="overline"><i></i>Warhammer 40,000 Roleplay<i></i></div>
+      <div class="overline">Warhammer 40,000 Roleplay</div>
       <h1 id="heading">战锤<span>40,000</span>跑团档案馆</h1>
       <form role="search" id="query" class="bar">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="phrase" type="search" placeholder="搜索三套规则书的条目与正文…" maxlength="80" required aria-label="规则全文检索" autocomplete="off">
@@ -54,7 +54,7 @@
       </form>
       <div class="quick"><span>常用检索</span><button>先攻</button><button>全自动射击</button><button>灵能现象</button><button>致命伤害</button></div>
     </div>
-    <div class="rosette" aria-hidden="true"><b>✦</b></div>
+    <img class="fleet" src="assets/fleet.webp" width="1900" height="828" fetchpriority="high" alt="">
   </section>
   <div class="wrap lower">
     <section id="books" aria-labelledby="codex">
@@ -66,6 +66,7 @@
       <article class="system darkheresy" aria-label="黑暗异端">
         <div class="cover">
           <a class="title" href="darkheresy/index.html">
+            <img class="plate" src="assets/dh-mark.svg" alt="" width="160" height="160">
             <h3>黑暗异端<sup>1E</sup></h3>
             <span>Dark Heresy</span>
           </a>
@@ -80,6 +81,7 @@
       <article class="system deathwatch" aria-label="死亡守望">
         <div class="cover">
           <a class="title" href="deathwatch/index.html">
+            <img class="plate" src="assets/dw-mark.svg" alt="" width="160" height="160">
             <h3>死亡守望</h3>
             <span>Deathwatch</span>
           </a>
@@ -94,6 +96,7 @@
       <article class="system roguetrader" aria-label="行商浪人">
         <div class="cover">
           <a class="title" href="roguetrader/index.html">
+            <img class="plate" src="assets/rt-mark.svg" alt="" width="160" height="160">
             <h3>行商浪人</h3>
             <span>Rogue Trader</span>
           </a>
@@ -102,14 +105,18 @@
         <div class="paths">
           <a href="roguetrader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>在线阅读</a>
           <a href="battle/index.html?system=roguetrader"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg>个人战</a>
-          <a href="battle/?system=roguetrader&amp;mode=void"><svg class="icon" aria-hidden="true"><use href="#i-void"/></svg>星舰战</a>
+          <a href="battle/index.html?system=roguetrader&amp;mode=void"><svg class="icon" aria-hidden="true"><use href="#i-void"/></svg>星舰战</a>
           <a href="tables/index.html?system=roguetrader"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>规则速查</a>
         </div>
       </article>
       </div>
     </section>
     <a class="studio" href="dispatch/index.html">
-      <img src="assets/seal.svg" alt="" width="88" height="88">
+      <svg class="imprimatur" viewBox="0 0 84 80" aria-hidden="true">
+        <circle cx="42" cy="40" r="35" stroke-width="1.8"/><circle cx="42" cy="40" r="31" stroke-width="5" stroke-dasharray="1 2.04"/>
+        <path d="M16 63 59 19M23 56l2-16 12-11-2 8 7-12 21-9-5 18-8 3 7 1-13 12-10 1Z"/>
+        <path d="M31 57Q39 52 40 56T47 59 57 55"/>
+      </svg>
       <div class="studio-name"><h2>帝国文书局</h2><span>Administratum</span></div>
       <p>自选花体、纹章与纸张，将战令、密函或特许状制成图片。</p>
       <strong>拟制文书 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></strong>

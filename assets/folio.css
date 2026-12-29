@@ -1,0 +1,35 @@
+/* Screen-only styles for the exported books. Leave the original page geometry intact. */
+:root{
+  --paper:#fbf1dc;--edge:#c6ae84;--wash:#efe0bf;--ink:#29231d;--red:#802e29;
+  background:#eddbb6 url("parchment.webp") 0 0/700px auto repeat;
+  color:var(--ink);scrollbar-color:#907652 var(--paper)
+}
+:root::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:#fff7e393
+}
+:root body{background:transparent;color:var(--ink);border-top-color:var(--red)}
+:root :is(h1,h2,h3){font-family:"Songti SC","Noto Serif SC",SimSun,serif}
+:root h1{color:var(--red);border-bottom-color:var(--red)}
+:root :is(h2,h3,h4){color:#482c22;border-color:var(--edge)}
+:root h2{border-left-color:var(--red);background-color:#af84491c}
+:root :is(.nav,.crumb,.turn,.proof,.semantic-path,.semantic-path a,.page-label,.source-note,.snippet){
+  color:#5d4934;border-color:var(--edge)
+}
+:root :is(.box,.rack,.links,.jump,.dispatch,.quote,.semantic-toc,.kin-note,.kin-links,.ranklinks,aside,summary,pre),
+:root body blockquote{background-color:var(--wash);border-color:var(--edge);color:#493627}
+:root :is(.rack,.links) a{background:var(--paper);border-color:var(--edge)}
+:root :is(.rack,.links) a:hover{border-color:var(--red)}
+:root :is(.field,.example,.term,dt){color:#623426}
+:root body .semantic-nav{background:var(--paper);border-color:var(--edge)}
+:root .rt-mast{background:#1d201f;border-color:#1d201f}
+:root .rt-mast h1{color:var(--paper)}
+:root .rt-front li{border-color:var(--edge)}
+:root table{background-color:var(--paper);border-color:var(--edge)}
+:root :is(td,th){border-color:var(--edge)}
+:root th{background-color:#e1cba4;color:#41281d}
+:root th :is(strong,a){color:inherit}
+:root tr:nth-child(even) td,:root tr.alt td{background-color:#f2e5c9}
+:root tbody tr:hover td{background-color:#f3d8a6}
+:root input:not([type=submit]){background:#fff9e9;border:1px solid #9e8258;color:var(--ink)}
+:root button,:root .searchbtn{background:var(--red);border:1px solid var(--red);color:white;cursor:pointer}
+:root :focus-visible{outline:2px solid var(--red);outline-offset:2px}

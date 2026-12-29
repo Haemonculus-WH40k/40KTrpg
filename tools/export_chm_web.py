@@ -57,6 +57,7 @@ def copy_content(source: Path, target: Path) -> int:
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True)
+    web_style = '@import url("../../assets/folio.css") screen;'
     copied = 0
     for path in source.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in COPY_SUFFIXES:
@@ -69,6 +70,9 @@ def copy_content(source: Path, target: Path) -> int:
             text = destination.read_text(encoding="gbk", errors="replace")
             if destination.suffix.lower() == ".html":
                 text = re.sub(r"charset\s*=\s*[\"']?gb2312[\"']?", 'charset="utf-8"', text, flags=re.I)
+            elif relative == Path("style.css") and web_style not in text:
+                # Apply the reading theme only to the web copy.
+                text = web_style + "\n" + text
             text = re.sub(r"[ \t]+(?=\r?$)", "", text, flags=re.M)
             destination.write_text(text, encoding="utf-8")
         copied += 1
@@ -181,7 +185,7 @@ def sync_portal(repo: Path, landing: bool) -> None:
     if repo == ROOT:
         return
     (repo / "assets").mkdir(parents=True, exist_ok=True)
-    for name in ("wing.svg", "reader.css", "reader.js"):
+    for name in ("wing.svg", "reader.css", "reader.js", "folio.css", "parchment.webp"):
         shutil.copy2(ROOT / "assets" / name, repo / "assets" / name)
     if landing:
         for name in ("index.html", "forthefalsegod.html"):

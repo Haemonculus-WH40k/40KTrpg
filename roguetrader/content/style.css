@@ -1,3 +1,4 @@
+@import url("../../assets/folio.css") screen;
 
 body{font-family:'Microsoft YaHei','Segoe UI',sans-serif;color:#20242a;background:#fff;margin:0;padding:24px 34px;line-height:1.7;font-size:15px}
 h1{font-size:26px;border-bottom:3px solid #8c2433;padding-bottom:10px;margin:0 0 22px}h2{font-size:21px;color:#76202e;border-left:4px solid #9f2636;padding-left:10px;margin-top:30px}h3{font-size:18px;color:#3f4852;margin-top:24px}h4{font-size:16px}

@@ -1,3 +1,4 @@
+@import url("../../assets/folio.css") screen;
 body{font-family:"Microsoft YaHei","SimSun",Arial,sans-serif;font-size:15px;line-height:1.75;color:#262422;background:#fff;margin:18px 24px;width:auto}
 h1,h2,h3,h4{font-family:"Microsoft YaHei","SimHei",sans-serif;line-height:1.4;color:#4b2924;font-weight:bold;word-wrap:break-word}
 h1{font-size:26px;margin:24px 0 20px;padding-bottom:10px;border-bottom:2px solid #a66455}

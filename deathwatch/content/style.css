@@ -1,3 +1,4 @@
+@import url("../../assets/folio.css") screen;
 *{box-sizing:border-box}
 html{background:#f6f4ef;color:#202832}
 body{background:#fffefa;margin:0 auto;max-width:1080px;font:16px/1.86 "Microsoft YaHei","Noto Sans CJK SC",SimSun,sans-serif;padding:20px 32px 36px;overflow-wrap:anywhere;word-wrap:break-word;border-top:5px solid #782833}

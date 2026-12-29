@@ -1,80 +1,148 @@
-/* The same three engraved panels as the archive's title cards. */
+/* A common field terminal. --gold is the legacy name used by the panel styles. */
 body.rt{
-  --rail:222px;--position:99.9%;--gold:#e8c582;--bright:#fff0ce;--muted:#afc3b9;
-  --deep:#070f10;--base:#0c1b1b;--panel:#112725;--surface:#173230;--input:#091717;
-  --edge:#45534a;--line:#786445;--accent:#56baa2;--ink:#e3e9d9;
-  --selected:#16443d;--key:#225e54;--strong:#327463;
-  --corner:linear-gradient(135deg,transparent 6px,#d9ab61 6px 7px,transparent 7px 9px,#916e40 9px 10px,transparent 10px);
-  background-color:var(--deep);background-image:radial-gradient(ellipse at 75% 0,#163430b3,transparent 75%),
-    repeating-linear-gradient(34deg,#c1aa6807 0 1px,transparent 1px 64px),
-    repeating-linear-gradient(124deg,#c1aa6807 0 1px,transparent 1px 64px);
-  background-attachment:fixed;color:var(--ink)
+  --rail:222px;--mark:url(../assets/rt-mark.svg);--terminal-accent:#84b5ab;--terminal-select:#293c38;--seal:#174e45;
+  --paper:linear-gradient(#f6ead19c,#f6ead19c),url(../assets/parchment.webp);
+  --mono:Consolas,"SFMono-Regular",monospace;
+  font-variant-numeric:tabular-nums;scrollbar-color:var(--line) var(--base)
 }
-body.rt.dw{
-  --position:50%;--gold:#e3c48c;--muted:#bac1c7;--bright:#fff1d7;
-  --deep:#0a0d11;--base:#14181d;--panel:#20252c;--surface:#2a3038;--input:#0f141a;
-  --edge:#474d55;--line:#857053;--accent:#bfc9d2;--ink:#e3e6e8;
-  --selected:#502525;--key:#773632;--strong:#91453a;
-  background-color:var(--deep);background-image:radial-gradient(ellipse at 60% 0,#31394391,transparent 76%),
-    repeating-linear-gradient(90deg,#fff1c306 0 1px,transparent 1px 82px)
+body.rt.dw{--mark:url(../assets/dw-mark.svg);--terminal-accent:#a3becd;--terminal-select:#2b3840;--seal:#25465c}
+body.rt,body.rt.dw,.rt .stats,.rt .chart,.rt .rt-map-frame,.rt .steps{
+  --accent:var(--terminal-accent);--selected:var(--terminal-select);
+  --deep:#151817;--base:#191d1d;--panel:#212525;--surface:#2b3030;--input:#181c1c;
+  --edge:#424949;--line:#525b5b;--muted:#b5b9b6;--ink:#e9e7de;--bright:#f5f3ea;
+  --gold:var(--accent);--danger:#efa894;--hover:var(--bright);--placeholder:#99a09e;
+  background:var(--deep);color:var(--ink);color-scheme:dark
 }
-.rt header{background:linear-gradient(110deg,var(--panel),var(--deep));border-bottom-color:var(--line);box-shadow:0 2px 0 #000,0 3px 0 #ae854332}
-.rt #rtRail{background:linear-gradient(160deg,var(--panel),var(--base) 32%,var(--deep));border-right:1px solid var(--line);box-shadow:3px 0 18px #0004}
+/* Paper sheets carry the rules and forms. Readouts and the map use terminal colours. */
+body.rt,body.rt.dw{
+  min-height:100vh;
+  background:linear-gradient(#70502932,#70502932),url(../assets/parchment.webp) center/700px auto,#dec69d
+}
+.rt .strip,.rt .stack,.rt dialog,.rt main footer{
+  --deep:#fff7df;--panel:#eddbb6;--surface:#e2d1ae;--input:#fbf1da;
+  --bright:#1c1a15;--ink:#27231d;--muted:#584d3d;--placeholder:#756852;
+  --edge:#b7a17e;--line:#978560;--accent:var(--seal);--gold:var(--accent);
+  --selected:#e6d7b7;--danger:#8b2f1f;--hover:#111e24;
+  color:var(--ink);color-scheme:light;scrollbar-color:var(--line) transparent
+}
+.rt .strip #save{color:#3c3223}
+.rt .strip #round{color:var(--seal)}
+.rt header,.rt #rtRail{background:var(--base);border-color:var(--edge);scrollbar-color:var(--line) transparent}
 .rt #rtBrand{
-  position:relative;isolation:isolate;aspect-ratio:2.7;display:flex;padding:0 0 0 13px;
-  background:linear-gradient(90deg,#04090d99,transparent 64%),url(../assets/insignia.webp) 50% var(--position)/100% 303% no-repeat;
-  color:var(--bright);font-size:20px;letter-spacing:.14em;text-shadow:1px 2px 4px black;
-  border:1px solid #c49a5b;box-shadow:inset 0 0 0 3px #000a,inset 0 0 0 4px #97744499,0 4px 10px #0006
+  position:relative;min-height:74px;padding:7px 12px;gap:12px;border-color:var(--edge);
+  color:var(--bright);font-size:20px;letter-spacing:.1em
 }
 .rt #rtBrand svg{display:none}
-.rt #rtBrand small{font:bold 10px Georgia,serif;letter-spacing:.09em;color:var(--gold);margin-top:7px}
+.rt #rtBrand:before,.rt header .wrap .title:after{
+  content:"";width:58px;aspect-ratio:1;flex:none;pointer-events:none;
+  background:var(--mark) center/contain no-repeat;
+  filter:grayscale(1) invert(1) brightness(1.2);mix-blend-mode:screen
+}
+.rt header .wrap .title:after{display:none}
+.rt small,.rt #rtBrand small,.rt #designation{
+  color:var(--accent);font:12px/1.4 var(--mono);letter-spacing:.11em
+}
+.rt #rtBrand small{margin-top:4px}
+.rt .title{padding-block:12px}
+.rt header nav a{color:var(--muted)}
+.rt header nav a:first-child{color:var(--accent)}
+.rt a:hover{color:var(--bright)}
 .rt #rtRail nav{padding:0 10px 26px;gap:2px}
 .rt #rtRail nav a:first-child{margin-right:0}
-.rt .rtGroup{color:var(--gold);margin-top:17px}
+.rt .rtGroup{color:var(--muted);margin-top:19px}
+.rt .rtGroup:after{background:var(--edge)}
 .rt .rtTab{color:var(--ink)}
 .rt .rtTab svg{color:var(--accent);width:17px;height:17px}
 .rt .rtTab:hover{background:var(--surface)}
-.rt .rtTab[aria-current],.rt .steps .now,.rt .rtStatus.now,.rt .unit.active{
-  color:var(--bright);background:linear-gradient(105deg,var(--selected),var(--base) 115%);border-color:#ae8954;box-shadow:inset 3px 0 var(--gold)
+.rt .rtTab[aria-current],.rt .rtTab[aria-current]:hover{
+  color:var(--accent);background:var(--selected);border-color:transparent;box-shadow:inset 3px 0 var(--accent);font-weight:700
 }
-.rt .rtTab[aria-current] svg,.rt .rtTab[aria-current]:after{color:var(--gold)}
-.rt h1,.rt h2{color:var(--bright);letter-spacing:.12em}
-.rt h3,.rt .stats b,.rt .hit b,.rt #reference b,.rt .gear b,.rt .battery b,.rt #pending strong,.rt #weaponInfo,.rt .rtStatus strong{color:var(--gold)}
-.rt #designation{color:var(--gold);letter-spacing:.24em}
-.rt .panel,.rt dialog,.rt #reference>.line{
-  background:linear-gradient(124deg,var(--panel),var(--base) 82%);
-  border-color:var(--edge);box-shadow:inset 0 1px #ffffff07,0 8px 23px #0003
+.rt .steps .now,.rt .unit.active .init{
+  color:var(--deep);background:var(--accent);border-color:var(--accent);font-weight:700;box-shadow:none
 }
-.rt .panel{position:relative}
-.rt #combat,.rt #rtExtra>.panel,.rt .columns aside{border-top:1px solid #b9945e}
-.rt #rtBrand:before,.rt #rtBrand:after,.rt .panel:before,.rt .panel:after{
-  content:"";position:absolute;pointer-events:none;inset:0 auto auto 0;
-  background:var(--corner);width:15px;height:15px
+.rt .rtTab[aria-current] svg{color:inherit}
+.rt .rtTab[aria-current]:after{content:none}
+.rt #shipLinks{border-color:var(--edge)}
+.rt h1,.rt h2{color:var(--bright);letter-spacing:.08em}
+.rt h3,.rt .stats b,.rt .hit b,.rt #reference b,.rt .gear b,.rt .battery b,.rt #pending strong,.rt #weaponInfo,.rt .rtStatus strong,.rt .contact b,.rt .dwH-metrics strong{color:var(--accent)}
+.rt .init,.rt #rtMiniOrder b,.rt input[type=number],.rt .dwH-metrics strong,.rt .rt-map-readout strong,.rt .voidGuide li:before{font-family:var(--mono),"Microsoft YaHei UI",sans-serif}
+.rt input[type=number]{font-size:16px}
+.rt .panel,.rt dialog,.rt #reference>.line,.rt .dialogNav,.rt #combat,.rt #rtExtra>.panel{
+  background:var(--panel);border-color:var(--edge);box-shadow:none;border-top-width:1px
 }
-.rt #rtBrand:after,.rt .panel:after{inset:0 0 auto auto;transform:scaleX(-1)}
-.rt :is(input,select,textarea){background-color:var(--input);color:var(--ink);border-color:var(--edge)}
-.rt label,.rt .dwTeam .hit .line>span,.rt .dwRead,.rt .stats,.rt #dwSummary,.rt #dwTotal{color:var(--ink)}
-.rt :is(input,select,textarea):focus-visible,.rt :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.rt button:not(.name,.primary,.gold,#rtShade,#rtClose,.powerStar){background:var(--surface);border-color:var(--edge);color:var(--gold)}
-.rt button:hover:not(:disabled,.name){border-color:var(--gold)}
-.rt button.primary{color:var(--bright);background:linear-gradient(var(--strong),var(--key));border:1px solid var(--line);box-shadow:inset 0 1px #ffebba21}
-.rt .gold{color:#1b1810;background:linear-gradient(#efce90,#d3a75f);border:1px solid #ffdca0}
-.rt .tick input{accent-color:var(--key)}
-.rt .stats,.rt .details,.rt .unit:not(.active),.rt .summary,.rt .hit,.rt .rtResult,.rt .rtStatus:not(.now),.rt .steps b:not(.now),.rt #dwSummary,.rt #dwTotal{
-  background:var(--input);border-color:var(--edge)
+.rt .columns aside,.rt #combat,.rt #rtExtra>.panel{border-top-color:var(--line)}
+.rt .stack .panel,.rt .stack #combat,.rt #rtExtra>.panel,.rt dialog,.rt main footer{
+  background-image:var(--paper);background-size:700px auto
+}
+.rt .stack small,.rt dialog small,.rt main footer small{font-weight:bold}
+.rt .stack a:hover,.rt dialog a:hover,.rt main footer a:hover{color:var(--hover)}
+.rt .stack .rtPass{color:#275927}
+.rt .stack .rtFail{color:var(--danger)}
+.rt :is(input,select,textarea){background-color:var(--input);color:var(--ink);border-color:var(--line)}
+.rt :is(input,textarea)::placeholder{color:var(--placeholder)}
+.rt label,.rt .dwTeam .hit .line>span,.rt .dwRead,.rt .stats,.rt #dwSummary,.rt #dwTotal,.rt #logs li:first-child,.rt #referenceBody .voidGuide li p{color:var(--ink)}
+.rt :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rt button:where(:not(.name,.primary,.gold,#rtShade,#rtClose,.powerStar,.rt-piece)){
+  background:var(--surface);border-color:var(--line);color:var(--ink)
+}
+.rt button:hover:not(:disabled){filter:none}
+.rt button:hover:not(:disabled,.name,.rt-piece){border-color:var(--accent)}
+.rt #shipLinks button{color:var(--muted);background:transparent}
+.rt #shipLinks button:hover:not(:disabled){color:var(--accent);background:var(--surface)}
+.rt #voidGuide{border-color:var(--line)}
+.rt button.primary,.rt button.gold{
+  color:var(--deep);background:var(--accent);border:1px solid var(--accent);font-weight:700
+}
+.rt button:is(.primary,.gold):hover:not(:disabled){background:var(--hover);border-color:var(--hover)}
+.rt .importer button.gold,.rt .columns aside button.primary,.rt .strip #dwTeam{
+  background:var(--selected);color:var(--accent);border-color:var(--accent)
+}
+.rt .importer button.gold:hover,.rt .columns aside button.primary:hover,.rt .strip #dwTeam:hover{
+  background:var(--accent);color:var(--deep)
+}
+.rt button#remove:not(:disabled),.rt .warn,.rt #targetInfo:not(:empty),.rt .contact strong,.rt #enemy{color:var(--danger)}
+.rt .tick input{accent-color:var(--accent)}
+.rt .stats,.rt .details,.rt .unit,.rt .summary,.rt .hit,.rt .rtResult,.rt .rtStatus,.rt .steps b,.rt #dwSummary,.rt #dwTotal,.rt .dwH-metrics,.rt .rt-map-readout,.rt .rt-map-frame,.rt .chart{
+  background:var(--input);border-color:var(--edge);box-shadow:none
 }
 .rt .stats,.rt .hit,.rt .rtResult,.rt #dwSummary,.rt #dwTotal{border-left-color:var(--accent)}
-.rt .unit .bar{background:var(--edge);margin-top:4px}
-.rt .bar span{background:var(--accent)}
-.rt .unit.active .bar span{background:var(--gold)}
+.rt .rtStatus.now,.rt .unit.active,.rt #referenceBody .cycle{
+  color:var(--ink);background:var(--selected);border-color:var(--accent);box-shadow:none
+}
+.rt .unit .init{line-height:1.5}
+.rt .unit .bar,.rt .dwH-meter{background:var(--edge);margin-top:4px}
+.rt .bar span,.rt .dwH-meter i{background:var(--accent)}
 .rt .unit .name{color:var(--bright)}
 .rt .unit .name:hover{background:#ffffff06}
 .rt #roster{scrollbar-width:thin;scrollbar-color:var(--line) var(--input)}
-.rt #logs li,.rt .dwDamage,.rt .dwRead,.rt .gear,.rt #tableMatches :is(th,td){border-color:var(--edge)}
+.rt #logs li,.rt .dwDamage,.rt .dwRead,.rt .gear,.rt #tableMatches :is(th,td),.rt #dwResolve,.rt #fields h3,.rt .battery,.rt .contact,.rt .voidGuide li:before{border-color:var(--edge)}
 .rt #tableMatches th,.rt #tableMatches tr:nth-child(even){background:var(--input)}
-.rt #shipLinks button{color:var(--muted);background:transparent}
 .rt .review{background:var(--surface);border-color:var(--line)}
-.rt .teamSource,.rt #powerList small{display:block;margin:3px 0;font:13px/1.5 Georgia,serif;letter-spacing:.035em;color:var(--muted)}
+.rt .teamSource,.rt #powerList small{display:block;margin:3px 0;font:13px/1.5 var(--mono);color:var(--muted)}
+.rt .steps b:not(.now),.rt .contact{color:var(--muted)}
+.rt .steps b.done{color:var(--accent);border-bottom-color:var(--accent)}
+.rt .chart g[fill="#f0d291"],.rt .chart text[fill="#f0d291"]{fill:var(--accent)}
+.rt .chart g[fill="#fd8a64"],.rt .chart text[fill="#fd8a64"]{fill:var(--danger)}
+.rt .chart path[stroke="#c5a672"]{stroke:var(--accent)}
+
+/* Preserve actor, target and distance contrast on the tactical grid. */
+.rt .rt-map #mapActor,.rt .rt-map-span,.rt .rt-map-cursor{color:var(--accent);border-color:var(--accent);background:var(--selected)}
+.rt .rt-map #mapTarget{color:var(--danger);border-color:var(--danger)}
+.rt .rt-map-board{
+  background:
+    linear-gradient(to bottom,var(--edge) 1px,transparent 1px) 0 0 / var(--cell) calc(100% / var(--rows)),
+    linear-gradient(to right,var(--edge) 1px,transparent 1px) 0 0 / var(--cell) calc(100% / var(--rows)),
+    var(--base);
+  box-shadow:inset -1px -1px var(--edge)
+}
+.rt .rt-map-board svg{stroke:var(--accent)}
+.rt .rt-map-board .rt-piece{box-shadow:none;background:var(--surface);color:var(--ink);border-color:var(--muted)}
+.rt .rt-map-board .rt-piece.origin{color:var(--deep);background:var(--accent);border-color:var(--accent)}
+.rt .rt-map-board .rt-piece.mark{color:var(--deep);background:var(--danger);border-color:var(--danger)}
+.rt .rt-map-board .rt-piece[aria-pressed=true]{outline-color:var(--bright)}
+.rt .rt-map-cursor{background:transparent}
+.rt .rt-map #mapHint,.rt .rt-map-x,.rt .rt-map-y{color:var(--muted)}
+
 .rt .dwTeam .teamLibrary .dwControls>label:first-child{flex:1 1 250px;max-width:400px}
 .rt .dwTeam .hit .line label{max-width:100%}
 .rt .powerFilters{display:grid;grid-template-columns:2fr 1.45fr 1fr auto;align-items:end;gap:12px}
@@ -94,15 +162,19 @@ body.rt.dw{
 #powerList .powerText p{margin:6px 0}
 #powerList .powerExtra{color:var(--muted);font-size:14px}
 @media(min-width:1091px) and (max-width:1240px){
-  body.rt{--rail:200px}
+  body.rt,body.rt.dw{--rail:200px}
   .rt .wrap{padding-inline:16px}
   .rt .panel{padding:15px}
   .rt #combat :is(input,select){padding-inline:5px}
 }
-@media(max-width:1090px){body.rt{--rail:205px}}
+@media(max-width:1090px){
+  body.rt,body.rt.dw{--rail:205px}
+  .rt #rtShortcut #rtMiniOrder button[aria-pressed=true]{background:var(--accent);color:var(--deep);box-shadow:none}
+  .rt #rtMiniOrder button[aria-pressed=true] b{color:inherit}
+}
 @media(max-width:900px){
-  body.rt{--rail:245px}
-  .rt #rtClose{position:absolute;top:2px;right:2px;min-height:29px;font-size:18px;padding:1px 9px;background:#03080ccc}
+  body.rt,body.rt.dw{--rail:245px}
+  .rt #rtClose{position:absolute;top:2px;right:2px;min-height:29px;font-size:18px;padding:1px 9px;background:transparent;color:var(--muted)}
   .rt .powerFilters{grid-template-columns:1fr 1fr}
 }
 @media(max-width:670px){
@@ -135,12 +207,8 @@ body.rt.dw{
 .rt .columns:not(.overview) .unit strong{font-size:15px}
 .rt #combat .stats{margin:10px 0}
 @media(max-width:900px){
-  .rt header .wrap .title{flex-grow:1;background:linear-gradient(90deg,var(--panel) 0%,transparent 42%)}
-  .rt header .wrap .title:after{
-    content:"";width:52px;aspect-ratio:1;margin-left:auto;
-    background:url(../assets/insignia.webp) 100% var(--position)/270% 303% no-repeat;
-    mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);flex:none
-  }
+  .rt header .wrap .title{flex-grow:1}
+  .rt header .wrap .title:after{display:block;margin-left:auto;width:52px}
   .rt header .wrap>nav{margin-left:15px}
 }
 @media(max-width:600px){

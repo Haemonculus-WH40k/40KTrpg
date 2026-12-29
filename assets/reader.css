@@ -1,21 +1,49 @@
-aside{background:linear-gradient(155deg,#281d16,#151412 310px);color:#b9a283;border-right:1px solid #765934;scrollbar-color:#725435 #1b1916;padding:12px 14px}
-aside .tools{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 4px 20px;padding:0 0 11px;border-bottom:1px solid #5e462e}
-.tools a,.home{color:#dbbb82;text-decoration:none;padding:4px 0}
-.tools a:hover,.home:hover{color:#ffefc7;text-decoration:underline}
-aside .brand{font:700 19px "Songti SC",SimSun,serif;letter-spacing:.04em;color:#fee6b5;margin:0 0 12px 7px}
-#filter{background:#0f0e0c;color:#f5e6cf;border:1px solid #82643e;border-radius:0;padding:10px;font-size:14px}
-#filter::placeholder{color:#c2b097}
-#tree{font-size:15px}
-#tree details>summary,#tree a{color:#e4d7c3;text-decoration:none;line-height:1.7;overflow-wrap:anywhere}
-#tree summary::marker{color:#c79c5d}
-#tree .children{border-left:1px solid #594832}
-#tree a:hover{color:#f2c478;text-decoration:underline}
-#tree [aria-current]{color:#ffdb8f;background:#64351f;box-decoration-break:clone}
-@media(max-width:760px){
-  #toggle{color:#ffe9b7;background:#611e16;border:1px solid #b68645;border-radius:1px;box-shadow:0 1px 5px #0003}
-  body.open #toggle{top:auto;bottom:20px}
-  aside,main{height:100dvh}
-  aside{padding-bottom:64px}
+:root{
+  --ink:#1d201f;--text:#212321;--muted:#564732;--line:#c2ab80;
+  --desk:#eddbb6;--paper:#f9efda;--red:#932f29;
+  --serif:"Songti SC","Noto Serif SC",SimSun,serif
 }
-aside .tools{position:sticky;top:-12px;margin:-12px -14px 18px;padding:11px 17px;background:#201914;z-index:1}
-@media(max-width:760px){.open #toggle{right:8px}}
+body{background:var(--desk)}
+iframe{background:var(--paper)}
+aside{
+  background:var(--desk) url("parchment.webp") 0 0/700px auto repeat;color:var(--muted);border-right:1px solid var(--line);
+  scrollbar-color:#927958 var(--desk);padding:0 15px 16px;scroll-padding-top:56px
+}
+aside .tools{
+  position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;
+  margin:0 -15px 18px;padding:0 16px;min-height:48px;background:var(--ink);font-size:13px
+}
+.tools a,.home{text-decoration:none;display:inline-block;padding:8px 0}
+.tools a{color:var(--paper)}
+aside .brand{font:700 20px/1.4 var(--serif);letter-spacing:.02em;color:var(--text);margin:0 0 4px}
+.home{color:var(--red);margin:0 4px}
+.brand+.home{margin-left:0}
+.tools a:hover,aside .brand:hover,.home:hover{text-decoration:underline;text-underline-offset:4px}
+#filter{
+  margin:8px 0 14px;padding:10px 11px;border:1px solid #937955;border-radius:0;
+  font:14px "Microsoft YaHei",system-ui,sans-serif;color:var(--text);background:var(--paper)
+}
+#filter::placeholder{color:var(--muted)}
+#tree{font-size:15px}
+#tree summary,#tree .node{padding:6px 7px;margin:0;color:var(--text);line-height:1.55;overflow-wrap:anywhere}
+#tree>details,#tree>.node{border-top:1px solid var(--line)}
+#tree summary::marker{color:var(--red)}
+#tree .children{border-left:1px solid var(--line);margin-left:10px;padding-left:4px;font-size:14px}
+#tree .node{padding-left:22px}
+#tree a{color:inherit;text-decoration:none}
+#tree .node a{display:block}
+#tree summary:hover,#tree .node:hover{background:var(--paper)}
+#tree a:hover{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+#tree :is(summary,.node):has(>[aria-current]){background:var(--red);color:white}
+#tree summary:has(>[aria-current])::marker,#tree [aria-current]:hover{color:white}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tools :focus-visible,#tree [aria-current]:focus-visible{outline-color:white}
+@media(max-width:760px){
+  #toggle{color:white;background:var(--red);border:1px solid var(--paper);border-radius:0;padding:10px 14px}
+  body.open #toggle{top:auto;bottom:16px;right:8px}
+  aside,main{height:100dvh}
+  aside{padding-bottom:64px;box-shadow:none}
+  #filter{font-size:16px}
+  #tree summary,#tree .node{padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}

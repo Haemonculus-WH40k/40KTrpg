@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" color="#215447" fill="currentColor">
+  <defs>
+    <g id="skull">
+      <path fill="#fff" stroke="currentColor" stroke-width="3.5" d="M0-24C-20-24-25-8-19 4L-20 11-12 14-10 22H10L12 14 20 11 19 4C25-8 20-24 0-24Z"/>
+      <path d="M-16-5C-8-3-6 0-3 0Q-4 9-13 6Q-18 4-16-5ZM16-5C8-3 6 0 3 0Q4 9 13 6Q18 4 16-5ZM0 4-4 13 0 11 4 13ZM-17-10Q-10-22 2-20Q-8-19-17-10"/>
+      <path d="M-6 16V22M-2 15V22M2 15V22M6 16V22M-19 8  -10 11M19 8 10 11" stroke="currentColor" stroke-width="1.7"/>
+    </g>
+    <g id="north">
+      <path d="M80 3 92 70H68Z" stroke="currentColor" stroke-width="1.8" fill="#fff"/>
+      <path d="M80 5 92 70 80 80ZM68 70 80 80V70Z"/>
+    </g>
+    <g id="rose">
+      <use href="#north"/><use href="#north" transform="rotate(90 80 80)"/>
+      <use href="#north" transform="rotate(180 80 80)"/><use href="#north" transform="rotate(270 80 80)"/>
+    </g>
+  </defs>
+    <g fill="none" stroke="currentColor">
+      <circle cx="80" cy="80" r="62" stroke-width="1.6"/>
+      <circle cx="80" cy="80" r="56" stroke-width="7" stroke-dasharray="1.36 3.038"/>
+      <circle cx="80" cy="80" r="51"/>
+      <circle cx="80" cy="80" r="47" stroke-width="3.3"/>
+      <circle cx="80" cy="80" r="39" stroke-dasharray="2 3.105"/>
+      <circle cx="80" cy="80" r="31"/>
+    </g>
+    <use href="#rose" transform="translate(80 80) scale(.92) rotate(45) translate(-80 -80)"/>
+    <use href="#rose"/>
+    <circle cx="80" cy="80" r="17" stroke="currentColor" stroke-width="2" fill="#fff"/>
+    <circle cx="80" cy="80" r="13"/>
+    <use href="#skull" transform="translate(80 80) scale(.42)"/>
+</svg>
