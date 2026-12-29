@@ -185,3 +185,6 @@ mark{color:#ffdc8b;background:#8f421a70}
   .cover{min-height:119px}
   .title h3{font-size:22px}
 }
+@media(min-width:741px) and (max-width:1110px), (max-width:385px){
+  .roguetrader .paths a{flex-direction:column;gap:3px;font-size:12px;white-space:nowrap}
+}

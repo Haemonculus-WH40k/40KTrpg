@@ -1,0 +1,84 @@
+/* Rogue Trader. Keep encounter controls common to the two scales. */
+.rt .wrap{max-width:1290px}
+.rt .stack{grid-template-columns:minmax(0,1fr)}
+.rt .panel,.rt .line>*,.rt label,.rt .unit button span,.rt .grid>*{min-width:0;overflow-wrap:anywhere}
+.rt .modes{margin:18px 0 0;padding-bottom:14px;border-bottom:1px solid var(--edge)}
+.rt .modes .switch a{min-width:115px;font-weight:600;text-align:center}
+.rt .modes small{letter-spacing:.12em}
+.rt .unit,.rt .unit .name{grid-template-columns:minmax(0,1fr) auto}
+.rt .unit .name{grid-template-columns:36px minmax(0,1fr)}
+.rt .unit .cluster button{padding:4px 7px}
+.rt .importer{margin:16px 0 10px}
+.rt .importer button{width:100%;margin-bottom:8px}
+.rt .stats,.rt .flags{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:13px 0}
+.rt .stats{background:#161412;padding:10px 14px;border-left:2px solid #a37946;font-size:14px;color:#d8c9b2}
+.rt .stats b,.rt .hit b,.rt #reference b,.rt .gear b,.rt .battery b,.rt #pending strong{color:#ebc085}
+.rt .stats button{margin-left:auto;font-size:13px;min-height:32px;padding:5px 10px}
+.rt input:disabled,.rt select:disabled{opacity:.56}
+.rt .tick{flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;min-height:32px;cursor:pointer}
+.rt .tick input{min-height:0;width:17px;height:17px;accent-color:#b46a42;margin:0;cursor:pointer}
+.rt .details{padding:9px 13px;border:1px solid #4d4032;margin:12px 0;background:#161513}
+.rt .details summary{color:var(--gold);cursor:pointer;font-size:14px}
+.rt .details[open] summary{margin-bottom:13px}
+.rt .details p,#referenceBody p{margin:10px 0;line-height:1.8;font-size:14px}
+.rt .details strong{color:var(--gold)}
+.rt .review{padding:15px 17px;background:#2c231a;border:1px solid #755634;margin-block:12px;overflow-wrap:anywhere}
+.rt dialog{width:min(830px,95vw);overscroll-behavior:contain}
+.rt #reference>.line{position:sticky;top:-20px;padding-block:10px;background:#1f1c18;border-bottom:1px solid var(--edge);z-index:1}
+.rt .gear{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px;font-size:14px;border-bottom:1px solid #41382d;padding-block:9px}
+.rt .gear button{font-size:13px;min-height:34px}
+.rt textarea{resize:vertical;padding:10px;font:inherit;background:#141311;border:1px solid var(--edge);color:#f6eede}
+.rt #armory select{flex:1}
+.rt .cover{display:grid;grid-template-columns:1fr 1.7fr 2fr;align-items:end;margin-block:12px}
+.rt .cover .cluster{align-self:end;min-height:39px}
+.rt #weaponInfo{margin:6px 0 14px;color:#cda677}
+.rt .hit{padding:12px;background:#151412;border-left:2px solid #815835;margin-block:12px}
+.rt #preview .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.rt #preview .grid strong{text-align:left}
+.rt .hit .grid,.rt .battery .grid,.rt #pilotPanel{margin-top:10px}
+.rt .hit .flags label{flex:1}
+.rt .hit .flags{align-items:end}
+.rt .hit .hint,.rt .battery .hint{margin-top:10px}
+.rt .bridge{display:grid;grid-template-columns: minmax(225px,44%) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
+.rt .chart{background:radial-gradient(ellipse,#172c28,#0c1716);border:1px solid #42574c;box-shadow:inset 0 0 25px #040c0b}
+.rt .chart svg{display:block;width:100%;height:200px;color:#9bb5ac;font:13px Consolas,monospace}
+.rt .contact{padding:7px 14px;font-size:13px;line-height:1.8;color:#a4c4b8;border-top:1px solid #3a4d45}
+.rt .contact b{color:#ebce94}
+.rt .contact strong{color:#f99879}
+.rt .bridge h3{margin:0 0 12px}
+.rt .bridge .hint{margin-top:10px}
+.rt .steps{display:flex;gap:2px}
+.rt .steps b{flex:1;background:#181513;padding:9px;color:#ab9a87;text-align:center;border-bottom:2px solid #514133;font-size:14px}
+.rt .steps .done{color:#a2c4b4;border-color:#678e7d}
+.rt .steps .now{background:#482521;color:#f1cc91;border-color:#ce8359}
+.rt .battery{border-top:1px solid #4f402f;padding:14px 0}
+.rt .battery .note{margin:4px 0}
+.rt #pending{scroll-margin-top:16px}
+.rt #enemy{color:#e3b095}
+.rt #notice{white-space:pre-line}
+@media(max-width:1150px){
+  .rt .unit .cluster{grid-column:1/-1}
+  .rt .cover{grid-template-columns:1fr 2fr}
+  .rt .cover .cluster{grid-column:1/-1}
+}
+@media(max-width:1000px){
+  .rt #preview .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rt .bridge{grid-template-columns:1fr}
+}
+@media(max-width:780px){
+  .rt .unit .cluster{grid-column:auto}
+  .rt .modes{margin:12px 0 0;padding-bottom:10px}
+  .rt #reference>.line{top:-15px}
+}
+@media(max-width:520px){
+  .rt .modes small{display:none}
+  .rt .unit .name{grid-template-columns:26px minmax(0,1fr)}
+  .rt .stats{padding:10px;gap:8px 13px}
+  .rt .stats button{margin-left:0}
+  .rt .steps b{padding:8px 2px;font-size:13px}
+  .rt .summary button{width:100%}
+  .rt .details{padding:9px}
+  .rt .flags{gap:6px 12px}
+  .rt .gear button{padding:4px 6px}
+  .rt .bridge{gap:12px}
+}
