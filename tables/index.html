@@ -32,12 +32,12 @@
       <div class="controls">
         <label class="search">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
-          <input type="search" id="q" aria-label="检索表格名称和内容" placeholder="搜索表名、武器、效果…" autocomplete="off">
+          <input type="search" maxlength="80" id="q" aria-label="检索表格名称和内容" placeholder="搜索战斗动作、命中、致命伤…" autocomplete="off">
           <kbd>/</kbd>
         </label>
         <div id="categories" aria-label="筛选表格"></div>
       </div>
-      <button id="summary" aria-controls="list" aria-expanded="true"><strong>表格目录</strong><span id="count" aria-live="polite">读取中</span></button>
+      <button id="summary" aria-controls="list" aria-expanded="true"><strong>战斗表格</strong><span id="count" aria-live="polite">读取中</span></button>
       <div id="list"></div>
     </aside>
     <article id="detail" aria-label="规则表详情"><p>正在调阅档案…</p></article>

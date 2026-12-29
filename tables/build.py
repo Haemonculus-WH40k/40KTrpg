@@ -1,232 +1,268 @@
-"""Run python tables/build.py (requires lxml) after updating a handbook."""
+"""Rebuild the three combat indexes from the corresponding local CHM exports.
+
+Run python tables/build.py with lxml. Every entry below names a source page and
+a specific table. Only add IDs for checks a GM actually resolves during combat.
+"""
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from lxml import html
 
 TARGET = Path(__file__).resolve().parent
-SYSTEMS = ("darkheresy", "deathwatch", "roguetrader")
 DW = "topic038-h000"
 RT = "core-bookmark"
-COMBAT = DW + "8"
-WEAPONS = DW + "5"
-PSY = DW + "6"
-HITS = "连续命中 多发命中 多次命中 额外命中 附加命中 多重命中"
-COMMON = {
-    "b01_0226-1": (0, "命中部位 命中位置 命中区域"),
-    COMBAT+"-5": (0, "命中部位 命中位置 命中区域"),
-    RT+"103-1": (0, "命中部位 命中位置 命中区域"),
-    "b01_0218-2": (1, HITS), COMBAT+"-4": (1, HITS), RT+"86-1": (1, HITS),
-    "b01_0218-1": (2, "战斗行动"), COMBAT+"-1": (2, "战斗行动"), RT+"84-1": (2, "战斗行动"),
-    "b01_0230-3": (3, "掩体 掩蔽"), COMBAT+"-8": (3, "掩体 掩蔽"), RT+"106-1": (3, "掩体 掩蔽"),
-    "b01_0230-1": (4, "战斗修正"), COMBAT+"-7": (4, "战斗修正"), RT+"106-2": (4, "战斗修正"),
-    "b01_0230-2": (5, ""), DW+"4-6": (5, ""), RT+"106-3": (5, ""),
-    "b01_0188-1": (6, "灵能现象"), PSY+"-phenomena": (6, "灵能现象"), RT+"45-1": (6, "灵能现象"),
-    "b01_0188-2": (7, "亚空间事故 灵能事故"), PSY+"-perils": (7, "亚空间事故 灵能事故"), RT+"45-2": (7, "亚空间事故 灵能事故"),
-    "b01_0213-1": (8, ""), "b01_0262-1": (9, ""), RT+"137-1": (9, ""),
-}
-# Explicit continuation pages. The numbers refer to the source order in each file.
-JOIN = {
-    COMBAT: {1:3, 5:6, 9:10}, WEAPONS: {4:5, 9:10, 17:18},
-    PSY: {1:2, 6:7, 8:9, 12:13, 14:15},
-    "topic038-h0012": {1:2, 19:20, 28:29, 32:33},
-    RT+"84": {1:3}, RT+"35": {1:12, 14:15, 16:18, 19:22, 23:24}, RT+"71": {1:2},
-}
-TITLES = {
-    "b01_0188": {1:"灵能现象"},
-    COMBAT: {4:"多次命中", 5:"命中部位表"},
-    DW+"4": {1:"天赋与先决条件", 5:"特性", 6:"体型调整"},
-    WEAPONS: dict(enumerate(["稀有度和征用点","声望等级","工艺升级","缠绕力场效果",None,
-        "射击武器表","手雷和导弹","特殊射击武器","格斗武器",None,"武器升级","弹药","特殊用途弹药",
-        "护甲","动力单元致命伤效果","力场","修会圣物",None,"装备","药物","工具"],1)),
-    PSY: {1:"传心系灵能",6:"占卜系灵能",16:"圣典系灵能",17:"圣血天使灵能",18:"暗黑天使灵能",19:"太空野狼灵能",20:"风暴守卫灵能",21:"极限战士灵能"},
-    RT+"35": {1:"射击武器",13:"表 5-6: 手榴弹和导弹"},
-}
-LABEL = re.compile(r"^(?:表格?|图)\s*\d+\s*[-.–—]\s*\d+\s*[:：]?\s*")
-RANGE = re.compile(r"^\d{1,3}(?:\s*[-–—]\s*\d{1,3}|\+)?$")
-def clean(s):
-    return re.sub(r"\s+", " ", s).strip()
+LABEL = re.compile(r"^((?:表|图)?\s*\d+\s*[-.–—]\s*\d+)\s*[:：]?\s*")
+LIMBS = {"手臂":"手臂", "头":"头部", "头部":"头部", "腿":"腿部", "身体":"躯干", "躯干":"躯干", "腿部":"腿部"}
 
-def rows(table):
-    out, spanning = [], {}
-    for n, tr in enumerate(table.xpath("./tr|./thead/tr|./tbody/tr|./tfoot/tr")):
-        row = []
-        for c in tr.xpath("./td|./th"):
-            while (n,len(row)) in spanning:
-                row.append(spanning[n,len(row)])
-            value = clean(" ".join(c.itertext()))
-            for off in range(1,int(c.get("rowspan",1))):
-                spanning[n+off,len(row)] = value
-            row.append(value)
-        if any(row):
-            out.append(row)
+
+def clean(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def values(row):
+    return [s for cell in row if (s := clean(" ".join(cell.itertext())))]
+
+
+def paragraphs(doc):
+    return [clean(p.text_content()) for p in doc.xpath("//p[not(ancestor::table)]")]
+
+
+def segmented(paras):
+    """Read d100 entries preserved as paragraphs, keeping wrapped text together."""
+    out = []
+    for text in paras:
+        match = re.match(r"^(\d+(?:-\d+|\+)?)\s+(.+)", text)
+        if match:
+            out.append(list(match.groups()))
+        else:
+            out[-1][1] += text
     return out
 
-def trim(matrix):
-    used = {i for row in matrix for i,item in enumerate(row) if item}
-    return [[v for i,v in enumerate(row) if i in used] for row in matrix]
 
-def category(key,title,chapter,rows):
-    if key in COMMON:
-        return "灵能" if COMMON[key][0] in (6,7) else "战斗"
-    where = title + " " + chapter
-    if re.search("致命伤|致命效果|零属性|属性伤害|受伤|坠落伤害|治疗|疾病|创伤",where):
-        return "伤害"
-    if re.search("灵能|亚空间事故|巫术|神术|占卜|传心",where):
-        return "灵能"
-    if re.search("星舰|舰船|舰队|船舰|载具|飞行器|航行|战舰|星际旅行|舰桥|战机|船体|航海",where):
-        return "舰船载具"
-    if re.search("武器|射击|护甲|装备|弹药|军械|防具|弹夹|物品|甲胄|手雷|导弹|爆弹|力场|盔甲|枪械|装甲|破甲|射程|征用点|服务|价格|武装|改造|军备|弹容|格斗|兵器|臂铠",where+" ".join(rows[0])) or key.startswith(("b12_","b19_")):
-        return "装备"
-    if re.search("战斗|难度|恐惧|攻击|检定|失心|腐化|错乱|移动|掩护|命中|抛掷|惊惧|技能修正|集群|行动|震愕",where):
-        return "战斗"
-    if re.search("敌人|怪物|异形|敌手|资料|生物|NPC|敌对势力|宿敌",where,re.I) or key.startswith(("b16_","b17_","b18_")):
-        return "敌手"
-    if re.search("天赋|技能|职业|属性|背景|进阶|等阶|特性|角色|特长|经验|人物|战团|特质|起源|等级|晋升",where+" ".join(rows[0])) or key.startswith(("b03_","b04_","b05_","b11_")):
-        return "角色"
-    return "其他"
+class Index:
+    def __init__(self, system):
+        self.system = system
+        self.root = TARGET.parent / system / "content"
+        self.entries = []
 
-def build(system):
-    base = TARGET.parent / system / "content"
-    books = {p.stem:html.fromstring(p.read_text("utf-8")).xpath("string(//title)") for p in base.glob("b*.html")}
-    records = []
-    for path in sorted(base.rglob("*.html")):
-        raw = path.read_text("utf-8")
-        if "<table" not in raw:
-            continue
-        doc = html.fromstring(raw)
-        page = path.stem
+    @lru_cache(None)
+    def doc(self, page):
+        path = self.root / (page + ".html")
+        if self.system == "darkheresy":
+            path = self.root / "pages" / path.name
+        return html.fromstring(path.read_text("utf-8"))
+
+    def table(self, page, n):
+        return self.doc(page).xpath("//table[not(ancestor::table)]")[n-1]
+
+    def rows(self, page, *numbers):
+        return [cells for n in numbers for row in self.table(page,n).xpath(".//tr")
+                if (cells := values(row))]
+
+    def add(self, page, n, key, title="", *, rows=None, origin=None, note=""):
+        # n is part of the public URL. origin names the original fragment when
+        # a single source table contains multiple logical reference tables.
+        doc = self.doc(page)
+        table = self.table(page, origin or n)
+        if not title:
+            title = clean(table.xpath("string(caption)") or table.xpath("string(preceding::p[1])"))
+            assert LABEL.match(title), (page, n, title)
+        number = LABEL.match(title)
+        title = LABEL.sub("",title)
+        if rows is None:
+            rows = self.rows(page,n)
+        assert len(rows)>1 and len(rows[0])>1 and all(len(r)==len(rows[0]) or
+            (key=="actions" and len(r)==1) for r in rows), (page, n, title)
         chapter = clean(doc.xpath("string(//title)"))
-        volume = books.get(page.split("_")[0]) or clean(doc.xpath("string(//*[contains(@class,'source-note')])")).removeprefix("来源：")
-        volume = re.sub(r"\.(?:docx?|xlsx?|pdf)$","",volume,flags=re.I)
-        tables = doc.xpath("//table[not(ancestor::table)]")
-        def save(i,title,matrix,anchor=None,note="",has_header=True):
-            matrix = trim(matrix)
-            if not matrix:
-                return
-            key = f"{page}-{i}"
-            number = LABEL.match(title)
-            name = LABEL.sub("",title).strip() or chapter
-            section = category(key,name,chapter,matrix)
-            rank,aliases = COMMON.get(key,(20 if section=="伤害" and "致命" in name else 50,""))
-            if "致命" in name:
-                aliases += " 致命伤 暴击 重伤"
-                if "劈刺" in name or "撕裂" in name:
-                    aliases += " 劈刺 撕裂"
-                if "身体" in name or "躯干" in name:
-                    aliases += " 身体 躯干"
-                if "头" in name: aliases += " 头部"
-                if "腿" in name: aliases += " 腿部"
-            t = tables[(anchor or (i if isinstance(i,int) else 1))-1]
-            fragment = t.xpath("string(preceding::*[@id][1]/@id)")
-            url = path.relative_to(base).as_posix() + ("#"+fragment if fragment else "")
-            records.append(dict(id=key,title=name,number=number[0].rstrip(" :：") if number else "",section=section,
-                       chapter=chapter,source=volume,url=url,rows=matrix,header=has_header,rank=rank,alias=aliases,note=note))
+        fragment = table.xpath("string(preceding::*[@id][1]/@id)")
+        url = page+".html"+("#"+fragment if fragment else "")
+        if self.system=="darkheresy":
+            url = "pages/"+url
+            source = "黑暗异端 1E 核心规则书"
+        else:
+            source = clean(doc.xpath("string(//*[contains(@class,'source-note')])")).removeprefix("来源：")
+            source = re.sub(r"\.(?:docx?|xlsx?|pdf)$","",source,flags=re.I)
+        entry = dict(id=f"{page}-{n}", key=key, title=title, number=re.sub(r"\s*–\s*","-",number[1]) if number else "",
+                     chapter=chapter, source=source, url=url, rows=rows, note=note)
+        if key=="critical":
+            damage = title[:2]
+            limb = LIMBS[re.split(r"[—·]", title)[-1].strip()]
+            assert damage in ("能量","冲击","爆炸","劈刺","撕裂")
+            assert len(rows)==11 and rows[1][0]=="1" and rows[-1][0].startswith("10")
+            entry.update(damage=damage, limb=limb, title=damage+"致命伤 · "+limb)
+        self.entries.append(entry)
 
-        if system=="deathwatch" and page=="topic036":
-            for i,t in enumerate(tables,1):
-                m = rows(t)
-                h = t.xpath("string(preceding::h2[1])")
-                for col in (0,3,6,9):
-                    save(f"{i}-{col//3+1}",h+" · "+m[0][col],[r[col:col+2] for r in m[1:]],i)
-            continue
-        if page==PSY:
-            ps = [clean(p.text_content()) for p in doc.xpath("//p[not(ancestor::table)]")]
-            for title,suffix in [("亚空间现象","phenomena"),("亚空间事故","perils")]:
-                start = next(i for i,s in enumerate(ps) if s==title and ps[i+1].startswith("D100"))
-                m = [["D100","效果"]]
-                for s in ps[start+2:]:
-                    mo = re.match(r"^(\d+(?:-\d+|\+)?)\s+(.+)",s)
-                    if mo: m.append(list(mo.groups()))
-                    else: m[-1][-1] += s
-                    if m[-1][0] in ("75+","100"): break
-                save(suffix,title,m,1,"原文存在相邻骰点区间重叠，交界点由 GM 裁决。")
-        if page==RT+"45":
-            # The exported source alternates tables and ordinary paragraphs.
-            groups = []
-            for el in doc.xpath("//table/caption|//tr|//p[not(ancestor::table)]"):
-                vals = [clean(c.text_content()) for c in el] if el.tag=="tr" else [clean(el.text_content())]
-                vals = [v for v in vals if v]
-                if not vals: continue
-                if LABEL.match(vals[0]): groups.append((vals[0],[["投点","效果"]]))
-                elif groups and RANGE.fullmatch(vals[0]): groups[-1][1].append([vals[0]," ".join(vals[1:])])
-                elif groups and len(groups[-1][1])>1: groups[-1][1][-1][1] += " "+" ".join(vals)
-            for i,(title,m) in enumerate(groups,1):
-                save(i,title,m,1 if i==1 else 5,"本章原网页有缺行与文字错列。保留可识别的原始区间，缺漏处请核对原书。")
-            continue
-        if re.fullmatch(r"core-bookmark(?:1[4-9]|2[01])",page):
-            groups=[]
-            for i,t in enumerate(tables,1):
-                for row in trim(rows(t)):
-                    if row[0]=="": row=row[1:]
-                    v=[x for x in row if x]
-                    if len(v)==1 and re.match(r"^(?:等阶|.*属性提升)",v[0]):
-                        groups.append([v[0],[],i])
-                    elif len(v)==1 and v[0]=="升":
-                        groups[-1][0] += v[0]
-                    elif groups:
-                        groups[-1][1].append(row)
-            for n,(title,m,i) in enumerate(groups,1):
-                save(n,title,m,i)
-            continue
-        if page in (RT+"111",RT+"106",RT+"124"):
-            groups = []
-            for i,t in enumerate(tables,1):
-                caption = clean(t.xpath("string(caption)"))
-                if caption: groups.append((caption,[],i))
-                for row in trim(rows(t)):
-                    vals = [c for c in row if c]
-                    if len(vals)==1 and LABEL.match(vals[0]): groups.append((vals[0],[],i))
-                    elif page==RT+"124" and i==4: groups[-1][1].append(vals)
-                    elif len(vals)==1 and groups[-1][1]:
-                        if not (i==3 and page==RT+"106"): groups[-1][1][-1][-1] += vals[0]
-                    else: groups[-1][1].append(vals)
-            for n,(title,m,i) in enumerate(groups,1):
-                note = "本版 CHM 缺表 9-11「能量致命伤效果——手臂」，其余部位按原表列出。" if page==RT+"111" and "能量" in title else ""
-                save(n,title,m,i,note=note)
-            continue
-        joins = JOIN.get(page,{})
-        for i,t in enumerate(tables,1):
-            if any(lo<i<=hi for lo,hi in joins.items()): continue
-            m = trim(rows(t))
-            if not m: continue
-            for nxt in tables[i:joins.get(i,i)]:
-                more = trim(rows(nxt))
-                if page==COMBAT and i==1 and len(more[0])==1:
-                    m[-1][-1] += more.pop(0)[0]
-                m += more
-            m = trim(m)
-            heading = clean(t.xpath("string(preceding::*[self::h2 or self::h3 or self::h4 or self::h5][1])"))
-            prev = clean(t.xpath("string(preceding::p[not(ancestor::table)][1])"))
-            caption = clean(t.xpath("string(caption)"))
-            if page==RT+"35":
-                if i==13: m.insert(0,prev.split())
-                if i==19: m.insert(0,m.pop(1))
-                if i in (1,16,19,23,25,26): m = [r[1:] if r[0]=="" else r for r in m]
-                if i==25: caption=m[1][0]; m=m[2:]+m[:1]
-            first = [c for c in m[0] if c]
-            title = TITLES.get(page,{}).get(i) or caption
-            if page=="topic030" and heading=="181-182" and m[0][0]=="名称":
-                title = "无畏武器 · "+m[1][0]
-            if not title and len(prev)<=55 and (LABEL.match(prev) or prev.endswith("表")): title=prev
-            if len(first)==1 and len(first[0])<=40 and len(m)>1 and (not title or first[0]==title):
-                title=first[0]
-                m.pop(0)
-            if page==COMBAT and i==4:
-                m.insert(0,["一次命中","两次命中","三次命中","四次命中","五次命中","其余命中"])
-            has_header = len(m)>1 and not RANGE.match(m[0][0]) and (bool(t.xpath(".//th")) or max(map(len,m[0]))<=18)
-            if not title:
-                title = heading or chapter
-                if title == chapter and has_header and len(tables)>1:
-                    title += " · "+" / ".join([x for x in m[0] if x][:2])[:28]
-            note = "CHM 此处缺少 54。英文核心表 6-2 印作 5–56，审判庭数据板暂按 54–56 处理，由 GM 裁定。" if page=="b01_0188" and i==1 and any(r[0]=="55–56" for r in m) else ""
-            save(i,title,m,note=note,has_header=has_header)
-    assert records and len(records)==len({r["id"] for r in records})
-    records.sort(key=lambda r:r["rank"])
-    (TARGET/(system+".js")).write_text("window.tableLibrary="+json.dumps(records,ensure_ascii=False,separators=(",",":"))+";\n", encoding="utf-8")
-    print(system,len(records),"tables")
+    def write(self):
+        common = ["location","multiple","actions","cover","modifiers","size","phenomena",
+                  "perils","test","fear","shock","move","terrain","zero"]
+        assert [e["key"] for e in self.entries[:len(common)]]==common
+        assert len(self.entries)==len({e["id"] for e in self.entries})
+        assert sum(e["key"]=="critical" for e in self.entries)==16
+        payload = json.dumps(self.entries,ensure_ascii=False,separators=(",",":"))
+        (TARGET / (self.system+".js")).write_text("window.tableLibrary="+payload+";\n",encoding="utf-8")
+        print(self.system,len(self.entries),"combat tables")
+
+
+def darkheresy():
+    book = Index("darkheresy")
+    add = book.add
+    add("b01_0226",1,"location")
+    add("b01_0218",2,"multiple")
+    add("b01_0218",1,"actions")
+    add("b01_0230",3,"cover")
+    add("b01_0230",1,"modifiers")
+    add("b01_0230",2,"size")
+    # Use the same 1e reference and resolved dice ranges as the combat terminal.
+    pad = (TARGET.parent/"forthefalsegod.html").read_text("utf-8")
+    for n, field, key, title, note in [
+        (1, "psy", "phenomena", "灵能现象",
+         "1e 英文核心书第 162 页表 6-2 原印 3–5、5–56。此处与审判庭数据板一致，按相邻区间取 4–5、54–56，属编排推定。"),
+        (2, "warp", "perils", "亚空间的危险",
+         "每次引发亚空间危险，灵能者还会获得 1 点堕落。见 1e 英文核心书第 163 页表 6-3。")
+    ]:
+        marker = '"'+field+'":'
+        raw, _ = json.JSONDecoder().raw_decode(pad, pad.index(marker+'[[')+len(marker))
+        assert len(raw)==(26 if n==1 else 18)
+        add("b01_0188",n,key,title,rows=[["D100","结果","效果"]]+[r[1:4] for r in raw],note=note)
+        book.entries[-1].update(source="黑暗异端 1E 核心规则书 · 审判庭数据板",supplement=True)
+    add("b01_0213",1,"test")
+    add("b01_0262",1,"fear")
+    add("b01_0262",2,"shock",clean(book.table("b01_0262",2).xpath("string(preceding::p[2])")))
+    movement = [["AB","部分移动","完整移动","冲锋","奔跑"],["0","1/2","1","2","3"]]
+    movement.extend([[str(ab*m) for m in (1,1,2,3,6)] for ab in range(1,11)])
+    add("b01_0245","move","move","表 7-28 战斗移动距离（米）",rows=movement,origin=1,
+        note="按核心书「移动」及 1e 英文核心书第 212 页表 7-28 整理。AB 为敏捷加值，另计特性修正。")
+    add("b01_0245",2,"terrain")
+    add("b01_0234",1,"zero","属性降至 0 的效果")
+    add("b01_0226",2,"scatter",note="投 1D10 确定方向，再投 1D5 确定偏离的米数。")
+    add("b01_0152",1,"overheat")
+    add("b01_0243",1,"fall")
+    for i in range(2,18):  # Core tables 7.9–7.24
+        add("b01_0234",i,"critical")
+    book.write()
+
+
+def deathwatch():
+    book = Index("deathwatch")
+    add, rows = book.add, book.rows
+    combat, checks, gm, psy = DW+"8", DW+"7", DW+"9", DW+"6"
+    hit = rows(combat,5,6)
+    add(combat,5,"location",hit[0][0],rows=hit[1:])
+    header = clean(book.table(combat,4).xpath("string(preceding::p[1])")).split(maxsplit=5)
+    header[-1] = header[-1].replace(" ","")
+    add(combat,4,"multiple","多次命中",rows=[header]+rows(combat,4))
+    actions, end = rows(combat,1,2), rows(combat,3)
+    actions[-1][-1] += end.pop(0)[0]
+    add(combat,1,"actions",actions[0][0],rows=actions[1:]+end)
+    for n,key in [(8,"cover"),(7,"modifiers")]:
+        matrix = rows(combat,n)
+        add(combat,n,key,matrix[0][0],rows=matrix[1:])
+    add(DW+"4",6,"size","体型调整")
+    ps = paragraphs(book.doc(psy))
+    for title,suffix,key,stop,overlap in [("亚空间现象","phenomena","phenomena","75+","71"),
+                                          ("亚空间事故","perils","perils","100","72")]:
+        start = next(i for i,s in enumerate(ps) if s==title and ps[i+1].startswith("D100"))
+        end = next(i for i in range(start+2,len(ps)) if ps[i].startswith(stop))
+        matrix = [ps[start+1].split()]+segmented(ps[start+2:end+1])
+        add(psy,suffix,key,title,rows=matrix,origin=1,note=f"原表的 {overlap} 点同时属于两个区间，请 GM 裁决。")
+    add(checks,3,"test","检定难度")
+    fear = rows(gm,6)
+    fear.extend([[r[0]+r[1],r[2]] for r in rows(gm,7)])
+    add(gm,6,"fear",fear[0][0],rows=fear[1:],note="战斗兄弟有单人模式与小队模式的特殊恐惧规则，详见原文「他们将无所畏惧」。")
+    ps = paragraphs(book.doc(gm))
+    start = ps.index("9-7：震惊表")
+    end = ps.index("震惊和脱离恐惧",start)
+    shock = [ps[start+1].split()]+segmented(ps[start+2:end])
+    continuation = rows(gm,8)
+    shock[-1][-1] += continuation.pop(0)[0]
+    add(gm,8,"shock",ps[start],rows=shock+continuation)
+    move = book.table(checks,4)
+    header = clean(move.xpath("string(preceding::p[1])")).split()
+    add(checks,4,"move","战斗移动距离（米）",rows=[header]+rows(checks,4))
+    for page,numbers,key in [(checks,[6],"terrain"),(combat,[9,10],"zero"),("topic038-h0012",[1,2],"horde")]:
+        matrix = rows(page,*numbers)
+        add(page,numbers[0],key,matrix[0][0],rows=matrix[1:])
+    for i in range(1,5):
+        t = book.table("topic036",i)
+        damage = t.xpath("string(preceding::h2[1])")
+        matrix = [[clean(c.text_content()) for c in r] for r in t.xpath(".//tr")]
+        for j,col in enumerate((0,3,6,9),1):
+            add("topic036",f"{i}-{j}","critical",damage+" · "+matrix[0][col],
+                rows=[r[col:col+2] for r in matrix[1:]],origin=i)
+    book.write()
+
+
+def split_rt(book,page,numbers):
+    """Rogue Trader embeds captions inside rows and wraps entries between tables."""
+    groups = []
+    for i in numbers:
+        t = book.table(page,i)
+        caption = clean(t.xpath("string(caption)"))
+        if caption:
+            groups.append((caption,[],i))
+        for row in book.rows(page,i):
+            if len(row)>1:
+                groups[-1][1].append(row)
+            elif LABEL.match(row[0]):
+                groups.append((row[0],[],i))
+            elif groups[-1][1] and not (i==3 and page==RT+"106"):
+                groups[-1][1][-1][-1] += row[0]
+    return groups
+
+
+def rt_reference(book, key):
+    # Three gaps or damaged columns in this translation. The English RT core
+    # (updated with errata v1.4) supplies the reference, not another game.
+    refs = {
+        "phenomena": ("45", 1, 1, "6-2", "灵能现象", 160),
+        "perils": ("45", 2, 5, "6-3", "亚空间事故", 161),
+        "critical": ("111", 0, 1, "9-11", "能量致命伤效果——手臂", 252),
+    }
+    page, ident, origin, number, title, printed = refs[key]
+    matrix = json.loads((TARGET/"rt-supplement.json").read_text("utf-8"))[number]
+    if key != "critical":
+        dice = []
+        for row in matrix[1:]:
+            bounds = [100 if n=="00" else int(n) for n in row[0].rstrip("+").split("–")]
+            dice.extend(range(bounds[0], (100 if row[0].endswith("+") else bounds[-1])+1))
+        assert dice == list(range(1,101))
+    note = "中文整合本缺此表。" if key=="critical" else "中文整合本此处有错列或缺项。"
+    book.add(RT+page,ident,key,"表 "+number+"："+title,rows=matrix,origin=origin,
+             note=note+f"此处按《行商浪人》英文核心书（含 1.4 勘误）第 {printed} 页表 {number} 整理。")
+    book.entries[-1].update(source="Rogue Trader · Core Rulebook (Errata 1.4)",
+                            chapter=f"p.{printed}", supplement=True)
+
+
+def roguetrader():
+    book = Index("roguetrader")
+    add,rows = book.add,book.rows
+    add(RT+"103",1,"location")
+    add(RT+"86",1,"multiple")
+    add(RT+"84",1,"actions",rows=rows(RT+"84",1,2,3))
+    for i,(title,matrix,n) in enumerate(split_rt(book,RT+"106",[1,2,3]),1):
+        add(RT+"106",i,("cover","modifiers","size")[i-1],title,rows=matrix,origin=n)
+    rt_reference(book, "phenomena")
+    rt_reference(book, "perils")
+    add(RT+"80",1,"test")
+    add(RT+"137",1,"fear")
+    shock,cont = rows(RT+"137",2),rows(RT+"137",3)
+    shock[-1][-1] += cont.pop(0)[0]
+    add(RT+"137",2,"shock",rows=shock[1:]+cont)
+    add(RT+"114",1,"move",rows=rows(RT+"114",1)[:-1])
+    terrain = rows(RT+"115",1,2)
+    start = next(i for i,r in enumerate(terrain) if r[0].startswith("表 9-32"))
+    add(RT+"115",2,"terrain",terrain[start][0],rows=terrain[start+1:])
+    add(RT+"111",16,"zero",rows=rows(RT+"111",15,16),origin=15)
+    rt_reference(book, "critical")
+    for i,(title,matrix,n) in enumerate(split_rt(book,RT+"111",range(1,15)),1):
+        assert f"9-{i+11}" in title
+        add(RT+"111",i,"critical",title,rows=matrix,origin=n)
+    book.write()
+
 
 if __name__=="__main__":
-    for system in SYSTEMS:
-        build(system)
+    darkheresy()
+    deathwatch()
+    roguetrader()

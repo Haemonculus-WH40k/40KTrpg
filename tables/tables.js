@@ -26,9 +26,46 @@
     if (section && section!=="全部") u.searchParams.set("category",section);
     return u.href;
   }
+  const aliases = {
+    location:"命中位置 命中部位 命中区域 击中位置 hitlocation",
+    multiple:"多次命中 多发命中 连续命中 连续射击 多重命中 附加命中 额外命中 追加命中 multiplehits",
+    actions:"战斗行动 战斗动作 回合行动 瞄准 全自动 半自动 反应动作 擒抱",
+    cover:"掩体 掩蔽 掩护 掩蔽类型 掩体类型 掩体示例 掩护物 cover ap",
+    modifiers:"战斗难度 战斗修正 战斗调整 攻击修正 射击修正 环境修正",
+    size:"体型修正 体型调整 目标体型 目标大小 size",
+    phenomena:"灵能现象 亚空间现象 灵能异常 psychicphenomena",
+    perils:"灵能事故 灵能危险 亚空间事故 亚空间危险 亚空间的危险 亚空间之祸 perilsofthewarp",
+    test:"检定难度 难度修正 难度调整 常规难度 检定修正",
+    fear:"恐惧等级 恐惧难度 恐惧检定难度 恐惧判定 fear",
+    shock:"震惊 震愕 惊恐 恐惧检定失败 恐惧失败 失败度 shock",
+    move:"移动距离 移动力 行动距离 冲锋 奔跑 敏捷加值 ab",
+    terrain:"危险环境 危险地形 困难地形 移动修正 敏捷修正",
+    zero:"属性伤害 属性归零 零属性 属性降至0",
+    critical:"致命伤 致命效果 致命伤害 重伤 暴击 critical",
+    scatter:"手雷 投掷 投掷偏离 散布 偏移",
+    horde:"集群规模 集群命中调整 horde",
+    overheat:"武器过热 过热效果",
+    fall:"坠落 跌落 高空"
+  };
+  const categories = ["全部","战斗","检定","灵能","致命伤","收藏"];
+  const oldIDs = new Map([
+    ["topic038-h0009-7","topic038-h0009-6"],
+    ["core-bookmark137-3","core-bookmark137-2"],
+    ["b01_0028-3","b01_0245-move"],
+    ["b01_0275-2","b01_0262-1"],
+    ["b01_0275-3","b01_0230-2"]
+  ]);
+  const currentID = id => oldIDs.get(id) || id;
+  function sectionFor(key) {
+    if (key==="critical") return "致命伤";
+    if (["phenomena","perils"].includes(key)) return "灵能";
+    if (["test","fear","shock"].includes(key)) return "检定";
+    return "战斗";
+  }
+  const rulesURL = path => "../"+system+"/index.html?doc="+encodeURIComponent(path);
   let pins = new Set();
   try { pins = new Set(JSON.parse(localStorage.getItem(cacheKey) || "[]")); } catch {}
-  let all, filtered, active, terms, category, index, visible;
+  let all, filtered, active, terms, category, visible;
   $("book").href = "../"+system+"/index.html";
   $("combat").href = system==="darkheresy" ? "../forthefalsegod.html" : "../battle/index.html?system="+system;
   if (system === "darkheresy") {
@@ -50,10 +87,9 @@
   $("summary").onclick = () => expand($("list").hidden);
   mobile.addEventListener("change", () => expand(!mobile.matches));
   function setCategories() {
-    const names = ["全部","常用","收藏","战斗","伤害","装备","灵能","角色","敌手","舰船载具","其他"]
-      .filter((s,i) => i<3 || all.some(t=>t.section===s));
-    category = names.includes(params.get("category")) ? params.get("category") : "全部";
-    for (const s of names) {
+    const requested = params.get("category")==="伤害" ? "致命伤" : params.get("category");
+    category = categories.includes(requested) ? requested : "全部";
+    for (const s of categories) {
       const b = button(s, () => {
         category = s;
         search();
@@ -70,52 +106,75 @@
   }
   function search(id) {
     const query = $("q").value.trim();
-    terms = norm(query) ? query.toLowerCase().split(/\s+/).map(norm) : [];
+    terms = query.split(/\s+/).map(word => norm(word).replace(/表$/,"")).filter(Boolean);
+    // Group synonymous critical-hit names without treating words in the
+    // descriptions of other injury locations as actual location matches.
+    const body = norm(query).replace(/(?:造成的|致命伤害|伤害|致命伤|致命效果|重伤|暴击|表|[·—])/g,"");
+    const pair = body.match(/^(能量|冲击|爆炸|劈刺|撕裂)(头部?|手臂|躯干|身体|腿部?)$/)
+      || body.match(/^(头部?|手臂|躯干|身体|腿部?)(能量|冲击|爆炸|劈刺|撕裂)$/);
+    if (pair) terms = pair.slice(1);
+    const specific = Boolean(pair);
     for (const a of $("systems").children) a.href = urlFor(new URL(a.href).searchParams.get("system"),"",query);
     for (const b of $("categories").children) b.setAttribute("aria-pressed",String(b.textContent===category));
-    filtered = all.filter(t => (category==="全部" || category===t.section || (category==="常用" && t.rank<10) ||
-      (category==="收藏" && pins.has(t.id))) && terms.every(term => t.content.includes(term)));
+    filtered = all.filter(t => (category==="全部" || category===t.section || (category==="收藏" && pins.has(t.id))) &&
+      (!specific || t.key==="critical") && terms.every(k => (specific ? t.head : t.content).includes(k)));
     if (terms.length) {
       for (const t of filtered) {
         t.score = terms.reduce((n,k) => n+(t.name===k ? 50 : t.name.includes(k)?30:t.alias.includes(k)?25:t.head.includes(k)?10:0),0);
       }
-      filtered.sort((a,b) => b.score-a.score || a.rank-b.rank);
+      filtered.sort((a,b) => b.score-a.score);
     }
     active = filtered.find(t=>t.id===id) || filtered[0];
     renderList();
     show();
   }
+  function selectEntry(t) {
+    active = t;
+    show();
+    if (mobile.matches) expand(false);
+  }
+  function criticalGrid(tables) {
+    const block = el("div",undefined,"crit-group");
+    block.append(el("h3","致命伤 · 选择伤害类型与部位"));
+    for (const damage of new Set(tables.map(t=>t.damage))) {
+      const row = el("div",undefined,"crit-row");
+      row.append(el("strong",damage));
+      for (const limb of ["头部","手臂","躯干","腿部"]) {
+        const t = tables.find(t=>t.damage===damage && t.limb===limb);
+        if (t) {
+          const b = button(limb,()=>selectEntry(t));
+          b.setAttribute("aria-label",t.title);
+          b.title=t.title;
+          visible.set(t,b);
+          row.append(b);
+        } else {
+          row.append(el("i"));
+        }
+      }
+      block.append(row);
+    }
+    return block;
+  }
   function renderList() {
     $("count").textContent = filtered.length + " 张";
-    $("list").replaceChildren();
-    index = 0;
+    const list = $("list");
+    list.replaceChildren();
     visible = new Map();
-    const end = Math.max(60,filtered.indexOf(active)+1);
-    function appendBatch(limit) {
-      const list = $("list");
-      for (const t of filtered.slice(index,limit)) {
-        const b = button("", () => {
-          active = t;
-          show();
-          if (mobile.matches) expand(false);
-        });
-        highlight(t.title,b);
-        const desc = [t.section, t.number, t.chapter!==t.title ? t.chapter : t.source].filter(Boolean).join(" · ");
-        b.append(el("span",desc));
-        b.title = t.source+" / "+desc;
-        visible.set(t,b);
-        list.append(b);
-        index++;
+    const crits = filtered.filter(t=>t.key==="critical");
+    for (const t of filtered) {
+      if (t.key==="critical" && crits.length>=4) {
+        if (t===crits[0]) list.append(criticalGrid(crits));
+        continue;
       }
-      if (index<filtered.length) {
-        const more = button("展开更多表格 ↓", () => { more.remove(); appendBatch(index+80); });
-        list.append(more);
-      }
+      const b = button("", () => selectEntry(t));
+      highlight(t.title,b);
+      b.append(el("span",t.number || t.section));
+      b.title = t.source+" / "+t.chapter;
+      visible.set(t,b);
+      list.append(b);
     }
-    appendBatch(end);
-    $("list").scrollTop = 0;
-    if (idOutOfView()) $("list").scrollTop = visible.get(active).offsetTop - $("summary").offsetTop - 50;
-    function idOutOfView() { return active && filtered.indexOf(active)>5; }
+    list.scrollTop=0;
+    if (active && filtered.indexOf(active)>5) list.scrollTop=visible.get(active).offsetTop-$("summary").offsetTop-50;
   }
   function interval(s) {
     const m = norm(s).match(/^(\d{1,3})(?:[-~–—至](\d{1,3})|(\+))?$/);
@@ -124,11 +183,11 @@
     return [num(m[1]),m[3]?Infinity:num(m[2] || m[1])];
   }
   function buildTable(t) {
-    const rows = t.rows.slice(t.header?1:0);
+    const rows = t.rows.slice(1);
     const table = el("table");
     table.setAttribute("aria-label",t.title);
     const columns = Math.max(...t.rows.map(r=>r.length));
-    if (t.rank===1) table.classList.add("hits");
+    if (t.key==="multiple") table.classList.add("hits");
     else if (columns>4) table.classList.add("wide");
     if (columns===2 && rows.every(r=>r[0].length<12)) table.classList.add("first-key");
     function appendRow(section,r,tag) {
@@ -144,18 +203,18 @@
       section.append(tr);
       return tr;
     }
-    if (t.header) appendRow(table.createTHead(),t.rows[0],"th");
+    appendRow(table.createTHead(),t.rows[0],"th");
     const body = table.createTBody();
     const rendered = rows.map(r=>appendRow(body,r,"td"));
     const box = el("div",undefined,"scroll");
     box.tabIndex=0;
     box.append(table);
     const ranges = rows.map(r=>interval(r[0]));
-    const isNumber = rows.length>=2 && ranges.every(Boolean) && t.header;
+    const isNumber = rows.length>=2 && ranges.every(Boolean);
     const content = $("detail");
     if (isNumber) {
       const controls = el("div",undefined,"tools");
-      const label = el("label", t.rank===0 ? "命中部位骰点" : t.rank===20 ? "致命伤值" : t.rows[0][0].slice(0,12) || "查值");
+      const label = el("label", {location:"部位点数",critical:"累计致命伤",shock:"修正后点数",move:"敏捷加值"}[t.key] || t.rows[0][0]);
       const input = el("input");
       input.type="number"; input.inputMode="numeric"; input.min="0"; input.placeholder="查值";
       const feedback = el("output");
@@ -163,7 +222,7 @@
       label.append(input);
       controls.append(label);
       function select() {
-        const value = input.value==="00" ? 100 : input.valueAsNumber;
+        const value = input.value==="00" && !["move","critical"].includes(t.key) ? 100 : input.valueAsNumber;
         const hits = [];
         rendered.forEach((tr,i) => {
           const ok = Number.isInteger(value) && value>=ranges[i][0] && value<=ranges[i][1];
@@ -171,19 +230,33 @@
           tr.classList.toggle("selected",ok);
         });
         const first = hits[0];
-        const short = first==null ? "" : rows[first][1] || "";
+        const short = first==null ? "" : t.key==="move" ? rows[first].slice(1).map((v,i)=>t.rows[0][i+1]+v).join(" / ") : rows[first][1] || "";
         feedback.textContent = !input.value ? "" : !hits.length ? "原表无对应项" : hits.length>1 ? "原表有重叠，请 GM 裁决" : rows[first][0]+" · "+(short.length>24 ? short.slice(0,23)+"…" : short);
         if (first!=null) {
           box.scrollTop += rendered[first].getBoundingClientRect().top - box.getBoundingClientRect().top - (table.tHead?.offsetHeight||0);
+          const excess = rendered[first].getBoundingClientRect().bottom - innerHeight;
+          if (excess > 0) window.scrollBy(0,Math.min(excess+12,Math.max(0,controls.getBoundingClientRect().top-10)));
         }
       }
       input.oninput = select;
-      if (t.rank===0 || t.rank===6 || t.rank===7 || ranges.some(r=>r[1]===100)) {
-        controls.append(button("掷 D100", () => { input.value = 1+Math.floor(Math.random()*100); select(); }));
+      const sides = {location:100,phenomena:100,perils:100,overheat:10}[t.key];
+      if (sides) controls.append(button("掷 D"+sides, () => { input.value = 1+Math.floor(Math.random()*sides); select(); }));
+      if (t.key==="location") {
+        const reverse = button("对调十位与个位",()=>{
+          const n = input.valueAsNumber;
+          if (!input.value || !Number.isInteger(n) || n<0 || n>100) {
+            feedback.textContent="请先输入攻击检定的点数";
+            return;
+          }
+          input.value = String(n%100).padStart(2,"0").split("").reverse().join("");
+          select();
+        });
+        controls.append(reverse);
       }
       controls.append(feedback);
       content.append(controls);
     }
+    if (t.key==="shock") content.append(el("p","战斗中恐惧检定失败，投 D100，每级失败度再加 10 点。","note"));
     if (t.note) content.append(el("p",t.note,"note"));
     content.append(box);
     if (terms.length && !terms.every(k=>t.head.includes(k))) {
@@ -215,8 +288,8 @@
     const title = el("div");
     title.append(el("div",[t.section,t.number,systems.get(system)].filter(Boolean).join("  /  "),"meta"),el("h2",t.title));
     const actions = el("div",undefined,"actions");
-    const source = el("a","查看原文 ↗");
-    source.href="../"+system+"/index.html?doc="+encodeURIComponent(t.url);
+    const source = el("a",t.supplement ? "中文对应章节 ↗" : "查看原文 ↗");
+    source.href=rulesURL(t.url);
     source.target="_blank"; source.rel="noopener";
     const pin = button("", () => {
       if (pins.has(t.id)) pins.delete(t.id); else pins.add(t.id);
@@ -239,14 +312,27 @@
   loader.src=system+".js";
   loader.onload=() => {
     all = window.tableLibrary;
+    pins = new Set([...pins].map(currentID).filter(id=>all.some(t=>t.id===id)));
     for (const t of all) {
-      t.name=norm(t.title);
-      t.head=norm([t.title,t.number,t.alias,t.chapter].join(" "));
-      t.content=t.head+"|"+norm(t.source)+"|"+norm(t.rows.flat().join("|"));
+      t.section=sectionFor(t.key);
+      t.name=norm(t.title).replace(/[·（）()]/g,"");
+      t.alias=aliases[t.key] || "";
+      if (t.key==="critical") {
+        if (["劈刺","撕裂"].includes(t.damage)) t.alias+=" 劈刺 撕裂";
+        if (t.limb==="躯干") t.alias+=" 身体";
+      }
+      t.head=[t.name,norm(t.number),t.alias,t.section].join("|");
+      t.content=t.head+"|"+norm(t.rows.flat().join("|"));
     }
     setCategories();
-    search(params.get("id"));
+    search(currentID(params.get("id")));
     expand(!mobile.matches);
+    const value = params.get("value");
+    if (active?.key==="critical" && active.id===params.get("id") && /^[1-9]\d{0,5}$/.test(value)) {
+      const input = $("detail").querySelector(".tools input");
+      input.value=value;
+      input.dispatchEvent(new Event("input"));
+    }
     $("q").oninput = ev => {
       if (ev.isComposing) return;
       search();

@@ -8,13 +8,14 @@
 | --- | --- | --- | --- |
 | 黑暗异端 1e | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/darkheresy/) | [审判庭数据板](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=darkheresy) | [CHM v6.4](darkheresy/downloads/黑暗异端1e汉化整合v6.4.chm) |
 | 死亡守望 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/deathwatch/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=deathwatch) | [CHM v2.0](deathwatch/downloads/死亡守望整合v2.0.chm) |
-| 行商浪人 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=roguetrader) | [CHM v2.0](roguetrader/downloads/行商浪人整合v2.0.chm) |
+| 行商浪人 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=roguetrader) | [CHM v6.3](roguetrader/downloads/行商浪人整合v6.3.chm) |
 
 ## 上桌使用
 
 - **黑暗异端 1e**　支持手动建单位、导入角色、先攻、攻击结算、战术地图和 [灵能速查](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html?ref=powers)。[DH 角色卡模板 V3.72.xlsx](darkheresy/downloads/DH角色卡模板V3.72.xlsx) 可直接导入。首页的「离线资源」提供单文件数据板，英文页码链接需要在 HTML 旁放置自己的 `PDF原文` 文件夹。
 - **死亡守望、行商浪人**　轻量终端处理个人单目标战斗。首次打开可试用演练队伍，点「新遭遇」后添加自己的单位。两套规则分别保存先攻、伤势和记录，按各自的命中部位表和连续命中表结算。天赋、掩体、弹药、特殊品质、额外反应和正义之怒追加由 GM 处理。
-- **规则速查**　按表名或正文检索，支持收藏和按数值定位。表格来自各自的中文资料，原文的缺项与重叠区间在相关表内提示。例如《行商浪人》缺少表 9-11 手臂能量致命伤。遇到这类情况请由 GM 核对原书裁定。
+- **规则速查**　只收战斗用表。可按表名、别称或正文检索，收藏常用表，输入点数定位。命中部位支持交换十位和个位，致命伤按伤害类型和部位选择。《死亡守望》和《行商浪人》的战斗终端会把累计致命伤点数带到对应表格。角色创建、职业和晋升请在首页或完整规则书检索。
+- **行商浪人 v6.3**　新增[《黑暗亲族》](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/?doc=kin.html)，重排武器表。表 6-2、6-3 和 9-11 按英文核心书另附补表。[校对记录与重建说明](roguetrader/docs/行商浪人整合v6.3_校对记录.md)列出来源和需 GM 裁定的原稿分歧。
 - **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。三套规则共用同一个文书局。
 
 战斗存档、收藏及文书草稿保存在当前浏览器，旧站的数据不会自动迁移。文书的本地草稿含未遮盖的原文，在共用设备上使用后可点「清空草稿」。
@@ -24,7 +25,7 @@
 网站使用相对路径，可在仓库根目录运行 `python -m http.server 8000` 预览。浏览器直接打开本地 `index.html` 也可以阅读，部分浏览器会限制本地文件的跨页高亮或存储。
 
 - `tools/export_chm_web.py` 从 CHM 工程导出阅读器及正文，保留门户导航。向另一份检出目录导出时，`--write-landing` 可同步首页、工具和下载文件。
-- 更新手册后，使用安装了 lxml 的 Python 运行 `python tables/build.py`，从当前站点正文重建各规则的查表索引。请同时核对跨页表格、缺项提示与战斗终端直接引用的表格编号。
+- 更新手册后，使用安装了 lxml 的 Python 运行 `python tables/build.py`，从当前站点正文、审判庭数据板与 `tables/rt-supplement.json` 重建各规则的战斗速查。请同时核对跨页表格、缺项提示与战斗终端直接引用的表格编号。
 - `python tools/sync_datapad.py <原始单文件路径>` 同步新版审判庭数据板，添加站点导航和在线英文资料提示，保留离线能力。
 - [行商浪人 v1.0 对比审计与优化实施方案](roguetrader/docs/行商浪人整合v1.0_对比审计与优化实施方案.md)
 

@@ -35,7 +35,9 @@
   const destination = /^(?:pages\/)?[a-zA-Z0-9_-]+\.html(?:#[a-zA-Z0-9_.:-]+)?$/.test(doc) ? 'content/' + doc : '';
   function select(url) {
     document.querySelector('#tree [aria-current]')?.removeAttribute('aria-current');
-    const a = [...document.querySelectorAll('#tree a')].find(link => link.href.split('#')[0] === url.split('#')[0]);
+    const links = [...document.querySelectorAll('#tree a')];
+    const a = links.find(link => link.href === url) ||
+      links.find(link => link.href.split('#')[0] === url.split('#')[0]);
     if (!a) return;
     a.setAttribute('aria-current', 'page');
     for (let node = a.parentElement; node && node !== root; node = node.parentElement) {
@@ -52,7 +54,7 @@
     const matches = [];
     let node;
     while ((node = walker.nextNode()) && matches.length < 250) {
-      if (node.parentElement.closest('script,style,.nav,nav')) continue;
+      if (node.parentElement.closest('script,style,.nav,nav,.kin-trail,.kin-links,.kin-nav,.kin-list')) continue;
       const text = node.data.toLowerCase();
       for (let i = text.indexOf(needle); i !== -1 && matches.length < 250; i = text.indexOf(needle, i + needle.length)) {
         const range = page.createRange();
@@ -69,8 +71,9 @@
       page.head.append(style);
       win.CSS.highlights.set('archive', new win.Highlight(...matches));
     }
+    const target = matches.find(range => range.startContainer.parentElement.closest('h1,h2,h3,h4,h5,h6')) || matches[0];
     win.requestAnimationFrame(() => {
-      win.scrollBy(0, matches[0].getBoundingClientRect().top - win.innerHeight * .32);
+      win.scrollBy(0, target.getBoundingClientRect().top - win.innerHeight * .32);
     });
   }
   frame.addEventListener('load', () => {
@@ -78,7 +81,8 @@
     // Local files can have separate opaque origins, even within one folder.
     if (!page?.body || page.URL === 'about:blank') return;
     select(page.URL);
-    if (destination && query && frame.src.split('#')[0] === page.URL.split('#')[0]) illuminate(page);
+    frame.contentWindow.addEventListener('hashchange', () => select(page.URL));
+    if (destination && query && new URL(destination, location.href).href.split('#')[0] === page.URL.split('#')[0]) illuminate(page);
   });
   if (destination) {
     frame.src = destination;

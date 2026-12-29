@@ -483,11 +483,10 @@ function compute() {
       const damageType=['E','X','I','R'].indexOf(s.type)+1;
       const where=['arm','body','head','leg'].indexOf(part)+1;
       const table=rt?'core-bookmark111-'+((damageType-1)*4+where-1):'topic036-'+damageType+'-'+where;
-      const missing=rt&&damageType===1&&where===1;
-      link.href=missing?'../roguetrader/content/core-bookmark111.html':get('tables').href+'&id='+table;
+      link.href=get('tables').href+'&id='+table+'&value='+critical;
       link.target='_blank';
       link.rel='noopener';
-      link.textContent=`　累计致命伤 ${critical} · ${missing?'本地缺能量手臂表，查受伤章节':'查'+types[s.type]+'伤表'} ↗`;
+      link.textContent=`　累计致命伤 ${critical} · 查${types[s.type]}伤表 ↗`;
       get('detail'+i).append(link);
     }
     details.push(`${get('part'+i).selectedOptions[0].text} [${dice.join(',')}] ${attack}−${armour}−${s.tb}→${damage}`);

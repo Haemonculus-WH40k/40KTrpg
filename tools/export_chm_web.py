@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT / "build" / "40KTrpg-pages"
 SITES = [
     ("deathwatch", "死亡守望整合v2.0", ROOT / "build" / "deathwatch-v2-chm", "deathwatch.hhc"),
-    ("roguetrader", "行商浪人整合v2.0", ROOT / "build" / "roguetrader-chm", "roguetrader.hhc"),
+    ("roguetrader", "行商浪人整合v6.3", ROOT / "build" / "roguetrader-chm", "roguetrader.hhc"),
     ("darkheresy", "黑暗异端1e汉化整合v6.4", ROOT / "build" / "darkheresy-chm", "darkheresy.hhc"),
 ]
 COPY_SUFFIXES = {".html", ".css", ".js", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
@@ -149,7 +149,7 @@ def viewer(title: str, tree: list[dict], slug: str) -> str:
     download_names = {
         "darkheresy": "黑暗异端1e汉化整合v6.4.chm",
         "deathwatch": "死亡守望整合v2.0.chm",
-        "roguetrader": "行商浪人整合v2.0.chm",
+        "roguetrader": "行商浪人整合v6.3.chm",
     }
     download_link = (
         f' · <a class="home" href="downloads/{download_names[slug]}">下载 CHM</a>'
