@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
-  const systems = new Map([["darkheresy","黑暗异端 1E"],["deathwatch","死亡守望"],["roguetrader","行商浪人"]]);
+  const systems = new Map([["darkheresy","黑暗异端 1E"],["deathwatch","死亡守望"],["roguetrader","行商浪人"],["onlywar","唯有战争"]]);
   const params = new URLSearchParams(location.search);
   const system = systems.has(params.get("system")) ? params.get("system") : "darkheresy";
   const mobile = matchMedia("(max-width:760px)");
@@ -48,6 +48,7 @@
     fall:"坠落 跌落 高空"
   };
   const categories = ["全部","战斗","检定","灵能","致命伤","收藏"];
+  if (system==="onlywar") categories.splice(5,0,"战友","载具","后勤");
   const oldIDs = new Map([
     ["topic038-h0009-7","topic038-h0009-6"],
     ["core-bookmark137-3","core-bookmark137-2"],
@@ -67,8 +68,8 @@
   try { pins = new Set(JSON.parse(localStorage.getItem(cacheKey) || "[]")); } catch {}
   let all, filtered, active, terms, category, visible;
   $("book").href = "../"+system+"/index.html";
-  $("combat").href = system==="darkheresy" ? "../forthefalsegod.html" : "../battle/index.html?system="+system;
-  const powersURL = "../battle/index.html?system="+system+"&view=powers";
+  $("combat").href = system==="darkheresy" ? "../forthefalsegod.html" : system==="onlywar" ? "../battle/onlywar.html" : "../battle/index.html?system="+system;
+  const powersURL = system==="onlywar" ? urlFor(system,"powers") : "../battle/index.html?system="+system+"&view=powers";
   {
     const powers = el("a", "灵能速查");
     powers.href = system==="darkheresy" ? "../forthefalsegod.html?view=powers" : powersURL;
@@ -188,17 +189,28 @@
     const table = el("table");
     table.setAttribute("aria-label",t.title);
     const columns = Math.max(...t.rows.map(r=>r.length));
+    if (system==="onlywar") {
+      table.classList.add("ow-table");
+      if (["psyindex","orders","special-orders","actions","vehicle-actions"].includes(t.key)) table.classList.add("reference");
+    }
     if (t.key==="multiple") table.classList.add("hits");
     else if (columns>4) table.classList.add("wide");
     if (columns===2 && rows.every(r=>r[0].length<12)) table.classList.add("first-key");
-    function appendRow(section,r,tag) {
+    function appendRow(section,r,tag,row) {
       const tr = el("tr");
       r.forEach((cell,i) => {
         const td = el(tag);
         if (tag==="th") td.scope="col";
         if (r.length < columns && i===r.length-1) td.colSpan=columns-r.length+1;
         if (cell.length>35 && columns>2) td.className="long";
-        highlight(cell,td);
+        if (i===1 && t.rowLinks?.[row]) {
+          const a = el("a");
+          a.href = rulesURL(t.rowLinks[row]);
+          a.target="_blank"; a.rel="noopener";
+          highlight(cell,a);
+          td.append(a);
+        } else highlight(cell,td);
+        if (tag==="td" && table.classList.contains("reference")) td.dataset.label=t.rows[0][i];
         tr.append(td);
       });
       section.append(tr);
@@ -206,7 +218,7 @@
     }
     appendRow(table.createTHead(),t.rows[0],"th");
     const body = table.createTBody();
-    const rendered = rows.map(r=>appendRow(body,r,"td"));
+    const rendered = rows.map((r,i)=>appendRow(body,r,"td",i));
     const box = el("div",undefined,"scroll");
     box.tabIndex=0;
     box.append(table);
@@ -240,9 +252,9 @@
         }
       }
       input.oninput = select;
-      const sides = {location:100,phenomena:100,perils:100,overheat:10}[t.key];
+      const sides = t.sides || {location:100,phenomena:100,perils:100,overheat:10}[t.key];
       if (sides) controls.append(button("掷 D"+sides, () => { input.value = 1+Math.floor(Math.random()*sides); select(); }));
-      if (t.key==="location") {
+      if (t.key==="location" || t.id==="vehicle-24") {
         const reverse = button("对调十位与个位",()=>{
           const n = input.valueAsNumber;
           if (!input.value || !Number.isInteger(n) || n<0 || n>100) {
@@ -261,7 +273,9 @@
     if (t.note) content.append(el("p",t.note,"note"));
     content.append(box);
     if (terms.length && !terms.every(k=>t.head.includes(k))) {
-      const idx = rows.findIndex(r=>terms.some(term=>norm(r.join(" ")).includes(term)));
+      const firstMatch = (part,match) => rows.findIndex(r=>match(term=>norm(part(r).join(" ")).includes(term)));
+      const priority = firstMatch(r=>r.slice(0,2),fn=>terms.every(fn));
+      const idx = priority>=0 ? priority : firstMatch(r=>r,fn=>terms.some(fn));
       if (idx>=0) {
         rendered[idx].classList.add("selected");
         box.scrollTop = rendered[idx].getBoundingClientRect().top-box.getBoundingClientRect().top-(table.tHead?.offsetHeight||0);
@@ -318,9 +332,9 @@
     all = window.tableLibrary.concat(window.PowerIndex?.tables() || []);
     pins = new Set([...pins].map(currentID).filter(id=>all.some(t=>t.id===id)));
     for (const t of all) {
-      t.section=sectionFor(t.key);
+      t.section=t.section || sectionFor(t.key);
       t.name=norm(t.title).replace(/[·（）()]/g,"");
-      t.alias=t.key==="powers"?norm(t.aliases):aliases[t.key] || "";
+      t.alias=[aliases[t.key],t.aliases && norm(t.aliases)].filter(Boolean).join(" ");
       if (t.key==="critical") {
         if (["劈刺","撕裂"].includes(t.damage)) t.alias+=" 劈刺 撕裂";
         if (t.limb==="躯干") t.alias+=" 身体";
@@ -329,11 +343,12 @@
       t.content=t.head+"|"+norm(t.rows.flat().join("|"));
     }
     setCategories();
-    search(currentID(params.get("id")));
+    const requestedID = currentID(params.get("id") || params.get("table"));
+    search(requestedID);
     expand(!mobile.matches);
     const value = params.get("value");
-    if (active?.key==="critical" && active.id===params.get("id") && /^[1-9]\d{0,5}$/.test(value)) {
-      const input = $("detail").querySelector(".tools input");
+    const input = $("detail").querySelector(".tools input");
+    if (input && active?.id===requestedID && /^\d{1,6}$/.test(value)) {
       input.value=value;
       input.dispatchEvent(new Event("input"));
     }
@@ -355,7 +370,7 @@
   loader.onerror=()=>{ $("detail").replaceChildren(el("p","读取表格失败，请检查本地数据文件或刷新页面。","blank")); };
   // Classic scripts preserve offline use. If a supplement is missing,
   // the combat charts still load.
-  if(system!=="darkheresy"){
+  if(["roguetrader","deathwatch"].includes(system)){
     for(const src of [system==="deathwatch"?"dw-powers":"rt-powers","power-index"]){
       const script=el("script");
       script.async=false;

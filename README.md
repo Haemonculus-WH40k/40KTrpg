@@ -2,13 +2,14 @@
 
 [进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
 
-首页可以检索三套中文规则书的标题和正文，按规则筛选后直接打开对应章节。按 `/` 可聚焦搜索框。在阅读器左上方能切换到当前规则的战斗终端和速查页。
+首页可以检索四套中文规则书的标题和正文，按规则筛选后直接打开对应章节。按 `/` 可聚焦搜索框。在阅读器左上方能切换到当前规则的战斗终端和速查页。
 
 | 规则 | 中文资料 | 跑团工具 | 离线规则书 |
 | --- | --- | --- | --- |
 | 黑暗异端 1e | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/darkheresy/) | [审判庭数据板](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=darkheresy) | [CHM v6.4](darkheresy/downloads/黑暗异端1e汉化整合v6.4.chm) |
 | 死亡守望 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/deathwatch/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=deathwatch) | [CHM v6.3](deathwatch/downloads/死亡守望整合v6.3.chm) |
 | 行商浪人 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/) | [个人战](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader) · [星舰战](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&mode=void) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=roguetrader) | [CHM v6.3](roguetrader/downloads/行商浪人整合v6.3.chm) |
+| 唯有战争 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/onlywar/) | [步兵战与战友](https://haemonculus-wh40k.github.io/40KTrpg/battle/onlywar.html) · [载具战](https://haemonculus-wh40k.github.io/40KTrpg/battle/onlywar.html?mode=vehicle) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=onlywar) | [CHM v6.3](onlywar/downloads/唯有战争整合v6.3.chm) |
 
 ## 上桌使用
 
@@ -22,10 +23,14 @@
   - 依据英文核心书及 [Living Errata v1.1](https://images-cdn.fantasyflightgames.com/filer_public/ce/5e/ce5ee4eb-8277-4545-b673-e1dc6a6cf502/deathwatch-living-errata-v1-1.pdf)。武器预设中「可选 1.1」为勘误附录的替代数据。每次结算一个目标，分火、特殊重掷、反应转让和未自动处理的扩展能力由 GM 按提示裁定。
 - **行商浪人个人战**　首次打开可试用演练队伍。点「新遭遇」后导入 D100 1.0.2 开卡器的 RT 人物 JSON、TXT 或 MD，也可手动添加角色。导入时请核对穿戴和扩展效果，文本卡可直接读取最终检定值。选择行动者、武器、攻击方式和目标，投骰后可逐击分配目标、核对部位与伤害，再确认扣弹、扣血。「职业与天赋」同时列出双方的规则提示。连射散射默认依勘误 1.4 封顶，贴身时可改用核心书第 243 页示例。
 - **行商浪人星舰战**　导入开卡器的 `.dynasty.json`、含自建旗舰的 RT 人物 JSON 或舰船 TXT / MD，也可选船壳手动装备。开战前按场景编辑舰位和航向。先机动，再为各组舰炮指定目标和次序。选择合并齐射后，同一目标的宏炮合并扣甲，光矛逐击结算。可从本机个人战选择军官，两个战场单独存档。登舰、鱼雷、舰载机、新星炮、组件损伤及未列出的特殊效果由 GM 裁定。
+- **唯有战争**　v6.3 收录中文核心 v0.9（第一至八章、附录）、《人类之盾》v0.75 以及两份 GM 资料。详细范围与译者见[整合说明](onlywar/index.html?doc=about.html)。首页默认跳过两份 GM 资料，书内全文搜索可选包含。战友与载具补表另见[勘误与补遗](onlywar/index.html?doc=errata.html)及 [FFG 官方勘误 v1.0](https://images-cdn.fantasyflightgames.com/ffg_content/only-war/IGP03_Only%20War%20Living%20Errata%20v1_0%20WQFIN.pdf#page=2)。
+  - [步兵战](battle/onlywar.html)可从训练示例开始，也可手动添加或批量导入 D100 1.0.2 的 OW 个人 JSON、TXT、MD。支持 20 个预设兵团与 12 个基础专长。自建兵团和穿戴改装建议用 TXT / MD，混编兵团请用文本卡。角色卡不包含的状态由 GM 在管理属性、管理装备中补录。战友跟随角色行动，注意协同距离、阻隔和通讯条件。选武器、射击模式和目标后可输入手掷结果。范围偏移、特殊指令与致命伤后续效果需按提示裁定。
+  - [载具战](battle/onlywar.html?mode=vehicle)可选制式或自定义载具、武器与车组。从个人战复制乘员后，两边的记录分别维护。按先攻处理驾驶、机动、射击与维修，选受击装甲面，首击反转命中骰，后续命中对同车逐发查部位。分配给别车的额外命中由 GM 另算。
+  - [战友与命令](battle/onlywar.html?mode=orders)和[军需申请](battle/onlywar.html?mode=kit)分别处理协同、伤亡与后勤检定。速查含 16 张个人致命伤表、载具表 8-23 至 8-31、核心专长和扩展战友指令、[五系灵能](tables/index.html?system=onlywar&id=powers)。点击灵能或指令名可打开对应中文条文。
 - **灵能速查**　[死亡守望](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch&view=powers)与[行商浪人](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&view=powers)分别收录 118 项（含 103 项智库灵能与 15 项敌方灵能）和 189 项（含导航者与星舰扩展动作）。可按名称、效果或英文书名检索，展开查看动作、检定、范围、维持与原书页码。星标按规则保存在本机。DW 可读取角色的已知灵能，RT 可在属性中手填。进入 RT 星舰战后打开灵能速查，默认列出 19 项星舰扩展动作，点重置可查全部。导航者的 29 项能力单独筛选，参见 [RT 官方勘误 v1.4](https://www.fantasyflightgames.com/ffg_content/rogue-trader/support/faq1-4/Rogue%20Trader%20Errata%20v.%201.4%20WQ.pdf)。
-- **规则速查**　只收战斗用表。可按表名、别称或正文检索，收藏常用表，输入点数定位。命中部位支持交换十位和个位，致命伤按伤害类型和部位选择。《死亡守望》和《行商浪人》的战斗终端会把累计致命伤点数带到对应表格。角色创建、职业和晋升请在首页或完整规则书检索。
+- **规则速查**　收录战斗和战地补给用表。可按表名、别称或正文检索，收藏常用表，输入点数定位。命中部位支持交换十位和个位，致命伤按伤害类型和部位选择。《死亡守望》和《行商浪人》的战斗终端会把累计致命伤点数带到对应表格。角色创建、职业和晋升请在首页或完整规则书检索。
 - **行商浪人 v6.3**　新增[《黑暗亲族》](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/?doc=kin.html)，重排跨页表格和分组表头，补齐职业晋升、灵能及致命伤等漏项。表 6-2、6-3 和 9-11 另附独立速查。[校对记录与重建说明](roguetrader/docs/行商浪人整合v6.3_校对记录.md)列出来源和需 GM 裁定的原稿分歧。
-- **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。三套规则共用同一个文书局。
+- **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。四套规则共用同一个文书局。
 
 手机上可横滑先攻序列切换角色或星舰。点名字只切换行动者，点「下一位」或「下一舰」才会推进回合。DW 和 RT 对同一目标换武器时会保留临时 TB、掩体设置，切换目标后按新目标资料重新填写。
 
@@ -38,8 +43,9 @@
 - `tools/export_chm_web.py` 从 CHM 工程导出阅读器及正文，保留门户导航。向另一份检出目录导出时，`--write-landing` 可同步首页、工具和下载文件。
 - 死亡守望的角色导入、攻击、小队与集群规则可用 `node --test tools/test_dw_import.cjs tools/test_dw_engine.cjs tools/test_dw_squad.cjs tools/test_dw_horde.cjs tools/test_dw_chapters.cjs tools/test_dw_powers.cjs tools/test_rt_powers.cjs` 检查。
 - 行商浪人武器与舰战用表由 `python tools/build_rt_battle.py` 从本站手册生成，需要 lxml。用 `node --test tools/test_rt_import.cjs tools/test_void_import.cjs tools/test_rt_engine.cjs` 运行模拟开卡器档案和规则回归测试。
-- 更新手册后，使用安装了 lxml 的 Python 运行 `python tables/build.py`，从当前站点正文、审判庭数据板与 `tables/rt-supplement.json` 重建各规则的战斗速查。请同时核对跨页表格、缺项提示与战斗终端直接引用的表格编号。
-- 安装 Node.js、Playwright 和 Chrome 后，可运行 `node tools/check_battle_ui.cjs`，检查首页窄屏标题、三个终端的先攻与灵能、切换武器和星舰战伤害预览。测试读取本地文件，不需要启动网站。
+- 更新手册后，使用安装了 lxml 的 Python 运行 `python tables/build.py`，从当前站点正文、审判庭数据板与 `tables/rt-supplement.json` 重建 DH、RT、DW 战斗速查。请同时核对跨页表格、缺项提示与战斗终端直接引用的表格编号。
+- OW 使用 `tools/ow_books.py` 中列出的四份 DOCX，放在仓库同级的「唯有战争」目录下。安装 Python 的 lxml、python-docx，核对本机 HTML Help Workshop 编译器路径，在 Windows 上依次执行 `python tools/ow_tables.py`、`python tools/ow_books.py` 和 `python tools/export_chm_web.py --site onlywar --repo .`。编译后可用 `node tools/ow_books_check.cjs` 检查手册，用 `node --test tools/test_ow*.cjs` 运行角色、规则、表格与终端测试。
+- 安装 Node.js、Playwright 和 Chrome 后，可运行 `node tools/check_battle_ui.cjs`，检查首页搜索与标题、四套规则的入口、灵能检索与战斗预览。测试读取本地文件，不需要启动网站。
 - `python tools/sync_datapad.py <原始单文件路径>` 同步新版审判庭数据板，添加站点导航和在线英文资料提示，保留离线能力。
 - [行商浪人 v1.0 对比审计与优化实施方案](roguetrader/docs/行商浪人整合v1.0_对比审计与优化实施方案.md)
 

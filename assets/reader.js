@@ -8,7 +8,7 @@
   const menu = document.createElement('nav');
   menu.className = 'tools';
   menu.setAttribute('aria-label', '档案馆');
-  const battle = system === 'darkheresy' ? '../forthefalsegod.html' : '../battle/index.html?system=' + system;
+  const battle = system === 'onlywar' ? '../battle/onlywar.html' : system === 'darkheresy' ? '../forthefalsegod.html' : '../battle/index.html?system=' + system;
   for (const [title, url] of [['‹ 返回首页', '../index.html'], ['战斗终端', battle], ['规则速查', '../tables/index.html?system=' + system]]) {
     const link = document.createElement('a');
     link.href = url;
@@ -71,7 +71,9 @@
       page.head.append(style);
       win.CSS.highlights.set('archive', new win.Highlight(...matches));
     }
-    const target = matches.find(range => range.startContainer.parentElement.closest('h1,h2,h3,h4,h5,h6,caption')) || matches[0];
+    // Search results in a multi-section book can point to a particular paragraph.
+    const anchor = page.getElementById(new URL(page.URL).hash.slice(1));
+    const target = anchor || matches.find(range => range.startContainer.parentElement.closest('h1,h2,h3,h4,h5,h6,caption')) || matches[0];
     win.requestAnimationFrame(() => {
       win.scrollBy(0, target.getBoundingClientRect().top - win.innerHeight * .32);
     });

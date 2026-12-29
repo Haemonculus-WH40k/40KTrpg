@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT / "build" / "40KTrpg-pages"
 SITES = [
+    ("onlywar", "唯有战争整合v6.3", ROOT.parent / "唯有战争" / "唯有战争整合v6.3源工程", "onlywar.hhc"),
     ("deathwatch", "死亡守望整合v6.3", ROOT.parent / "死亡守望" / "死亡守望整合v6.3源工程", "deathwatch.hhc"),
     ("roguetrader", "行商浪人整合v6.3", ROOT / "build" / "roguetrader-chm", "roguetrader.hhc"),
     ("darkheresy", "黑暗异端1e汉化整合v6.4", ROOT / "build" / "darkheresy-chm", "darkheresy.hhc"),
@@ -151,6 +152,7 @@ def repair_heading_links(content_dir: Path) -> tuple[int, int]:
 def viewer(title: str, tree: list[dict], slug: str) -> str:
     data = json.dumps(tree, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     download_names = {
+        "onlywar": "唯有战争整合v6.3.chm",
         "darkheresy": "黑暗异端1e汉化整合v6.4.chm",
         "deathwatch": "死亡守望整合v6.3.chm",
         "roguetrader": "行商浪人整合v6.3.chm",
@@ -190,7 +192,7 @@ def sync_portal(repo: Path, landing: bool) -> None:
     if landing:
         for name in ("index.html", "forthefalsegod.html"):
             shutil.copy2(ROOT / name, repo / name)
-        for name in ("assets", "dispatch", "battle", "tables", "darkheresy/downloads", "deathwatch/downloads", "roguetrader/downloads"):
+        for name in ("assets", "dispatch", "battle", "tables", "darkheresy/downloads", "deathwatch/downloads", "roguetrader/downloads", "onlywar/downloads"):
             shutil.copytree(ROOT / name, repo / name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
 
 

@@ -33,6 +33,29 @@ async function check(browser) {
   }
 
   await resize(1366);
+  assert.equal(await page.locator('.shelves article').count(),4);
+  await page.fill('#phrase','战友');
+  await page.press('#phrase','Enter');
+  await click('唯有战争');
+  await page.waitForSelector('#results a[href^="onlywar/"]');
+  const results=await page.locator('#results a').evaluateAll(rows=>rows.map(row=>decodeURIComponent(row.href)));
+  assert.ok(results.length>0 && results.every(url=>url.includes('/onlywar/') && !/pages\/b0[34]_/.test(url)));
+  await page.locator('#results a').first().click();
+  await page.waitForURL(/onlywar\/index\.html\?doc=/);
+  await page.waitForFunction(()=>document.querySelector('iframe')?.contentWindow?.CSS?.highlights?.get('archive')?.size>0);
+  await goto('tables/index.html?system=onlywar&id=vehicle-25&value=5');
+  assert.equal(await page.innerText('#detail .selected td:first-child'),'5');
+  await goto('tables/index.html?system=onlywar&id=powers');
+  await page.waitForSelector('#detail tbody a');
+  assert.equal(await page.locator('#detail tbody a').count(),35);
+  await page.fill('#q','炼狱');
+  assert.match(await page.innerText('#detail .selected'),/INFERNO/);
+  await resize(320);
+  assert.ok(await page.locator('#detail .scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await goto('battle/index.html?system=onlywar&mode=vehicle');
+  await page.waitForURL(/onlywar\.html\?system=onlywar&mode=vehicle/);
+  await page.waitForSelector('#owVehicle:not([hidden])');
+  await resize(1366);
   await goto('forthefalsegod.html');
   await click('试用示例战斗');
   await page.click('.targetDeck .troop');
@@ -146,6 +169,6 @@ async function check(browser) {
 }
 (async () => {
   const browser = await chromium.launch({ channel:'chrome', headless:true });
-  try { await check(browser); console.log('Archive, DH, DW, RT and void combat passed.'); }
+  try { await check(browser); console.log('Archive, DH, DW, RT, OW and void combat passed.'); }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

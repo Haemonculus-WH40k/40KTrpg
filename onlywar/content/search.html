@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全文检索 · 唯有战争</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="crumb"><a href="index.html">唯有战争</a>　<a href="search.html">检索</a>　<a href="errata.html">勘误与补遗</a></div>
+<h1>全文检索</h1>
+<p>可同时输入多个词，用空格分隔。支持中文、英文与规则数值。</p>
+<form action="search.html" onsubmit="return queryBook()">
+<div class="lookup"><input id="q" type="text" aria-label="检索词" autofocus><button type="submit">检索</button></div>
+<label><input id="gm" type="checkbox" onchange="queryBook()"> 包含 GM 资料（玩家慎选）</label></form>
+<div class="links"><a href="#q" onclick="return look('协同')">协同</a><a href="#q" onclick="return look('火力压制')">火力压制</a><a href="#q" onclick="return look('载具 致命')">载具 致命</a><a href="#q" onclick="return look('战友 指令')">战友 指令</a></div>
+<p id="summary" role="status"></p><div id="result"></div>
+<noscript>脚本已禁用。请从 CHM 的搜索或索引选项卡查找。</noscript>
+<script src="search-data.js"></script><script src="search.js"></script>
+</body></html>

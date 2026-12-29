@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191d1d">
+<title>唯有战争 · 战斗终端</title>
+<link rel="icon" href="../assets/ow-mark.svg">
+<link rel="stylesheet" href="ow.css">
+<link rel="stylesheet" href="ow-vehicle.css">
+<script defer src="../tables/onlywar.js"></script>
+<script defer src="ow-import.js"></script>
+<script defer src="ow-combat.js"></script>
+<script defer src="ow-vehicle.js"></script>
+<script defer src="ow-ui.js"></script>
+</head>
+<body>
+<div id="owFrame">
+<aside id="owSidebar" aria-label="终端导航">
+<a class="owBrand" href="../index.html"><img src="../assets/ow-mark.svg" alt=""><div>唯有战争<small>ONLY WAR</small></div></a>
+<nav>
+<h2>战斗终端</h2>
+<a href="?mode=attack">攻击结算</a>
+<a href="?mode=initiative">先攻与状态</a>
+<a href="?mode=orders">战友与命令</a>
+<a href="?mode=vehicle">载具战</a>
+<h2>战地工具</h2>
+<a href="?mode=field">压制与恐惧</a>
+<a href="?mode=critical">致命伤害</a>
+<a href="../tables/index.html?system=onlywar&amp;id=powers" target="_blank" rel="noopener">灵能速查 ↗</a>
+<a href="?mode=dice">骰子与查表</a>
+<h2>军务</h2>
+<a href="?mode=kit">军需申请</a>
+<a href="?mode=log">战斗记录</a>
+<a href="?mode=help">上手指南</a>
+</nav>
+</aside>
+<header class="owHead">
+<div><button type="button" id="owMenu" aria-label="显示导航" aria-controls="owSidebar" aria-expanded="false">☰</button>
+<div><small id="owSub">PERSONAL COMBAT</small><h1 id="owTitle">攻击结算</h1></div></div>
+<nav><a href="../index.html">‹ 返回首页</a><a href="../onlywar/index.html" target="_blank" rel="noopener">规则书 ↗</a><a href="../tables/index.html?system=onlywar" target="_blank" rel="noopener">规则速查 ↗</a></nav>
+</header>
+<main id="owMain">
+<section id="owVehicle" hidden></section>
+<div id="owPersonal"></div>
+</main>
+</div>
+<dialog id="owEdit"></dialog>
+<div id="owNotice" role="status"></div>
+</body>
+</html>

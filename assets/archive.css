@@ -92,10 +92,11 @@ kbd{font:14px/20px Consolas,monospace;width:21px;text-align:center;border:1px so
 .section-heading span{color:var(--muted)}
 .section-heading i{height:1px;flex:1;background:var(--rule)}
 #resources{font-size:14px;gap:7px;padding:5px 0}
-.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.35vw,38px)}
+.shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.35vw,38px)}
 .darkheresy{--accent:var(--red)}
 .deathwatch{--accent:#334451}
 .roguetrader{--accent:#215447}
+.onlywar{--accent:#48552c}
 .system{
   border-block:3px solid var(--accent);border-bottom:1px solid var(--ink);
   background:#fffbef52
@@ -178,7 +179,7 @@ mark{background:#eec38e;color:#571a12}
   .plate{right:1%}
   .title span{font-size:12px}
   .fleet{left:50%;width:60vw}
-  .roguetrader .paths .icon{display:none}
+  :is(.roguetrader,.onlywar) .paths .icon{display:none}
   .studio{padding-inline:22px;gap:14px}
   .studio p{padding-left:20px}
 }
@@ -252,7 +253,7 @@ mark{background:#eec38e;color:#571a12}
   h3{font-size:26px}
   .title span{font-size:12px;letter-spacing:.15em}
   .plate{width:auto;height:90%;top:5%;right:5%}
-  .paths .icon,.roguetrader .paths .icon{display:block}
+  .paths .icon,:is(.roguetrader,.onlywar) .paths .icon{display:block}
   .paths a{font-size:14px;min-height:45px;gap:5px}
   .studio{display:grid;grid-template-columns:52px 1fr auto;gap:6px 10px;margin-top:20px;padding:13px 15px 16px}
   .imprimatur{width:52px}
@@ -277,7 +278,7 @@ mark{background:#eec38e;color:#571a12}
   .quick span{margin-right:10px}
   .quick button+button{margin-left:16px}
   .quick button+button:before{left:-8px}
-  .roguetrader .paths .icon{display:none}
+  :is(.roguetrader,.onlywar) .paths .icon{display:none}
   .paths a{font-size:13px}
   #filters button{padding:8px 3px;font-size:12px}
   .imprimatur{width:45px}

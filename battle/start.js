@@ -1,5 +1,9 @@
 // Load only the rules needed for this encounter. Classic scripts work offline.
 (() => {
+  if (new URLSearchParams(location.search).get('system') === 'onlywar') {
+    location.replace('onlywar.html' + location.search + location.hash);
+    return;
+  }
   const rt = new URLSearchParams(location.search).get('system') === 'roguetrader';
   for (const file of ['rt','rt-rail','rt-map',...(rt?[]:['dw-squad','dw-horde','dw']),'heraldry']) {
     const css = document.createElement('link');
