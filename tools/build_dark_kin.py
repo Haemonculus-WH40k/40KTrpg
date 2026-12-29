@@ -16,6 +16,7 @@ import fitz
 from lxml import html as dom
 
 from export_chm_web import parse_hhc, viewer
+from rt_tables import native_wide, rebuild_tables
 from roguetrader_weapons import WEAPON_CSS, repair_weapons, native_armory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -420,13 +421,15 @@ def rebuild(base, dest, pdf):
     topics, tree, terms = build_topics(lines, tables)
     shutil.copytree(base, dest, dirs_exist_ok=True)
     css = (ROOT/"tools"/"roguetrader_v63.css").read_text(encoding="utf-8-sig")
-    write(dest/"style.css", read(base/"style.css").rstrip()+"\n"+css+WEAPON_CSS)
+    grids = (ROOT/"tools"/"roguetrader_tables.css").read_text(encoding="utf-8-sig")
+    write(dest/"style.css", read(base/"style.css").rstrip()+"\n"+css+WEAPON_CSS+grids)
     write(dest/"index.html", front_page(base, pdf))
     revised = fix_outline(base, dest)
     hhc, related, references = add_references(dest, read(base/"roguetrader.hhc"), terms)
     revised += related
-    weapon_text = index_weapons(dest, terms)
-    revised.append("core-bookmark35.html")
+    index_weapons(dest, terms)
+    grids = rebuild_tables(dest, read, write, terms)
+    revised.extend(grids)
     listing, level = [], 0
     for depth, title, url in tree:
         listing.extend((["<UL>"]*(depth-level)) if depth > level else (["</UL>"]*(level-depth)))
@@ -445,8 +448,10 @@ def rebuild(base, dest, pdf):
     assert data.endswith("];") and len(docs) == 14
     prefix, payload = data.split("=",1)
     existing = json.loads(payload[:-1])
-    weapon, = [d for d in existing if d["url"].startswith("core-bookmark35.html")]
-    weapon["text"] = weapon_text
+    for entry in existing:
+        name = entry["url"].split("#")[0]
+        if name in grids:
+            entry["text"] = grids[name]
     added = json.dumps(existing + docs + references, ensure_ascii=False, separators=(",", ":"))
     # Characters such as † must stay JS characters, never HTML entities.
     added = ''.join(c if c.encode("gbk", "ignore") else ("\\u%04x" % ord(c)) for c in added)
@@ -506,6 +511,12 @@ def main():
         export(dest, changed)
     weapons = dest/"core-bookmark35.html"
     write(weapons, native_armory(read(weapons)))
+    for name in sorted(set(changed)):
+        if name.endswith(".html"):
+            path=dest/name
+            content=read(path)
+            if 'rt-wide' in content:
+                write(path,native_wide(content))
     project(dest)
     print(TITLE, "·", len(list(dest.glob("*.html"))), "HTML ·", sum(LENGTHS), "new rows")
 

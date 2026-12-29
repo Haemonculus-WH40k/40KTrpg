@@ -1,0 +1,72 @@
+
+/* One set of borders for the whole logical table, including continued rows. */
+.table-scroll .core-data-table{width:100%;margin:0;border-collapse:collapse;color:#2d2724;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.core-data-table caption{font-size:17px;line-height:1.5;text-align:left;padding:5px 0 9px;color:#702034;font-weight:bold}
+.core-data-table th,.core-data-table td,.core-data-table td:empty{border:1px solid #cfc4b6;vertical-align:middle;padding:7px 9px}
+.core-data-table thead th{background:#682134;color:#fff9eb;text-align:center;border-color:#885061;font-weight:bold}
+.core-data-table thead tr+tr th{background:#f0e5d4;color:#593629;border-color:#cdbba6}
+.core-data-table tbody th,.core-data-table tbody th[scope=rowgroup]{color:#602234;background:#eee3d4}
+.core-data-table tbody tr:nth-child(odd) td{background:#fffefb}
+.core-data-table tbody tr:nth-child(even) td{background:#f7f3eb}
+.core-data-table tbody tr:hover td{background:#f8e9cb}
+.core-data-table tbody td.rt-center,.rt-advances td:nth-child(2),.rt-advances td:nth-child(3){text-align:center}
+.rt-effects,.rt-descriptions,.rt-profit,.rt-population,.rt-path,.rt-profile,.rt-talents,.rt-advances,.rt-native{table-layout:fixed}
+.rt-effects thead th:first-child{width:15%}
+.rt-descriptions thead th:first-child{width:28%}
+.rt-effects tbody td:first-child,.rt-descriptions tbody td:first-child,.rt-profit tbody td:first-child,.rt-population tbody td:first-child{font-weight:bold;color:#682134;text-align:center}
+.rt-talents th:first-child{width:20%}
+.rt-talents th:nth-child(2){width:29%}
+.rt-advances thead th:nth-child(2),.rt-advances thead th:nth-child(3){width:13%}
+.rt-profile td,.rt-path td,.rt-names td,.rt-population td,.rt-profit td{text-align:center}
+.rt-path tbody tr td:empty{background:#eee6db}
+.rt-profit thead th:first-child{width:12%}
+.rt-profit thead th+th{width:11%}
+.rt-profit thead th:last-child{width:auto}
+.rt-profit tbody td:last-child{text-align:left}
+.rt-population thead tr:first-child th:first-child{width:16%}
+.rt-table-note,body.core-topic p.rt-table-note,body.semantic-topic p.rt-table-note{font-size:14px;line-height:1.7;color:#6b5243;background:#faf6ed;border-left:3px solid #bb945e;margin:6px 0 14px;padding:7px 12px;text-indent:0}
+.rt-restored{border-bottom:1px dotted #966326}
+.rt-wide td,.rt-wide th{padding:5px 4px;text-align:center}
+.rt-wide td:first-child,.rt-native td:first-child{color:#632132;font-weight:bold}
+.rt-native tr>*:first-child{width:18%}
+.rt-native thead th+th,.rt-native td+td{padding:0}
+.rt-native span{display:inline-block;box-sizing:border-box;padding:5px 3px;vertical-align:middle;text-align:center;width:10%;word-break:break-all}
+.rt-native .rt-count-7 span{width:14.28%}
+.rt-native .rt-count-8 span{width:12.5%}
+.rt-native .rt-count-9 span{width:11.1%}
+@media screen and (max-width:1050px){
+ table.rt-wide,.rt-wide caption,.rt-wide tbody,.rt-wide tr,.rt-wide tbody th,.rt-wide tbody td:first-child{display:block}
+ .rt-wide thead,.rt-native thead{display:none}
+ .rt-wide tbody tr{margin:0 0 9px;border:1px solid #cfbfae;background:#fffefa}
+ .rt-wide tbody td,.rt-wide tbody th{border:0;box-sizing:border-box}
+ .rt-wide tbody tr td:first-child{background:#eee4d5;text-align:left;padding:6px 8px}
+ .rt-wide tbody tr td+td,.rt-native tbody td+td span{display:inline-block;width:33.33%;padding:5px 6px;vertical-align:top;text-align:left;background:transparent}
+ .rt-wide tbody td+td:before,.rt-native span:before{content:attr(data-field);margin-right:5px;color:#765045}
+}
+@media screen and (max-width:840px){
+ .table-scroll .core-data-table{font-size:14px}
+ .core-data-table th,.core-data-table td,.core-data-table td:empty{padding:6px 4px;word-break:break-all}
+ .rt-profit thead th+th{width:15%}
+ .rt-profit thead th:last-child{width:auto}
+ .rt-path td,.rt-path th,.rt-profile td,.rt-profile th{padding:4px 1px}
+}
+@media screen and (max-width:705px){
+ .rt-wide tbody tr td+td,.rt-native tbody td+td span{width:50%}
+ .rt-effects thead th:first-child{width:20%}
+}
+@media screen and (max-width:560px){
+ .core-data-table caption{font-size:16px}
+ .core-data-table th,.core-data-table td,.core-data-table td:empty{padding:5px 2px}
+ .rt-profit thead th:first-child{width:13%}
+ .rt-profit thead th+th{width:13%}
+ .rt-profit thead th:last-child{width:auto}
+ .rt-population thead tr:first-child th:first-child{width:18%}
+ .rt-population thead tr+tr th,.rt-population tbody td+td{font-size:13px}
+ .rt-native tbody td+td span,.rt-wide tbody tr td+td{padding:4px 3px}
+ .rt-native tr>*:first-child{width:22%}
+ .rt-path th,.rt-path td,.rt-profile th,.rt-profile td{font-size:13px;padding:4px 1px}
+}
+@media print{
+ .core-data-table thead th{background:white;color:#45202b;border-color:#86756a}
+ .core-data-table tbody tr{page-break-inside:avoid}
+}

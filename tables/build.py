@@ -76,7 +76,7 @@ class Index:
         assert len(rows)>1 and len(rows[0])>1 and all(len(r)==len(rows[0]) or
             (key=="actions" and len(r)==1) for r in rows), (page, n, title)
         chapter = clean(doc.xpath("string(//title)"))
-        fragment = table.xpath("string(preceding::*[@id][1]/@id)")
+        fragment = table.get("id") if self.system == "roguetrader" else table.xpath("string(preceding::*[@id][1]/@id)")
         url = page+".html"+("#"+fragment if fragment else "")
         if self.system=="darkheresy":
             url = "pages/"+url
@@ -194,30 +194,12 @@ def deathwatch():
     book.write()
 
 
-def split_rt(book,page,numbers):
-    """Rogue Trader embeds captions inside rows and wraps entries between tables."""
-    groups = []
-    for i in numbers:
-        t = book.table(page,i)
-        caption = clean(t.xpath("string(caption)"))
-        if caption:
-            groups.append((caption,[],i))
-        for row in book.rows(page,i):
-            if len(row)>1:
-                groups[-1][1].append(row)
-            elif LABEL.match(row[0]):
-                groups.append((row[0],[],i))
-            elif groups[-1][1] and not (i==3 and page==RT+"106"):
-                groups[-1][1][-1][-1] += row[0]
-    return groups
-
-
 def rt_reference(book, key):
     # Three gaps or damaged columns in this translation. The English RT core
     # (updated with errata v1.4) supplies the reference, not another game.
     refs = {
         "phenomena": ("45", 1, 1, "6-2", "灵能现象", 160),
-        "perils": ("45", 2, 5, "6-3", "亚空间事故", 161),
+        "perils": ("45", 2, 2, "6-3", "亚空间事故", 161),
         "critical": ("111", 0, 1, "9-11", "能量致命伤效果——手臂", 252),
     }
     page, ident, origin, number, title, printed = refs[key]
@@ -228,37 +210,49 @@ def rt_reference(book, key):
             bounds = [100 if n=="00" else int(n) for n in row[0].rstrip("+").split("–")]
             dice.extend(range(bounds[0], (100 if row[0].endswith("+") else bounds[-1])+1))
         assert dice == list(range(1,101))
-    note = "中文整合本缺此表。" if key=="critical" else "中文整合本此处有错列或缺项。"
+    note = "原中文底稿缺此表。" if key=="critical" else "原中文底稿有错列或缺项。"
     book.add(RT+page,ident,key,"表 "+number+"："+title,rows=matrix,origin=origin,
              note=note+f"此处按《行商浪人》英文核心书（含 1.4 勘误）第 {printed} 页表 {number} 整理。")
     book.entries[-1].update(source="Rogue Trader · Core Rulebook (Errata 1.4)",
                             chapter=f"p.{printed}", supplement=True)
 
 
+
 def roguetrader():
     book = Index("roguetrader")
-    add,rows = book.add,book.rows
-    add(RT+"103",1,"location")
-    add(RT+"86",1,"multiple")
-    add(RT+"84",1,"actions",rows=rows(RT+"84",1,2,3))
-    for i,(title,matrix,n) in enumerate(split_rt(book,RT+"106",[1,2,3]),1):
-        add(RT+"106",i,("cover","modifiers","size")[i-1],title,rows=matrix,origin=n)
+
+    def add(page, ident, key, number):
+        # Stable public IDs predate correction of split and merged tables.
+        # Find the logical table by its printed number, never its old offset.
+        page=RT+str(page)
+        tables=book.doc(page).xpath("//table")
+        table, = [t for t in tables if t.get("id")=="rt-table-"+number]
+        origin=tables.index(table)+1
+        note=""
+        if key=="actions":
+            note=" ".join(clean(p.text_content()) for p in table.getparent().xpath(
+                'following-sibling::p[@class="rt-table-note"][position()<=2]'))
+        elif key=="shock":
+            note=clean(table.getparent().getprevious().text_content())
+        matrix=[[clean(c.text_content()) for c in tr] for tr in table.xpath(".//tr")]
+        book.add(page,ident,key,rows=matrix,origin=origin,note=note)
+
+    add(103,1,"location","9-6")
+    add(86,1,"multiple","9-5")
+    add(84,1,"actions","9-4")
+    for i,key in enumerate(("cover","modifiers","size"),1):
+        add(106,i,key,f"9-{i+6}")
     rt_reference(book, "phenomena")
     rt_reference(book, "perils")
-    add(RT+"80",1,"test")
-    add(RT+"137",1,"fear")
-    shock,cont = rows(RT+"137",2),rows(RT+"137",3)
-    shock[-1][-1] += cont.pop(0)[0]
-    add(RT+"137",2,"shock",rows=shock[1:]+cont)
-    add(RT+"114",1,"move",rows=rows(RT+"114",1)[:-1])
-    terrain = rows(RT+"115",1,2)
-    start = next(i for i,r in enumerate(terrain) if r[0].startswith("表 9-32"))
-    add(RT+"115",2,"terrain",terrain[start][0],rows=terrain[start+1:])
-    add(RT+"111",16,"zero",rows=rows(RT+"111",15,16),origin=15)
+    add(80,1,"test","9-3")
+    add(137,1,"fear","10-3")
+    add(137,2,"shock","10-4")
+    add(114,1,"move","9-30")
+    add(115,2,"terrain","9-32")
+    add(111,16,"zero","9-10")
     rt_reference(book, "critical")
-    for i,(title,matrix,n) in enumerate(split_rt(book,RT+"111",range(1,15)),1):
-        assert f"9-{i+11}" in title
-        add(RT+"111",i,"critical",title,rows=matrix,origin=n)
+    for i in range(1,16):
+        add(111,i,"critical",f"9-{i+11}")
     book.write()
 
 

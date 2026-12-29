@@ -71,7 +71,7 @@
       page.head.append(style);
       win.CSS.highlights.set('archive', new win.Highlight(...matches));
     }
-    const target = matches.find(range => range.startContainer.parentElement.closest('h1,h2,h3,h4,h5,h6')) || matches[0];
+    const target = matches.find(range => range.startContainer.parentElement.closest('h1,h2,h3,h4,h5,h6,caption')) || matches[0];
     win.requestAnimationFrame(() => {
       win.scrollBy(0, target.getBoundingClientRect().top - win.innerHeight * .32);
     });
