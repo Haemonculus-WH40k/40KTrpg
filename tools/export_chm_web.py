@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT / "build" / "40KTrpg-pages"
 SITES = [
-    ("deathwatch", "死亡守望整合v2.0", ROOT / "build" / "deathwatch-v2-chm", "deathwatch.hhc"),
+    ("deathwatch", "死亡守望整合v6.3", ROOT.parent / "死亡守望" / "死亡守望整合v6.3源工程", "deathwatch.hhc"),
     ("roguetrader", "行商浪人整合v6.3", ROOT / "build" / "roguetrader-chm", "roguetrader.hhc"),
     ("darkheresy", "黑暗异端1e汉化整合v6.4", ROOT / "build" / "darkheresy-chm", "darkheresy.hhc"),
 ]
@@ -148,7 +148,7 @@ def viewer(title: str, tree: list[dict], slug: str) -> str:
     data = json.dumps(tree, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     download_names = {
         "darkheresy": "黑暗异端1e汉化整合v6.4.chm",
-        "deathwatch": "死亡守望整合v2.0.chm",
+        "deathwatch": "死亡守望整合v6.3.chm",
         "roguetrader": "行商浪人整合v6.3.chm",
     }
     download_link = (

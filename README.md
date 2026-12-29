@@ -7,13 +7,14 @@
 | 规则 | 中文资料 | 跑团工具 | 离线规则书 |
 | --- | --- | --- | --- |
 | 黑暗异端 1e | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/darkheresy/) | [审判庭数据板](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=darkheresy) | [CHM v6.4](darkheresy/downloads/黑暗异端1e汉化整合v6.4.chm) |
-| 死亡守望 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/deathwatch/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=deathwatch) | [CHM v2.0](deathwatch/downloads/死亡守望整合v2.0.chm) |
+| 死亡守望 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/deathwatch/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=deathwatch) | [CHM v6.3](deathwatch/downloads/死亡守望整合v6.3.chm) |
 | 行商浪人 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/) | [个人战](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader) · [星舰战](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&mode=void) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=roguetrader) | [CHM v6.3](roguetrader/downloads/行商浪人整合v6.3.chm) |
 
 ## 上桌使用
 
 - **黑暗异端 1e**　支持手动建单位、导入角色、先攻、攻击结算、战术地图和 [灵能速查](https://haemonculus-wh40k.github.io/40KTrpg/forthefalsegod.html?ref=powers)。[DH 角色卡模板 V3.72.xlsx](darkheresy/downloads/DH角色卡模板V3.72.xlsx) 可直接导入。首页的「离线资源」提供单文件数据板，英文页码链接需要在 HTML 旁放置自己的 `PDF原文` 文件夹。
-- **死亡守望**　轻量终端处理个人单目标战斗，按命中部位表和连续命中表结算。天赋、掩体、弹药、特殊品质、额外反应和正义之怒追加由 GM 处理。
+- **死亡守望**　v6.3 核心采用短人工匠译本，含十四章与预设剧本。新版还收录《战斗仪式》两章、《失落灵魂之舟》、阿克戎斯突出部、战团与混沌势力等中文资料。参见[来源与原文疑点](deathwatch/index.html?doc=about.html)及[构建说明](tools/deathwatch.md)。
+- **死亡守望战斗终端**　轻量终端处理个人单目标战斗。腿部左右及躯干、腿部连续命中的第 3 击与新译本有差异，详见速查表注。天赋、掩体、弹药、特殊品质、额外反应和正义之怒追加由 GM 处理。
 - **行商浪人个人战**　首次打开可试用演练队伍。点「新遭遇」后导入 D100 1.0.2 开卡器的 RT 人物 JSON、TXT 或 MD，也可手动添加角色。导入时请核对穿戴和扩展效果，文本卡可直接读取最终检定值。选择行动者、武器、攻击方式和目标，投骰后可逐击分配目标、核对部位与伤害，再确认扣弹、扣血。「职业与天赋」同时列出双方的规则提示。连射散射默认依勘误 1.4 封顶，贴身时可改用核心书第 243 页示例。
 - **行商浪人星舰战**　导入开卡器的 `.dynasty.json`、含自建旗舰的 RT 人物 JSON 或舰船 TXT / MD，也可选船壳手动装备。开战前按场景编辑舰位和航向。先机动，再为各组舰炮指定目标和次序。选择合并齐射后，同一目标的宏炮合并扣甲，光矛逐击结算。可从本机个人战选择军官，两个战场单独存档。登舰、鱼雷、舰载机、新星炮、组件损伤及未列出的特殊效果由 GM 裁定。
 - **规则速查**　只收战斗用表。可按表名、别称或正文检索，收藏常用表，输入点数定位。命中部位支持交换十位和个位，致命伤按伤害类型和部位选择。《死亡守望》和《行商浪人》的战斗终端会把累计致命伤点数带到对应表格。角色创建、职业和晋升请在首页或完整规则书检索。
