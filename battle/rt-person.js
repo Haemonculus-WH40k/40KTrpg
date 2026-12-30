@@ -5,7 +5,7 @@ const Personal=(()=>{
   const categories=['手枪','基础','重型','投掷','近战'];
   const weapon=()=>({name:'自定义武器',type:'I',category:'基础',damage:'1d10+3',pen:0,range:90,single:true,semi:0,full:0,clip:0,ammo:0,qualities:'',reload:'完整',melee:false});
   function sanitize(w={}){
-    const out={...weapon()};
+    const out={...weapon(),...D100Kit.meta(w)};
     out.name=clean(w.name)||out.name;
     out.melee=!!w.melee||/^近战/.test(w.category);
     out.category=out.melee?'近战':categories.slice(0,4).includes(w.category)?w.category:'基础';
@@ -28,6 +28,7 @@ const Personal=(()=>{
   }
   function normalize(raw={}){
     const u=blank();
+    if(raw.ammoStock)u.ammoStock=D100Kit.stock(raw);
     for(const [k,v] of Object.entries(u)){
       if(typeof v==='number')u[k]=int(raw[k],v,k==='hp'?-99999:['bonus','init'].includes(k)?-99:0,['id','focusId'].includes(k)?1e9:9999);
       if(typeof v==='string')u[k]=clean(raw[k]);
@@ -106,7 +107,7 @@ const Personal=(()=>{
   function readWeapon(v,w){
     if(!E.dice(v.damage))throw Error('伤害请使用 1d10+3、2d10 或 1d5-1 等格式。');
     if(v.category!=='近战'&&!+v.single&&!v.semi&&!v.full)throw Error('请允许单发或设置连射发数。');
-    const ammo=v.clip!==w.clip&&v.ammo===w.ammo?v.clip:v.ammo;
+    const ammo=!w.sources&&v.clip!==w.clip&&v.ammo===w.ammo?v.clip:v.ammo;
     if(v.category!=='近战'&&v.clip&&ammo>v.clip)throw Error('剩余弹药不能超过弹容。');
     return sanitize({...w,...v,name:v.nameW,range:v.rangeW,melee:v.category==='近战',single:!!+v.single,
       ammo,reloadLeft:0});
@@ -146,7 +147,7 @@ const Personal=(()=>{
   function draw(u){
     const ws=u.weapons,others=rivals();
     $('stage').innerHTML='<div class="stats"><span>WS <b>'+u.ws+'</b></span><span>BS <b>'+u.bs+'</b></span><span>命运 <b>'+u.fate+'/'+u.maxFate+'</b></span><span>剩余 <b>'+['无动作','半动作','全动作'][Math.max(0,2-u.used)]+'</b></span>'+btn('advice','职业与天赋')+'</div>'+
-      (ws.length?pick('weapon','01　选择武器',ws.map((w,i)=>[i,(w.carried?'携带 · ':'')+w.name+(w.clip?'　'+w.ammo+'/'+w.clip:'')]),u.selected):'')+
+      (ws.length?pick('weapon','01　选择武器',ws.map((w,i)=>[i,(w.carried?'携带 · ':'')+w.name+(w.clip?'　'+w.ammo+'/'+w.clip:'')+D100Kit.summary(u,w)]),u.selected):'')+
       '<div id="weaponInfo" class="hint"></div><div id="attackBox"></div><div id="utility"></div>';
     $('advice').onclick=()=>showRecord('战斗提示 · GM 裁定','<p class="hint">以下是适用条件。仅界面明确列出的加值参与计算，对手按当前目标显示。</p>'+advice(u)+(find(num('target'))?advice(find(num('target'))):''));
     function selectWeapon(){
@@ -163,7 +164,7 @@ const Personal=(()=>{
     const ab=Math.floor(u.ag/10);
     const actions=[['move','移动 · '+ab+' m'],['advance','完整移动 · '+ab*2+' m'],['rise','起身'],['ready','准备物品'],['stand','脱战 · 全动作'],['run','奔跑 · '+ab*6+' m'],['delay','推迟'],['recover','命运 · 恢复 1d5 承伤'],['other','其他检定']];
     actions.splice(2,0,['defensive','防御姿态 · 全动作']);
-    if(w&&!w.melee&&w.clip)actions.unshift(['reload','装填 · '+(w.reload||'按武器说明')]);
+    if(w&&!w.melee&&w.clip&&w.category!=='投掷')actions.unshift(['reload','装填 · '+(w.reload||'按武器说明')]);
     if(w?.jammed)actions.unshift(['clear','排障 · 全动作 BS']);
     $('utility').innerHTML=disclosure('移动、装填、命运恢复与其他检定','<form id="other">'+grid(pick('utilityMode','行动',actions,null,'double')+field('skillBase','检定值',u.bs,0,300)+rollField('utilityRoll','d100')+field('healRoll','恢复 d5','',1,5,'',true))+
       '<div class="line sub">'+tick('free','GM 不计动作')+'<button>执行行动</button></div><p class="warn" id="actError"></p></form>');
@@ -193,12 +194,13 @@ const Personal=(()=>{
         const heal=num('healRoll')||die(5);msg+='　掷出 '+heal;apply=()=>{u.fate--;u.hp=Math.min(u.max,u.hp+heal);};
       }
       if(k==='reload'){
+        if(D100Kit.problem(u,w))return $('actError').textContent=D100Kit.problem(u,w);
         if(w.jammed||w.ammo>=w.clip)return $('actError').textContent='武器已满或需要先排障。';
         const base=/half|部分|半/i.test(w.reload)?1:2*Number(w.reload.match(/\d+/)?.[0]||1);
         const left=w.reloadLeft||(has(u,/快速装弹|快速装填|Rapid Reload/i)?Math.floor(base/2):base);
         used=Math.min(left,yes('free')?left:Math.max(0,2-u.used));
         if(left&&!used)return $('actError').textContent='本轮动作已用尽。';
-        apply=()=>{w.reloadLeft=left-used;if(!w.reloadLeft)w.ammo=w.clip;};
+        apply=()=>{w.reloadLeft=left-used;if(!w.reloadLeft)D100Kit.refill(u,w);};
         msg+=left===used?'　装填完成':'　还需 '+(left-used)+' 个半动作';
       }
       if(k==='clear'||k==='other'){
@@ -292,7 +294,7 @@ const Personal=(()=>{
       const unbraced=heavy&&!yes('brace');
       const distance=str('range')==='engaged'?0:num('range');
       const stance=!w.melee&&num('stanceMod')===-10&&atPointBlank()?0:num('stanceMod');
-      const raw=(moving?(k==='full'?-10:0):modes[k][1])+distance+num('mod')+num('aim')-(target().defensive&&w.melee?20:0)+
+      const raw=(w.melee?w.craftHit||0:0)+(moving?(k==='full'?-10:0):modes[k][1])+distance+num('mod')+num('aim')-(target().defensive&&w.melee?20:0)+
         (accuracy&&num('aim')?10:0)+num('size')+stance+num('circum')+(trained?10:0)-(defensive?10:0)+
         (num('leader')?10:0)+(num('fate')===1?10:0)-(yes('untrained')?20:0)-(unbraced?30:0);
       const rule=E.jam(w,burst,yes('untrained'));
@@ -321,7 +323,7 @@ const Personal=(()=>{
       $('damageInfo').textContent=w.damage+(add?' '+sign(add):'')+' '+w.type+' · Pen '+pen+
         (trained?' · 武器大师 +10 / +2':'')+(defensive?' · 防御武器 −10':'')+
         (storm?' · 猛攻双倍命中与耗弹，连射命中受射速限制':'')+(scatter&&atPointBlank()?' · 散射每 2 成功度多 1 中':'')+
-        (rule.at<=100?' · '+rule.at+'–00 '+(rule.heat?'过热':rule.reliable?'可靠复核':'卡壳'):'')+
+        (rule.immune?' · 最高工艺免故障':rule.at<=100?' · '+rule.at+'–00 '+(rule.heat?'过热':rule.reliable?'可靠复核':'卡壳'):'')+
         (target().defensive&&w.melee?' · 对手防御姿态 −20':'')+
         (target().allout?' · 对手全力攻击后不可防御':target().reacted?' · 基础反应已用':'');
     }
@@ -518,7 +520,7 @@ const Personal=(()=>{
     initiative:u=>Math.floor(u.ag/10)+u.bonus+(master(u,u.weapons[u.selected])?2:0),tie:u=>u.ag,
     sub:u=>'承伤 '+u.hp+'/'+u.max+(u.allout?' · 禁止防御':u.defensive?' · 防御姿态':u.reacted?' · 基础反应已用':'')+(u.cover?' · 掩体 '+u.cover:''),
     reference:()=>showTable('9-4','战斗动作')+showTable('9-7','常见掩体')+showTable('9-8','战斗难度')+showTable('9-9','体型修正'),
-    eyebrow:'PERSONAL COMBAT　 /　行动者',importHint:'人物 JSON、TXT 或 MD。优先用带最终检定值的文本卡。',
+    eyebrow:'PERSONAL COMBAT　 /　行动者',importHint:'人物 JSON、TXT 或 MD。新版 JSON 保留逐件装备和备弹，文本卡可读取最终检定值。',
     links:()=>bookRef(22,'职业能力')+bookRef(84,'战斗动作','9-4')+bookRef(103,'命中与伤害')+bookRef(106,'战斗修正')+bookRef(111,'致命伤'),
     limits:'《行商浪人》核心书第 114–117、233–249 页及勘误 1.4。自动处理基本攻击、弹药、掩体、撕裂、精准、散射、可靠、过热和部分天赋。瞄准时机、特殊弹药、火焰与爆炸范围、双持、额外攻击、特殊防护及未列出的品质由 GM 裁定。'};
 })();

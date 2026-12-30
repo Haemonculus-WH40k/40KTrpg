@@ -2,6 +2,7 @@
 // No DOM or storage dependencies. All random inputs can be supplied by the caller.
 'use strict';
 const OWRules = (() => {
+  const supplies=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
   const minmax = (n,low,high) => Math.max(low,Math.min(high,n));
   const num = (n,fallback=0) => n!=='' && n!=null && Number.isFinite(+n) ? +n : fallback;
   const mod = n => n>0?'+'+n:String(n);
@@ -85,6 +86,7 @@ const OWRules = (() => {
       reactions:1,spent:0,acted:[],sweep:'',orders:[],...a};
     b.wounds=num(b.wounds,10);
     b.maxWounds=num(b.maxWounds,Math.max(1,b.wounds));
+    if(a.ammoStock)b.ammoStock=supplies.stock(a);
     b.ap={head:4,body:4,arms:4,legs:4,...a.ap};
     b.tb=num(b.tb,bonus(b.t));
     b.sb=num(b.sb,bonus(b.s));
@@ -235,7 +237,7 @@ const OWRules = (() => {
     variable:/可调功率|变动功率|variable/i,unbalanced:/不平衡|笨重|unbalanced|unwieldy/i,flame:/火焰|flame/i,
     thrown:/投掷|thrown/i
   };
-  const has = (w,q) => quality[q].test(w.qualities)||(q==='thrown'&&w.category==='Thrown');
+  const has=(w,q)=>q==='reliable'&&w.grade===1?!w.cancelUnreliable:q==='unreliable'&&w.grade===-1?true:quality[q].test(w.qualities)||(q==='thrown'&&w.category==='Thrown');
   function reloadCost(w) {
     const duration=String(w.reload);
     if (/自由|free/i.test(duration)) return 0;
@@ -245,6 +247,8 @@ const OWRules = (() => {
   }
   function reload(a,w,loader,limit=2) {
     if (has(w,'thrown')) throw Error('投掷物为消耗品，请在管理装备中核对携带数量');
+    const error=supplies.problem(a,w);
+    if(error)throw Error(error);
     if (w.ammo>=w.clip) throw Error('弹匣已满');
     if (loader&&(!ready(loader)||!close(loader))) throw Error('装填手必须在协同状态下协助');
     const left=w.reloadLeft||reloadCost(w);
@@ -254,7 +258,7 @@ const OWRules = (() => {
     if (loader) loader.used+=used;
     else {spend(a,'reload',used);a.aim=0;}
     w.reloadLeft=left-used;
-    if (!w.reloadLeft) w.ammo=w.clip;
+    if (!w.reloadLeft) supplies.refill(a,w);
     return (loader?loader.name+' 协助 · ':'')+w.name+' · 装填'+(w.reloadLeft?'还需 '+w.reloadLeft+' 个半动作':'完成，'+w.ammo+' 发');
   }
   function modeList(w) {
@@ -275,6 +279,7 @@ const OWRules = (() => {
     const distance=Math.max(0,num(p.distance)), [zone,rangeMod]=band(w,distance);
     const [label,base,cost]=modes[mode], modifiers=[], notes=[];
     const add=(s,n)=>{if(n) modifiers.push([s,n]);};
+    if(w.melee&&w.craftHit)add('武器工艺',w.craftHit);
     if (!modeList(w).includes(mode)) throw Error('武器不支持此攻击方式');
     const las=has(w,'variable')?num(p.las):0;
     const twin=has(w,'twin'),storm=has(w,'storm');
@@ -432,6 +437,7 @@ const OWRules = (() => {
       lines[lines.length-1]='D100 '+t.value+' / '+t.target+' · 远程自动未命中';
     }
     if (!c.spray&&t.value>=c.jam) {
+      if(w.grade===2){lines.push('最高工艺 · 本次未命中，不发生卡壳或过热');return {lines,critical};}
       w.hot=has(w,'overheat');
       w.jammed=!w.hot;
       lines.push(w.hot?'过热，武器需冷却。丢弃或按规则对持械臂结算伤害':'武器卡壳，需排障');
@@ -472,7 +478,7 @@ const OWRules = (() => {
       const redirected=Math.min(actual,Math.max(0,transfer-(entry.count-remaining)));
       for (let i=0;i<Math.max(actual,areaFriends.length?1:0);i++) {
         const raw=damageRoll(w,c,t,p,manual,fate);
-        if (c.spray&&raw.nine&&!has(w,'reliable')) {w.jammed=true;lines.push('喷射伤害骰出现 9，武器卡壳');}
+        if (c.spray&&w.grade!==2&&raw.nine&&!has(w,'reliable')) {w.jammed=true;lines.push('喷射伤害骰出现 9，武器卡壳');}
         if (!i) for (const f of areaFriends) lines.push('范围命中 · '+woundFriend(f,raw.damage));
         if (i>=actual) continue;
         if (i<redirected) {

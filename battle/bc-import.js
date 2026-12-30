@@ -1,6 +1,7 @@
 // Combat facts for 1.0.2 BC drafts and the user's Chinese v1.0 armoury.
 'use strict';
 const BCImport = (() => {
+const kit=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
   const weapons = {
     "地狱之锤激光炮":["Heavy","300m","S/-/-","5d10+10 E","10","5","2 完整","久经风霜（3）"],
     "激光枪":["Basic","100m","S/3/-","1d10+3 E","0","60","完整","可靠"],
@@ -239,8 +240,7 @@ const BCImport = (() => {
       qualities:[category,traits.replace(/^[-—]$/,'')].filter(Boolean).join(', ')};
   }
   const presets=Object.entries(weapons).map(([name,row])=>weapon(name,row)).filter(Boolean);
-  function equip(a,n,row) {
-    const txt=!!row;
+  function equip(a,n,row,txt=!!row) {
     const w=weapon(n,row||get(equipment,n)||get(weapons,n),a.sb);
     if(w){
       const adjust=amount=>{const x=w.damage.match(/([+-]\d+)$/),v=num(x?.[1])+amount;w.damage=w.damage.replace(/[+-]\d+$/,'')+(v>0?'+'+v:v||'')};
@@ -331,11 +331,13 @@ const BCImport = (() => {
     }
     a.powers.push(...data.free_powers||[]);
     for(const obj of Object.values(data.gifts||{}))if(obj?.name)a.gifts.push(obj.name);
-    for(const it of data.items||[])gear.push(text(it.name||it.label||it));
-    for(const item of gear){
-      const part=get(armour,item);
+    const entries=kit.prepare('bc',data,gear,a,x=>{a.notes+=x;}).filter(r=>r.on);
+    for(const row of entries){
+      const item=kit.bare(row.label);
+      const part=kit.armor(row)||get(armour,item);
       if(!part)continue;
-      Object.keys(a.ap).forEach((k,i)=>a.ap[k]=Math.max(a.ap[k],part[i]));
+      const extra=Number(kit.rank(row.q)===2);
+      Object.keys(a.ap).forEach((key,i)=>{if(part[i])a.ap[key]=Math.max(a.ap[key],part[i]+extra);});
       if(item==='军团动力甲')a.s+=20;
     }
     if(Object.values(r).includes('强化陶钢镀层'))a.ap.body+=2;
@@ -357,8 +359,23 @@ const BCImport = (() => {
     if(a.gifts.includes('无面'))a.command-=20;
     if(a.gifts.includes('内外倒置'))a.command-=30;
     if(trained['灵能感知']!=null&&gear.some(x=>/光学机械附肢/.test(x)))a.psyniscience+=10;
-    for(const n of gear)equip(a,n);
-    if(data.items?.length||Object.keys(data.loadout||{}).length)a.notes+=' 自定装备及穿戴请用 TXT / MD 导入后复核。';
+    for(const row of entries){
+      const item=row.label,key=kit.bare(item);
+      row.desc=kit.detail(row.desc,a.sb);
+      const source=row.desc?kit.profile(row.desc):row.custom?null:get(equipment,item)||get(weapons,item)||get(equipment,key)||get(weapons,key);
+      if(!source){
+        if(row.custom&&/远程|近战|武器/.test(row.kind)||/发射器|烟雾弹|闪光弹/.test(item))a.notes+=' '+item+' 的参数不完整或依赖弹种，请在管理装备中核对。';
+        continue;
+      }
+      const count=kit.copies(row,source[0]==='Thrown');
+      for(let i=0;i<count;i++){
+        const holder={...a,weapons:[]};
+        equip(holder,item,source,false);
+        const w=holder.weapons[0];
+        if(!w){a.notes+=' '+item+' 的参数不完整或依赖弹种，请在管理装备中核对。';break;}
+        a.weapons.push(kit.apply(a,w,row,'bc',row.issued));
+      }
+    }
     if(data.followers?.length)a.notes+=' 随行仆从请按角色卡添加并指定主人。';
     if(a.gifts.length)a.notes+=' 请核对神赐的条件效果。';
     a.maxWounds=a.wounds;

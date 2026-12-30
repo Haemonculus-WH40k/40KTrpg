@@ -1,6 +1,7 @@
 /* Deathwatch encounter adapter. Version 1 saves had a single gun and blade. */
 window.DWCombat=(()=>{
   'use strict';
+  const supplies=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
   const types={I:'冲击',E:'能量',R:'撕裂',X:'爆炸'};
   const statsLabels={ws:'近战 WS',bs:'射击 BS',s:'力量 S',t:'坚韧 T',ag:'敏捷 Ag',int:'智力 Int',per:'感知 Per',wp:'意志 WP',fel:'交际 Fel',sb:'力量加值 SB',tb:'坚韧加值 TB',dodge:'闪避',parry:'格挡'};
   const roles={marine:'战斗兄弟',npc:'其他单位',horde:'集群'};
@@ -9,7 +10,7 @@ window.DWCombat=(()=>{
   function normalizeWeapon(w){
     const cat=w.melee?'近战':clean(w.category)||'基础',melee=cat==='近战',clip=melee?0:int(w.clip,0,0);
     const semi=melee?0:int(w.semi,0,0,100),full=melee?0:int(w.full,0,0,100);
-    return {name:clean(w.name)||'武器',category:cat,melee,clip,ammo:int(w.ammo,clip,0,clip),
+    return {...supplies.meta(w),name:clean(w.name)||'武器',category:cat,melee,clip,ammo:int(w.ammo,clip,0,clip),
       damage:E.dice(w.damage)?clean(w.damage):'1d10',pen:int(w.pen,0,0,200),type:Object.hasOwn(types,w.type)?w.type:'I',
       range:melee?0:int(w.range,0,0),reload:clean(w.reload),qualities:clean(w.qualities,500),noSB:!!w.noSB,
       semi,full,single:melee||(!semi&&!full)||w.single!==false,jammed:!!w.jammed};
@@ -27,6 +28,7 @@ window.DWCombat=(()=>{
       command:int(raw.command,0,0,20),commandTrained:!!raw.commandTrained,mode:marine&&raw.mode==='squad'?'squad':'solo',
       maxFate:int(raw.maxFate,marine?3:0,0),used:int(raw.used,0,0,2),follow:int(raw.follow,0,0,2),target:int(raw.target,0,0,1e9),
       horde:raw.horde,mission:raw.mission,skillTotals:raw.skillTotals,abilities:Array.isArray(raw.abilities)?raw.abilities:[]};
+    if(raw.ammoStock)u.ammoStock=supplies.stock(raw);
     u.fate=int(raw.fate,u.maxFate,0,u.maxFate);
     for(const k of ['chapter','chapterPath','specialty','ability','armorMark'])u[k]=clean(raw[k],180);
     for(const k of ['talents','traits','skills','powers','gearNotes'])u[k]=Array.isArray(raw[k])?raw[k].map(x=>clean(x,600)).filter(Boolean):[];
@@ -151,6 +153,6 @@ window.DWCombat=(()=>{
   return {init,status,stats,sub,mode,types,actions,book,links,reference,editor,normalize,demo,addHorde,begin,
     blank:()=>normalize(),weapons:()=>D.weapons,weaponFields,newWeapon,readWeapon,describe,
     draw:u=>DWAttack.draw(u),initiative:u=>Math.floor(u.ag/10)+u.bonus,tie:u=>u.ag,round:u=>{u.reacted=false;},
-    importHint:'支持开卡器的 DW JSON、TXT 和 MD。导入后可核对属性、天赋及武器。',eyebrow:'DEATHWATCH  /  杀戮小队',
+    importHint:'支持 DW JSON、TXT 和 MD。新版 JSON 读取当前任务的逐件装备和备弹。',eyebrow:'DEATHWATCH  /  杀戮小队',
     limits:'依据核心规则、Rites of Battle、First Founding、Honour the Chapter 与 Living Errata v1.1。武器默认使用核心数值，另列可选勘误数据。一次处理一个目标，分火、特殊天赋、持续状态及叙事条件由 GM 核定。'};
 })();

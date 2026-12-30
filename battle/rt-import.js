@@ -1,6 +1,7 @@
 // 战锤40K人物卡生成器 D100 1.0.2 · RT 个人卡。仅解析文本数据，离线可用。
 (function (root) {
 'use strict';
+const kit=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
 const stats = ['WS','BS','S','T','Ag','Int','Per','WP','Fel'];
 const titles = ['武器技能','射击技能','力量','坚韧','敏捷','智力','感知','意志','交际'];
 const zones = {head:'头', body:'躯干', arm:'手臂', leg:'腿'};
@@ -83,9 +84,9 @@ function weapon(u,name,desc,q,carried) {
   const range=d.match(/射程\s*(?:(\d+)|SB\s*[X×]\s*(\d+))m?(?=\s|$)/i);
   const rates=d.match(/射速\s*([S-])\s*\/\s*(\d+|-)\s*\/\s*(\d+|-)(?=\s|$)/i);
   const clip=d.match(/弹匣\s*(\d+)\b/);
-  if(!melee && (!range||!rates||(!thrown&&!clip)))return;
-  const single=melee||rates[1].toUpperCase()==='S';
-  const semi=melee?0:+rates[2]||0, full=melee?0:+rates[3]||0;
+  if(!melee && (!range||(!thrown&&(!rates||!clip))))return;
+  const single=melee||thrown||rates[1].toUpperCase()==='S';
+  const semi=melee||thrown?0:+rates[2]||0, full=melee||thrown?0:+rates[3]||0;
   if(!single&&!semi&&!full)return;
   const quality=d.match(/特性\s*([^\n]*?)(?=\s+(?:重量|网站参照|获取合计|其中工艺|工艺|尚缺)|\n|$)/)?.[1]||'';
   const size=melee?0:thrown?1:Number(clip[1]);
@@ -94,7 +95,8 @@ function weapon(u,name,desc,q,carried) {
     reload:d.match(/装填\s*(\S+)/)?.[1]||'',qualities:[q==='普通'?'':q,quality].filter(Boolean).join(', ')};
 }
 function inventory(u,items,warnings,readArmor=true) {
-  for(const {label,desc='',qty,on=true,grade='',model='',kind='',custom=false} of items) {
+  for(const row of items) {
+    const {label,desc='',qty,on=true,grade='',model='',kind='',custom=false}=row;
     if(!label)continue;
     const name=clean(label).replace(/\s*[×x]\s*\d+$/i,'');
     const count=number(qty??label.match(/[×x]\s*(\d+)$/i)?.[1]??1,'装备数量',1,99999);
@@ -104,7 +106,9 @@ function inventory(u,items,warnings,readArmor=true) {
     const unresolved=unclassified.has(lookup(model))||unclassified.has(lookup(plain));
     let data=/类别\s*\S+|部位\s*\S+\s*AP/i.test(desc)||!fallback ? desc : fallback;
     if(data===fallback && plain.startsWith('单分子'))data=data.replace(/穿甲 (\d+)/,(_,x)=>'穿甲 '+(+x+2)).replace('Primitive, ','').replace('　特性 Primitive','');
-    if(on && readArmor && /部位\s/.test(data)) {
+    if(on && readArmor && row.state&&kit.armor(row)){
+      kit.armor(row).forEach((ap,i)=>{const zone=Object.keys(zones)[i];if(ap)u[zone]=Math.max(u[zone],ap+Number(kit.rank(q)===2));});
+    }else if(on && readArmor && /部位\s/.test(data)) {
       const armor=data.match(/部位\s*(.+?)\s+AP\s*(\d+)/i);
       if(armor && /^(All|Head|Body|Arms|Legs)/.test(armor[1])){
         const ap=+armor[2]+(q==='极品'?1:0);
@@ -118,8 +122,9 @@ function inventory(u,items,warnings,readArmor=true) {
         warnings.push('待核实武器 · '+name+'，缺少可结算的固定数据，请手动添加。');
       continue;
     }
-    if(count>20||u.weapons.length+count>100)warnings.push('请核实 '+name+' 的库存，仅导入单项前 20 件、全卡前 100 件武器。');
-    for(let i=0;i<count&&i<20&&u.weapons.length<100;i++)u.weapons.push({...w});
+    if(w.category!=='投掷'&&(count>20||u.weapons.length+count>100))warnings.push('请核实 '+name+' 的库存，仅导入单项前 20 件、全卡前 100 件武器。');
+    const copies=row.state?kit.copies(row,w.category==='投掷'):count;
+    for(let i=0;i<copies&&i<20&&u.weapons.length<100;i++)u.weapons.push(row.state?kit.apply(u,{...w},row,'rt'):{...w});
   }
 }
 
@@ -452,19 +457,11 @@ function parseJSON(d,u,warnings){
   health(u,hp,fate);
   const issued=gear.split(' ').filter(Boolean);
   for(const [k,v] of Object.entries(r))if(/^job\.gear\.\d+$/.test(k)&&clean(v))issued.push(clean(v));
-  const counts=new Map(),items=[];
-  for(const label of issued){
-    const n=(counts.get(label)||0)+1;
-    counts.set(label,n);
-    const st=d.loadout?.['issue/'+label+'/'+n];
-    items.push({label,grade:clean(st?.quality),on:st?.on!==false});
-  }
-  for(const it of list(d.items)){
-    const custom=it.custom;
-    const model=clean(it.name);
-    const label=clean(custom?.name)||displayNames.get(lookup(model))||model;
-    items.push({label,model,custom:!!custom,desc:clean(custom?.detail),kind:clean(custom?.category),
-      on:!!it.equipped,qty:it.qty,grade:clean(it.quality)});
+  setBonuses(u);
+  const items=kit.prepare('rt',d,issued,u,x=>warnings.push(x));
+  for(const row of items){
+    if(!row.custom&&!row.issued)row.label=displayNames.get(lookup(row.model))||row.label;
+    row.grade=row.q;row.qty=row.left;
   }
   recalculate(u,items,warnings);
 }

@@ -6,6 +6,98 @@ const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 const base = 'https://archive.invalid/40KTrpg/';
 
+// Exercise the actual file pickers and storage, including DH's standalone build.
+async function checkD100(page,goto) {
+  const card=require('./d100_fixture.cjs');
+  for(const system of ['DH','DW','RT','OW','BC']){
+    const file={name:system+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(card(system)))};
+    const dh=system==='DH',dw=system==='DW',rt=system==='RT',ow=system==='OW';
+    const button=name=>page.getByRole('button',{name,exact:true}).first().click();
+    const undo=dh?'button[onclick="undo()"]':dw||rt?'#undo':ow?'[data-o=undo]':'[data-bc=undo]';
+    // Start each scenario with the training opponents in the private test context.
+    await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
+    if(dh){
+      await goto('forthefalsegod.html');
+      await button('试用示例战斗');
+      await page.setInputFiles('#sheets',file);
+      await page.waitForSelector('#pop[open]');
+      await button('加入战斗');
+    }else if(dw||rt){
+      await goto('battle/?system='+(dw?'deathwatch':'roguetrader'));
+      await page.setInputFiles('#cardFile',file);
+      await page.waitForSelector('#unit[open]');
+      await page.locator('#edit').evaluate(f=>f.requestSubmit());
+      await page.waitForSelector('#unit:not([open])',{state:'attached'});
+    }else{
+      await goto('battle/'+(ow?'onlywar':'blackcrusade')+'.html');
+      await button('导入角色');
+      await page.setInputFiles('dialog input[name=file]',file);
+      await button('导入');
+      await page.waitForSelector('dialog[open]',{state:'hidden'});
+    }
+    await page.reload();
+    const read=()=>page.evaluate(()=>{
+      const snapshots=Object.values(localStorage).map(s=>{try{return JSON.parse(s);}catch{return null;}});
+      const actor=snapshots.flatMap(s=>s?.units||[]).find(u=>u.name==='试射员');
+      const guns=actor.weapons.filter(w=>(w.weapon||w.name).includes('试验枪'));
+      return {left:actor.ammoStock[0].left,slot:actor.weapons.indexOf(guns[0]),
+        guns:guns.map(w=>[w.weapon||w.name,w.grade??w.quality,w.ammo,!!w.jammed])};
+    });
+    const pre=await read();
+    assert.equal(pre.left,6,system);
+    assert.deepEqual(pre.guns,[['左手 · 试验枪',2,3,false],['右手 · 试验枪',0,4,false]],system);
+    const weapon=()=>page.selectOption(dw||rt?'#weapon':'select[name=weapon]',String(pre.slot));
+    if(dh){
+      await page.evaluate(slot=>{
+        chooseAttacker(state.units.findIndex(u=>u.name==='试射员'));
+        tableWeapon(slot);
+        openTurn('reload');
+      },pre.slot);
+      await page.click('#actForm .primary');
+    }else if(dw){
+      await weapon();
+      await page.locator('#dwUtility summary').first().click();
+      await page.selectOption('#utility','reload');
+      await page.click('#doUtility');
+    }else if(rt){
+      await weapon();
+      await page.locator('#utility summary').first().click();
+      await page.selectOption('#utilityMode','reload');
+      await page.locator('#other').evaluate(f=>f.requestSubmit());
+    }else{
+      await weapon();
+      await page.click(ow?'[data-o=reload]':'[data-bc=reload]');
+    }
+    const loaded=structuredClone(pre);
+    loaded.guns[0][2]=9;
+    loaded.left=0;
+    assert.deepEqual(await read(),loaded,system+' shared reserve');
+    await page.click(undo);
+    assert.deepEqual(await read(),pre,system+' undo reload');
+    // A 99 misses. The best-quality gun spends one round without jamming.
+    if(dh){
+      await page.locator('.targetDeck .troop').first().click();
+      await page.fill('#qDie','99');
+      await page.click('#qRoll');
+      await button('确认结算');
+    }else if(dw||rt){
+      await weapon();
+      await page.fill(rt?'#toHit':'#attackRoll','99');
+      await page.click(rt?'#roll':'#fire');
+      await page.click('#apply');
+    }else{
+      await weapon();
+      await page.fill('input[name=roll]','99');
+      await button('掷骰并结算');
+    }
+    const fired=structuredClone(pre);
+    fired.guns[0][2]=2;
+    assert.deepEqual(await read(),fired,system+' spend only the selected magazine');
+    await page.click(undo);
+    assert.deepEqual(await read(),pre,system+' undo shot');
+  }
+}
+
 async function check(browser) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 850 } });
   page.setDefaultTimeout(5000);
@@ -285,6 +377,7 @@ async function check(browser) {
     await page.click('#undo');
     assert.deepEqual(await snapshot(),before,system+' undo');
   }
+  await checkD100(page,goto);
   await page.unroute('**/*');
   // A local copy in /40KTrpg/ keeps the portal links. A downloaded file stands alone.
   const fs = require('node:fs/promises');

@@ -48,16 +48,17 @@
   function jam(w,burst,untrained=false) {
     const q=w.qualities;
     if(w.melee||w.category==='投掷')return {at:101};
+    if(w.grade===2)return {at:/过热|overheats|不可靠|unreliable/i.test(q)||untrained?91:burst?94:96,immune:true};
     if(/过热|overheats/i.test(q))return {at:91,heat:true};
-    if(untrained||/不可靠|unreliable/i.test(q))return {at:91};
-    return {at:burst?94:96,reliable:/可靠|reliable/i.test(q)};
+    if(w.grade===-1||untrained||/不可靠|unreliable/i.test(q))return {at:91};
+    return {at:burst?94:96,reliable:w.grade===1&&!w.cancelUnreliable||/可靠|reliable/i.test(q)};
   }
   function strike({w,mode,base,mod,roll,shots=1,reliability=10,untrained=false,addedDegree=false}) {
     const burst=['semi','full'].includes(mode);
     const rule=jam(w,burst,untrained);
     const failed=roll>=rule.at;
     const heat=failed&&rule.heat;
-    const jammed=failed&&!heat&&(!rule.reliable||reliability===10);
+    const jammed=failed&&!rule.immune&&!heat&&(!rule.reliable||reliability===10);
     const check=test(base,mod,roll);
     const ok=!failed&&check.ok;
     const dos=ok?check.dos+Number(addedDegree):0;

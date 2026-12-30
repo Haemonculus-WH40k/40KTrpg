@@ -5,7 +5,7 @@ window.DWAttack=(()=>{
   const sides=Object.entries(labels).slice(0,6);
   const horde=u=>u?.kind==='horde';
   const has=(u,re)=>re.test([u.ability,...u.traits,...u.talents].join(' '));
-  const bolter=(u,w)=>u.mode==='solo'&&!w.melee&&has(u,/精通爆[弹矢]枪|爆[弹矢]枪精通|bolter mastery/i)&&/爆[弹矢]|bolt/i.test(w.name);
+  const bolter=(u,w)=>u.mode==='solo'&&!w.melee&&has(u,/精通爆[弹矢]枪|爆[弹矢]枪精通|bolter mastery/i)&&/爆[弹矢]|bolt/i.test(w.modelName||w.name);
   const flame=w=>/火焰|喷火|flame/i.test(w.qualities);
   const hasAcc=w=>/精准|精确|准确|accurate/i.test(w.qualities)&&!/不精|不准|inaccurate/i.test(w.qualities);
   const list=xs=>xs.length?'<p class="note">'+xs.map(x=>esc(x)).join('　·　')+'</p>':'';
@@ -37,7 +37,7 @@ window.DWAttack=(()=>{
       return;
     }
     const target=others.find(t=>t.id===u.target)||others.find(t=>(t.kind==='marine')!==(u.kind==='marine'))||others[0];
-    $('dwRoll').innerHTML='<form id="dwForm">'+grid(pick('weapon','01　武器',u.weapons.map((w,i)=>[i,w.name]),u.selected,'double')+
+    $('dwRoll').innerHTML='<form id="dwForm">'+grid(pick('weapon','01　武器',u.weapons.map((w,i)=>[i,w.name+(w.clip?'　'+w.ammo+'/'+w.clip:'')+D100Kit.summary(u,w)]),u.selected,'double')+
       pick('mode','02　攻击方式',[],null,'double')+pick('target','03　目标',others.map(t=>[t.id,t.name+' · '+(horde(t)?'规模 ':'承伤 ')+t.hp]),target.id,'double')+
       pick('range','距离修正',[[0,'通常'],[30,'抵近 +30'],[10,'近距 +10'],[-10,'远距 −10'],[-30,'极远 −30']],0)+
       pick('aim','瞄准',[[0,'未瞄准'],[10,'半动作 +10'],[20,'全动作 +20']],0))+
@@ -62,7 +62,7 @@ window.DWAttack=(()=>{
       const t=enemy(),w=current(),th=horde(t),fire=flame(w),melee=w.melee;
       const size=th?DWHorde.profile(t).size:0;
       const isAlien=t.alien||has(t,/异形|泰伦|tyranid|xenos/i);
-      const extraSB=melee&&!w.noSB&&/动力拳|雷锤|power fist|thunder hammer/i.test(w.name)?Math.floor(u.s/10):0;
+      const extraSB=melee&&!w.noSB&&/动力拳|雷锤|power fist|thunder hammer/i.test(w.modelName||w.name)?Math.floor(u.s/10):0;
       const reactions=[['none','不反应'],['dodge','闪避'],...melee?[['parry','格挡']]:[]];
       const trained=has(u,/死亡守望训练|deathwatch training/i);
       const def=t.allout?'全力攻击后无法防御':t.reacted?'已用基础反应':t.guarded?'谨慎攻击 +10':'可反应';
@@ -155,10 +155,10 @@ window.DWAttack=(()=>{
     const master=bolter(u,w),acc=hasAcc(w)&&aim>0,scatter=/散射|scatter/i.test(w.qualities);
     const chapter=DWSquad.modifiers(u,t,w,k,range,{surprised:yes('surprised'),unaware:num('condition')===30,cover:!fire&&num('cover')>0,
       ork:yes('orkTarget'),outnumber:yes('outnumber'),carnage:yes('carnageMag')});
-    const raw=chapter.hit+(yes('zealPsy')?10:0)+(yes('thunderCall')?10:0)+(yes('knowEnemy')?10:0)+modes[k][1]+num('atkMod')+num('condition')+num('dwSize')+range+aim+fx.hit+(melee?fx.meleeHit:0)+(acc?10:0)+(master?10:0)
+    const raw=(melee?w.craftHit||0:0)+chapter.hit+(yes('zealPsy')?10:0)+(yes('thunderCall')?10:0)+(yes('knowEnemy')?10:0)+modes[k][1]+num('atkMod')+num('condition')+num('dwSize')+range+aim+fx.hit+(melee?fx.meleeHit:0)+(acc?10:0)+(master?10:0)
       -(untrained?20:0)-(unbraced?30:0)+(h&&!melee&&p.pinned?-20:0);
     const mod=Math.max(-60,Math.min(60,raw)),avoid=t.ag+num('agMod')+(unbraced?30:untrained?20:0);
-    const melta=/热熔|melta/i.test(w.qualities+' '+w.name)&&range>0;
+    const melta=/热熔|melta/i.test(w.qualities+' '+(w.modelName||w.name))&&range>0;
     const pen=Math.max(0,w.pen*(melta?2:1)+chapter.pen+num('penMod')+(melee?fx.meleePen:0));
     const bonus=chapter.damage+(yes('zealPsy')?2:0)+num('dmgMod')+num('dwSB')+fx.damage+(master?2:0);
     const def=str('defense'),react=!!def&&def!=='none';
@@ -169,6 +169,7 @@ window.DWAttack=(()=>{
     if(th)notes.push('规模 '+t.hp+' · 统一甲 '+t.body+' · '+DWHorde.status(t));
     if(fire)notes.push('忽略掩体与射击检定');
     if(yes('zealDaemon'))notes.push('正义狂热 · 忽略 TB');
+    if(melee&&w.craftHit)notes.push('武器工艺 '+sign(w.craftHit)+' 命中');
     if(master)notes.push('精通爆弹枪 +10 命中、+2 伤害');
     if(fx.hit)notes.push('小队战术 '+sign(fx.hit));
     if(acc)notes.push('精准瞄准 +10');
@@ -202,7 +203,7 @@ window.DWAttack=(()=>{
   function preview(x){
     const {u,w,t,k,h,th,fx,fire,base,mod,avoid,def,react,pool,acc,storm,scatter,range,untrained}=x;
     const r=fire?th?0:roll('avoid'):roll('attackRoll'),dodgedFire=fire&&!th&&r<=avoid;
-    const settings={w,base,mod,degree:x.chapter.degree,mode:k,untrained,reliability:roll('reliability',10),immune:h||fx.weaponOath,storm,scatter:scatter&&range===30};
+    const settings={w,base,mod,degree:x.chapter.degree,mode:k,untrained,reliability:roll('reliability',10),immune:h||fx.weaponOath||w.grade===2,storm,scatter:scatter&&range===30};
     const check=fire?{ok:!dodgedFire,dos:0,hits:dodgedFire?0:1}:E.attack({...settings,roll:r});
     const {dos,jammed,heat}=check;
     let n=check.hits;
@@ -224,7 +225,7 @@ window.DWAttack=(()=>{
     const precise=acc&&/基础|基本|basic/i.test(w.category)&&['single','called'].includes(k)?Math.min(2,Math.floor(dos/2)):0;
     if(precise)detail.push('精准 +'+precise+'d10');
     const extra=pool+precise, count=expr.n+Number(tear)+extra;
-    const bonus=expr.add+x.bonus+(w.melee&&/闪电爪|lightning claw/i.test(w.name)?dos:0);
+    const bonus=expr.add+x.bonus+(w.melee&&/闪电爪|lightning claw/i.test(w.modelName||w.name)?dos:0);
     const wrath=$('wrath')&&k==='charge'&&!u.wrathUsed&&n&&yes('specialMag')?roll('wrath',10):0;
     const heavy=$('heavy')&&yes('specialMag')?roll('heavy',5):0;
     const ignite=fire&&!th?roll('ignite'):0;
@@ -359,13 +360,14 @@ window.DWAttack=(()=>{
       if(u.used+cost>2)return report('本回合剩余动作不足。');
       if(k==='fate'&&u.hp<0)return report('命运点治疗不能消除致命伤。');
       if(k==='fate'&&!u.fate)return report('没有剩余命运点。');
-      if(k==='reload'&&(w.jammed||!w.clip))return report('请先排除卡壳，或选择有弹匣的武器。');
+      if(k==='reload'&&D100Kit.problem(u,w))return report(D100Kit.problem(u,w));
+      if(k==='reload'&&(w.jammed||!w.clip||w.ammo>=w.clip))return report('请先排除卡壳，或选择有弹匣的武器。');
       if(k==='jam'&&!w.jammed)return report('这件武器没有卡壳。');
       change(()=>{
         u.used+=cost;let msg=choices.find(x=>x[0]===k)[1];
         if(k==='reset'){u.used=u.follow=0;u.attacked=u.allout=u.guarded=false;}
         if(k==='recover')u.reacted=false;
-        if(k==='reload')w.ammo=w.clip;
+        if(k==='reload'){D100Kit.refill(u,w);msg+=' · 余弹 '+w.ammo+'/'+w.clip;}
         if(k==='jam'){const r=roll('utilRoll');w.jammed=r>u.bs;msg+=' '+r+' / '+u.bs+(w.jammed?' 失败':' 成功');}
         if(k==='fate'){const n=roll('utilRoll',10);u.fate--;DWSquad.onFate(u);u.hp=Math.min(u.max,u.hp+n);msg+=' · 掷出 '+n+'，当前 '+u.hp;}
         log(u.name+' · '+msg);

@@ -160,13 +160,15 @@ function edit(original,imported=false,warnings=[]){
   const presets=game.weapons();
   $('armory').innerHTML='<select id="preset" aria-label="武器预设">'+opts([['','自定义武器'],...presets.map((w,i)=>[i,w.name])],'')+'</select>'+btn('addWeapon','＋ 添加武器');
   function weaponList() {
-    $('equipped').innerHTML=draft.weapons.map((w,i)=>'<div class="gear"><span><b>'+esc(w.name)+'</b> · '+esc(game.describe(w))+'</span><button type="button" data-edit="'+i+'">修改</button><button type="button" data-remove="'+i+'">移除</button></div>').join('')||'<p class="note">没有武器。可从上方选择预设，也能自行输入。</p>';
+    $('equipped').innerHTML=draft.weapons.map((w,i)=>'<div class="gear"><span><b>'+esc(w.name)+'</b> · '+esc(game.describe(w)+(naval?'':D100Kit.summary(draft,w)))+'</span><button type="button" data-edit="'+i+'">修改</button><button type="button" data-remove="'+i+'">移除</button></div>').join('')||'<p class="note">没有武器。可从上方选择预设，也能自行输入。</p>';
   }
   weaponList();
   let open=false;
   function weaponEdit(w,index){
     open=true;
+    const sources=naval?[]:D100Kit.options(draft,w);
     $('weaponForm').innerHTML='<fieldset class="review" id="weaponFields"><h3>武器参数</h3>'+game.weaponFields(w)+
+      (sources.length?pick('supply','装填来源',sources,'keep')+'<p class="note">切换来源只改变备弹扣除位置，换弹种时请核对武器参数和特性。</p>':'')+
       '<div class="cluster sub">'+btn('storeWeapon','保存武器','primary')+btn('abortWeapon','取消')+'</div></fieldset>';
     const close=()=>{open=false;$('weaponForm').innerHTML='';$('editError').textContent='';};
     $('abortWeapon').onclick=close;
@@ -174,6 +176,7 @@ function edit(original,imported=false,warnings=[]){
       for(const f of $('weaponFields').elements)if(!f.reportValidity())return;
       try{
         const item=game.readWeapon(readForm($('weaponFields')),w);
+        if(sources.length)D100Kit.bind(item,str('supply'));
         if(index==null)draft.weapons.push(item);else draft.weapons[index]=item;
         weaponList();close();
       }catch(e){$('editError').textContent=e.message;}

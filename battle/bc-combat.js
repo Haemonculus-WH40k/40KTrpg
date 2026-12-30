@@ -3,6 +3,7 @@
 // No DOM or storage dependencies. All random inputs can be supplied by the caller.
 'use strict';
 const BCRules = (() => {
+  const supplies=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
   const minmax = (n,low,high) => Math.max(low,Math.min(high,n));
   const num = (n,fallback=0) => n!=='' && n!=null && Number.isFinite(+n) ? +n : fallback;
   const mod = n => n>0?'+'+n:String(n);
@@ -65,6 +66,7 @@ const BCRules = (() => {
       pinned:false,fear:false,stunned:false,prone:false,dead:false,minor:false,fearless:false,corruption:0,
       alignment:'无分',infamy:0,ip:0,pr:0,reactions:1,spent:0,acted:[],master:'',disobedient:false,
       grapple:'',control:false,broken:false,roundLoss:0,hordeRange:0,hordeMelee:[],...a};
+    if(a.ammoStock)b.ammoStock=supplies.stock(a);
     const marine=b.kind==='marine';
     b.shield=num(a.shield);b.overload=num(a.overload,10);
     b.daemon=num(a.daemon);b.unnaturalAg=num(a.unnaturalAg);
@@ -267,7 +269,7 @@ const BCRules = (() => {
     recoil:/后坐缓冲|recoil baffling/i,flame:/火焰|flame/i,
     thrown:/投掷|thrown/i
   };
-  const has=(w,q)=>quality[q].test(w.qualities+' '+(w.category||''));
+  const has=(w,q)=>q==='reliable'&&w.grade===1?!w.cancelUnreliable:q==='unreliable'&&w.grade===-1?true:quality[q].test(w.qualities+' '+(w.category||''));
   function parryMod(w) {
     if (!w) return 0;
     if (/沉重|笨重|unwieldy/i.test(w.qualities)) return null;
@@ -275,7 +277,7 @@ const BCRules = (() => {
     if (has(w,'unbalanced')) return -10;
     return /平衡|balanced/i.test(w.qualities)?10:0;
   }
-  const nonLegion=(a,w)=>a.kind!=='marine'&&/军团|legion/i.test(w.name);
+  const nonLegion=(a,w)=>a.kind!=='marine'&&/军团|legion/i.test(w.modelName||w.name);
   const rank=(w,expression)=>num(w.qualities.match(new RegExp('(?:'+expression+')\\s*[(（](\\d+)','i'))?.[1]);
   function reloadCost(w) {
     const duration=String(w.reload);
@@ -286,6 +288,8 @@ const BCRules = (() => {
   }
   function reload(a,w) {
     if (has(w,'thrown')) throw Error('投掷物为消耗品，请在管理装备中核对携带数量');
+    const error=supplies.problem(a,w);
+    if(error)throw Error(error);
     if (w.ammo>=w.clip) throw Error('弹匣已满');
     const left=w.reloadLeft||reloadCost(w);
     const available=(a.pinned?1:2)-a.spent;
@@ -293,7 +297,7 @@ const BCRules = (() => {
     const used=Math.max(0,Math.min(left,available));
     spend(a,'reload',used);a.aim=0;
     w.reloadLeft=left-used;
-    if (!w.reloadLeft) w.ammo=w.clip;
+    if (!w.reloadLeft) supplies.refill(a,w);
     return w.name+' · 装填'+(w.reloadLeft?'还需 '+w.reloadLeft+' 个半动作':'完成，'+w.ammo+' 发');
   }
   function modeList(w) {
@@ -309,8 +313,8 @@ const BCRules = (() => {
     if (has(w,'spray')) return ['喷射锥形区',0];
     return d<=Math.min(2,w.range/2-1)?['抵近',30]:d<w.range/2?['近距',10]:d>w.range*3?['极远',-30]:d>w.range*2?['远距',-10]:['常距',0];
   }
-  const variable=w=>/可调功率|变动功率|variable/i.test(w.qualities)||/^(?:长)?激光(?:手枪|枪|卡宾枪)$/.test(w.name);
-  const effectiveRange=(a,w)=>has(w,'thrown')&&/手雷/.test(w.name)?3*num(a.sb):w.range;
+  const variable=w=>/可调功率|变动功率|variable/i.test(w.qualities)||/^(?:长)?激光(?:手枪|枪|卡宾枪)$/.test(w.modelName||w.name);
+  const effectiveRange=(a,w)=>has(w,'thrown')&&/手雷/.test(w.modelName||w.name)?3*num(a.sb):w.range;
   function plan(units,a,w,b,p) {
     const mode=p.mode, melee=w.melee, spray=mode==='spray', suppress=mode.startsWith('suppress');
     const auto=mode==='auto'||mode==='suppressAuto', semi=mode==='semi'||mode==='suppressSemi';
@@ -321,6 +325,7 @@ const BCRules = (() => {
     const [zone,rangeMod]=band({...w,range},distance);
     const [label,base,cost]=modes[mode], modifiers=[], notes=[];
     const add=(s,n)=>{if(n) modifiers.push([s,n]);};
+    if(w.melee&&w.craftHit)add('武器工艺',w.craftHit);
     if (!modeList(w).includes(mode)) throw Error('武器不支持此攻击方式');
     const twin=has(w,'twin'),storm=has(w,'storm');
     const rate=melee?Math.max(1,bonus(a.ws)):w.rof[auto?2:semi?1:0];
@@ -335,7 +340,7 @@ const BCRules = (() => {
     const extra=accurate&&!has(w,'heavy')&&!has(w,'pistol')&&!has(w,'thrown')&&!semi&&!auto;
     const force=has(w,'force')?num(a.pr):0;
     const taint=has(w,'taint')?bonus(a.corruption):0;
-    const fist=/动力拳|链锯拳|power fist|chainfist/i.test(w.name);
+    const fist=/动力拳|链锯拳|power fist|chainfist/i.test(w.modelName||w.name);
     let damage=force+taint+las+(melee?num(a.sb)+(fist?num(a.sb):0):0)+num(p.damageMod);
     let pen=w.pen+(las===2?2:0)+num(p.penMod)+force+(maximal?2:0);
     const hordeDice=hordeShot&&!mixed?Math.min(2,bonus(a.wounds)):0;
@@ -398,7 +403,7 @@ const BCRules = (() => {
     if (b.daemon>0) notes.push('目标恶魔特质 '+b.daemon+' 已计在 TB 内');
     if (mode==='charge') notes.push('先确认能直线冲刺至少 4 米');
     if (mode==='swift'||mode==='lightning') notes.push('需对应天赋');
-    if(mode==='swift'&&/闪电爪|lightning claw/i.test(w.name)) notes.push('闪电爪依 FAQ 例，每满两成功度多一击');
+    if(mode==='swift'&&/闪电爪|lightning claw/i.test(w.modelName||w.name)) notes.push('闪电爪依 FAQ 例，每满两成功度多一击');
     if (mode==='all') notes.push('下次行动前无法闪避或招架');
     if (suppress) notes.push('45° 区内全体检定压制，随机分配命中');
     const jam=melee||spray||hordeShot||has(w,'thrown')?Infinity:las===2||has(w,'unreliable')||has(w,'overheat')?91:has(w,'reliable')?100:
@@ -431,7 +436,7 @@ const BCRules = (() => {
         dice[dice.indexOf(Math.min(...dice))]=t.dos;
         fate.used=replaced=true;
       }
-      const flat=formula.base+ctx.damage+(/闪电爪|lightning claw/i.test(w.name)?t.dos*(p.pairedClaw?2:1):0);
+      const flat=formula.base+ctx.damage+(/闪电爪|lightning claw/i.test(w.modelName||w.name)?t.dos*(p.pairedClaw?2:1):0);
       total+=dice.reduce((sum,n)=>sum+n,flat);
       groups.push('['+dice.join('，')+']'+mod(flat)+(tearing?' 弃 '+discarded:''));
     }
@@ -553,6 +558,7 @@ const BCRules = (() => {
     }
     if (c.suppress) for(const u of allocation(units,b,p,c,0)) lines.push(pin(u.b,c.auto?-20:-10,u.p.pinRoll));
     if (!c.spray&&t.value>=c.jam) {
+      if(w.grade===2){lines.push('最高工艺 · 本次未命中，不发生卡壳或过热');return {lines,critical};}
       w.hot=has(w,'overheat');
       w.jammed=!w.hot;
       if(w.hot) w.cooldown=2;
@@ -560,7 +566,7 @@ const BCRules = (() => {
       return {lines,critical};
     }
     if (t.ok) {
-      hits=c.suppress||(c.mode==='swift'&&/闪电爪|lightning claw/i.test(w.name))?1+Math.floor(t.dos/2):c.auto||c.mode==='lightning'?t.dos:
+      hits=c.suppress||(c.mode==='swift'&&/闪电爪|lightning claw/i.test(w.modelName||w.name))?1+Math.floor(t.dos/2):c.auto||c.mode==='lightning'?t.dos:
         c.semi||c.mode==='swift'?1+Math.floor(Math.max(0,t.dos-1)/2):1;
       hits=Math.min(c.shots,hits)*(c.storm?2:1);
       if (c.twin&&p.twin==='hit') hits++;
@@ -626,7 +632,7 @@ const BCRules = (() => {
       for(let i=0;i<actual&&!u.dead;i++) {
         const index=mob&&c.blast?Math.floor(i/c.blast):i;
         const raw=c.blast?(shared[index]??=damageRoll(w,c,t,p,manual,fate)):damageRoll(w,c,t,p,manual,fate);
-        if (c.spray&&raw.nine&&!c.hordeShot&&!has(w,'reliable')) {w.jammed=true;lines.push('喷射伤害骰出现 9，武器卡壳');}
+        if (c.spray&&w.grade!==2&&raw.nine&&!c.hordeShot&&!has(w,'reliable')) {w.jammed=true;lines.push('喷射伤害骰出现 9，武器卡壳');}
         const l=mob||c.spray?'body':hitLocation(first,i,!!p.left);
         const result=soak(u,l,raw,c.pen,def);
         lines.push(u.name+' · '+(mob?'规模':locations[l])+' '+raw.text+'，'+result.text+'，剩余 '+u.wounds);

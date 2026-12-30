@@ -1,6 +1,7 @@
 // 死亡守望 · 战锤40K人物卡生成器 D100 1.0.2。TXT/MD 为最终卡，JSON 为开卡草稿。
 (function (root) {
 'use strict';
+const kit=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
 const stats = {WS:'武器技能',BS:'射击技能',S:'力量',T:'坚韧',Ag:'敏捷',Int:'智力',Per:'感知',WP:'意志',Fel:'交际'};
 const clean = v => typeof v==='string' ? v.trim() : '';
 const norm = v => clean(v).normalize('NFKC').replace(/[−–—]/g,'-');
@@ -470,7 +471,10 @@ const powerArmor=[ // 头、躯干、双臂、双腿、穿戴力量
   [8,9,8,8,20],[8,9,8,8,20],[8,10,8,8,20],[8,11,8,8,20]
 ];
 const zones=['头','躯干','左臂','右臂','左腿','右腿'];
-const worn=(mission,source,label,defaultOn=true)=>mission.wear?.['issue/'+source+'/'+label+'/1']?.on??defaultOn;
+function worn(mission,source,label,defaultOn=true){
+  const s=mission.wear?.['issue/'+source+'/'+label+'/1'];
+  return !s?.stowed&&(s?.on??defaultOn);
+}
 
 function draftArmor(u,r,mission,warnings) {
   const index=marks.indexOf(u.armorMark);
@@ -521,6 +525,7 @@ function draftArmor(u,r,mission,warnings) {
         if(n===6)u.ag+=5;
       }
     }
+    if(kit.rank(mission.wear?.['issue/基础配发/阿斯塔特动力甲/1']?.unit_quality)===2)ap.forEach((v,i)=>{if(v)ap[i]++;});
     if(has('原始状态'))ap.forEach((value,i)=>ap[i]=value+1);
     if(!ap[0])adjustments.bareHead=true;
   }
@@ -540,17 +545,23 @@ function draftArmor(u,r,mission,warnings) {
 }
 
 function draftGear(u,j,r,mission,warnings) {
+  const issued=[];
   const useAppendix=j.house_rules?.options?.dw_weapon_table==='appendix';
-  function add(id,name,carried=false,qty=1) {
+  function add(id,name,carried,qty,row) {
     const base=duplicateIDs[id]||id;
     const profile=profiles[useAppendix ? appendix[base]||base : base];
-    const item=specialWeapon(u,name,carried)||weapon(u,name,carried,qty,profile);
+    const custom=row.custom&&kit.profile(row.desc);
+    let item;
+    if(custom){
+      const [cat,range,rate,dmg,pen,clip,reload,traits]=custom;
+      item=weapon(u,name,carried,qty,['',cat,dmg,pen,traits,range,rate,clip,reload]);
+    }else if(!row.custom)item=specialWeapon(u,name,carried)||weapon(u,name,carried,qty,profile);
     if(!item){
       u.gearNotes.push(name);
       warnings.push(name+' 暂未自动结算，请核对装备或导入 TXT/MD 完整卡。');
       return;
     }
-    if(/^Astartes Force (Sword|Staff)$/.test(profile?.[0])&&u.pr>0){
+    if(!row.custom&&/^Astartes Force (Sword|Staff)$/.test(profile?.[0])&&u.pr>0){
       item.damage=item.damage.replace(/\+(\d+)$/,(_,x)=>'+'+(+x+u.pr));
       item.pen+=u.pr;
       if(!item.qualities.includes('Force'))item.qualities='Force, '+item.qualities;
@@ -566,10 +577,10 @@ function draftGear(u,j,r,mission,warnings) {
       const t=item.reload.match(/^(\d*)Full$/i);
       if(t)item.reload=+t[1]>1 ? (+t[1]/2)+' 全动作' : '半动作';
     }
-    u.weapons.push(item);
+    return item;
   }
   function issue(id,name,source='专长配发',qty=1,defaultOn=true){
-    add(id,name,!worn(mission,source,name,defaultOn),qty);
+    issued.push({id,label:name,key:'issue/'+source+'/'+name+'/1',on:defaultOn,qty});
   }
   if(own(specialties,u.specialty)) {
     if(!['突击陆战队员','毁灭者'].includes(u.specialty))issue(3255,'阿斯塔特爆弹枪（分弹器）');
@@ -591,25 +602,20 @@ function draftGear(u,j,r,mission,warnings) {
   if(r['ch.trapping'])u.gearNotes.push(clean(r['ch.trapping']));
   if(r['job.gear']&&u.specialty==='技术军士')u.gearNotes.push(clean(r['job.gear']));
   if(mission.ammo&&u.specialty==='战术陆战队员')u.gearNotes.push(clean(mission.ammo));
-  function extra(item,key) {
-    if(item?.custom) {
-      const label=clean(item.custom.name)||'自定义装备';
-      const desc=clean(item.custom.detail);
-      const qty=number(item.qty??1,'装备数量',1,9999);
-      textGear(u,[label+' ×'+qty,mission.wear?.[key]?.on?'已穿戴':'携带','','',desc],warnings);
-      warnings.push('请核对自定义装备「'+label+'」的属性修正。');
-      return;
+  for(const row of kit.prepare('dw',j,issued,u,x=>warnings.push(x))){
+    const armor=kit.armor(row);
+    if(armor){
+      if(row.on)for(const [i,key] of ['head','body','leftArm','rightArm','leftLeg','rightLeg'].entries()){
+        const ap=armor[[0,1,2,2,3,3][i]];
+        if(ap)u[key]=Math.max(u[key],ap+Number(kit.rank(row.q)===2));
+      }
+      continue;
     }
-    check(item && typeof item==='object','装备记录不完整，请重新保存角色卡。');
-    const id=number(item?.id??0,'装备编号',-99999,99999);
-    const name=clean(item.name)||profiles[duplicateIDs[id]||id]?.[0]||'装备 #'+id;
-    add(id,name,!mission.wear?.[key]?.on,number(item.qty??1,'装备数量',1,9999));
-    if(item.upgrade||item.master||item.quality&&item.quality!=='普通')warnings.push(name+' 的工艺或改装请手动核对。');
-  }
-  list(mission.items).forEach((item,i)=>extra(item,'task/'+i));
-  for(const [key,item] of Object.entries(j.signatures||{})){
-    if(item?.id!=null||item?.custom)extra(item,'signature/'+key);
-    else warnings.push('请核对标志性装备，建议导入 TXT/MD 完整卡。');
+    const name=row.label.startsWith('装备 #')?profiles[duplicateIDs[row.id]||row.id]?.[0]||row.label:row.label;
+    const w=add(row.id,name,!row.on,row.left,row);
+    if(!w)continue;
+    for(let i=0;i<kit.copies(row,w.category==='投掷');i++)u.weapons.push(kit.apply(u,{...w},row,'dw'));
+    if(row.item.upgrade)warnings.push(name+' 的改装请核对。');
   }
 }
 

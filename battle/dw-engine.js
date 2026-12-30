@@ -17,7 +17,7 @@
     const dos=ok?t.dos+degree:0;
     const hits=!ok?0:((burst?Math.min(w[mode],1+Math.floor(dos/(mode==='semi'?2:1))):1)
       +(scatter?Math.floor(dos/2):0))*(storm?2:1);
-    return {...t,ok,dos,hits,failed,jammed:failed&&!immune&&!rule.heat&&(!rule.reliable||reliability===10),heat:failed&&rule.heat};
+    return {...t,ok,dos,hits,failed,jammed:failed&&!rule.immune&&!immune&&!rule.heat&&(!rule.reliable||reliability===10),heat:failed&&rule.heat};
   }
   function damage({rolls,tearing=false,proven=1,dos=0,bonus=0,furyAt=10}){
     const kept=rolls.slice().sort((a,b)=>a-b);

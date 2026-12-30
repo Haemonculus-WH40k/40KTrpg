@@ -200,7 +200,7 @@
   function weaponLine(w) {
     return [w.melee?'近战':w.range+' 米　'+rate(w),w.damage+' '+w.type+(w.melee?' + SB':''),'Pen '+w.pen,
       !w.melee&&w.clip?R.has(w,'thrown')?'剩余 '+w.ammo+' 枚':'弹药 '+w.ammo+'/'+w.clip+'　装填 '+(w.reloadLeft?'余 '+w.reloadLeft+' 个半动作':w.reload):'',
-      w.qualities,w.hot?'过热':w.cooldown?'充能中':w.jammed?'卡壳':''].filter(Boolean).join(' · ');
+      w.qualities+D100Kit.summary(focus(),w),w.hot?'过热':w.cooldown?'充能中':w.jammed?'卡壳':''].filter(Boolean).join(' · ');
   }
   function attackPanel(a) {
     if (!active(a)) return block('已退场',text(a.retired?'献祭恶名求生，本场无法行动。':'请从先攻序列切换操作对象。')+btn('next','下一位 ›'));
@@ -568,10 +568,13 @@
         str('damage','伤害（不含 SB）',w.damage,'required')+select('type','伤害类型',types,w.type)+field('pen','穿甲 Pen',w.pen)+field('range','射程（米）',w.range)+
         select('single','单发',[[1,'S'],[0,'−']],w.rof[0])+field('semi','半自动发数',w.rof[1])+field('auto','全自动发数',w.rof[2])+
         field('clip','弹匣容量',w.clip)+field('ammo','当前弹量',w.ammo)+str('reload','装填动作',w.reload))+
+      (D100Kit.options(focus(),w).length?select('supply','装填来源',D100Kit.options(focus(),w),'keep')+text('切换来源只改变备弹扣除位置，换弹种时请核对武器参数和特性。'):'')+
       str('qualities','武器特性',w.qualities)+text('多项特性以空格分隔。可识别可靠、不可靠、过热、撕裂、精准、散射、喷射、爆炸、双联、风暴、热熔、重型、手枪、极限、腐化、灵能、克敌、破坏、亚空间武器等。')+
       flex(check('jammed','卡壳',w.jammed)+check('hot','过热',w.hot)),data=>{
         R.parseDamage(data.damage);
-        const x=R.weapon({...data,melee:data.kind==='melee',rof:[data.single,data.semi,data.auto]});
+        const x=R.weapon({...w,...data,melee:data.kind==='melee',rof:[data.single,data.semi,data.auto]});
+        D100Kit.bind(x,data.supply);
+        delete x.supply;
         if (!R.modeList(x).length) throw Error('请至少选择一种射击模式');
         if (!x.melee&&x.range<=0) throw Error('请输入有效射程');
         commit((s,a)=>{
@@ -598,7 +601,7 @@
   }
   function importer() {
     edit('导入开卡器角色',
-      text('可多选 BC 开卡器文件，或粘贴一张角色卡。自选装备和穿戴效果以文本卡的最终数值为准，导入后可在管理属性和管理装备中核对。')+
+      text('可多选 BC 开卡器文件，或粘贴一张角色卡。新版 JSON 可保留别名、逐件品质和弹药数量。若显示「待选备弹」，请在管理装备中编辑武器，选择装填来源。')+
       field('file','角色文件','','file','multiple accept=".txt,.json,.md"')+
       '<label>粘贴角色卡<textarea name="paste" rows="6"></textarea></label>'+select('side','阵营',['我方','敌方','中立']),
       async data=>{

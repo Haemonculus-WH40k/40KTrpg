@@ -2,6 +2,7 @@
 // The JSON export contains *base* stats and the selected option labels.
 'use strict';
 const OWImport = (() => {
+const kit=typeof D100Kit!=='undefined'?D100Kit:require('./d100-kit.js');
   const regiments = {
     "卡迪安突击兵":{"mods":{"Ag":3,"BS":3,"Per":-3,"WP":3},"talents":["仇恨（混沌仆从）","快速装填"],"skills":["指挥","操作（地面载具）"],"gear":["优秀工艺M36激光枪","自动手枪","匕首","防弹甲","破片手雷×2","破甲手雷×2"]},
     "卡塔昌丛林战士":{"mods":{"Ag":3,"S":3},"wounds":2,"talents":["抗性（恐惧）","疾跑"],"gear":["激光卡宾枪","极品剑","匕首","防弹背心","防弹头盔","破片手雷×3","烟雾弹×2"]},
@@ -297,28 +298,41 @@ const OWImport = (() => {
     if(custom?.home==='贵族出身') a.logistics+=10;
     if(a.talents.includes('军务部威望')) a.logistics+=5;
     if(custom?.drawback==='叛徒卫队') a.logistics=0;
-    for(const item of data.items||[]) gear.push(typeof item==='string'?item:str(item?.name||item?.label||item?.item));
-    const kit=[...new Set(gear.map(str).filter(Boolean))];
-    for(const label of kit) {
-      const name=get(aliases,clean(label))||clean(label);
-      const profile=get(armour,name);
-      if(profile) apKeys.forEach((k,i)=>a.ap[k]=Math.max(profile[i],a.ap[k]));
+    const entries=kit.prepare('ow',data,gear,a,x=>notes.push(x)).filter(r=>r.on);
+    for(const row of entries){
+      const item=kit.bare(row.label);
+      const part=kit.armor(row)||get(armour,get(aliases,item)||item);
+      if(!part)continue;
+      const extra=Number(kit.rank(row.q)===2);
+      Object.keys(a.ap).forEach((key,i)=>{if(part[i])a.ap[key]=Math.max(a.ap[key],part[i]+extra);});
     }
-    if(kit.includes('优秀工艺颅骨装甲')) a.ap.head++;
-    if(kit.includes('优秀工艺心脏植入物')) a.ap.body++;
+    const worn=entries.map(r=>r.label);
+    if(worn.includes('优秀工艺颅骨装甲')) a.ap.head++;
+    if(worn.includes('优秀工艺心脏植入物')) a.ap.body++;
     if(a.talents.some(t=>t==='冷酷无情'||t==='冷酷')) a.insanity++;
     const extra=k=>num(job.unnatural?.[k])||num(a.talents.join(' ').match(new RegExp('超自然'+(k==='S'?'力量':'坚韧')+'（[+]([0-9]+)）'))?.[1]);
-    a.sb=Math.floor(a.s/10)+extra('S')+Number(kit.includes('猩红战甲'));
+    a.sb=Math.floor(a.s/10)+extra('S')+Number(worn.includes('猩红战甲'));
     a.tb=Math.floor(a.t/10)+extra('T');
     a.maxWounds=a.wounds;
     if(job.comrade!=='无' && str(r.companion)) a.comrade={name:str(r.companion),demeanour:str(r.demeanour)};
-    for(const item of kit) {
-      const key=clean(item), profile=get(weapons,key)||get(weapons,get(aliases,key));
-      if (profile) addWeapon(a,item,profile,a.talents.includes('快速装填'));
-      else if(/发射器|烟雾弹|闪光弹/.test(item)) notes.push(item+' 需按弹药或特性手动处理。');
+    for(const row of entries){
+      const item=row.label,key=kit.bare(item);
+      row.desc=kit.detail(row.desc,a.sb);
+      const source=row.desc?(kit.profile(row.desc)?row.desc:null):row.custom?null:get(weapons,key)||get(weapons,get(aliases,key));
+      if(!source){
+        if(row.custom&&/远程|近战|武器/.test(row.kind)||/发射器|烟雾弹|闪光弹/.test(item))notes.push(item+' 的参数不完整或依赖弹种，请在管理装备中核对。');
+        continue;
+      }
+      const count=kit.copies(row,/Thrown/i.test(source));
+      for(let i=0;i<count;i++){
+        const holder={...a,weapons:[]};
+        addWeapon(holder,item,source,a.talents.includes('快速装填'));
+        const w=holder.weapons[0];
+        if(!w){notes.push(item+' 的参数不完整或依赖弹种，请在管理装备中核对。');break;}
+        a.weapons.push(kit.apply(a,w,row,'ow',row.issued));
+      }
     }
-    if(data.items?.length||Object.keys(data.loadout||{}).length||data.followers?.length)
-      notes.push('有自选装备、穿戴方案或随员，请以导出的 TXT / MD 复核。');
+    if(data.followers?.length)notes.push('请核对随员和战友。');
     a.notes=[...notes,str(r.notes)].filter(Boolean).join(' ');
     return a;
   }
