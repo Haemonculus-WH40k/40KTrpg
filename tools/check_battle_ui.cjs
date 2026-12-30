@@ -32,6 +32,18 @@ async function check(browser) {
     assert.ok(await page.locator('h1').evaluate(el => el.offsetHeight < 1.5 * parseFloat(getComputedStyle(el).lineHeight)));
   }
 
+  const generator=page.locator('#generator[download]');
+  const zip=await generator.getAttribute('href');
+  assert.match(zip,/^downloads\/战锤40K人物卡生成器-Win64-D100-[\d.]+\.zip$/);
+  assert.match(await generator.innerText(),/伟大的lichzeta/);
+  await page.click('#resources');
+  const offline=page.locator('#offline[open] a[download][href$=".zip"]');
+  assert.equal(await offline.getAttribute('href'),zip);
+  assert.match(await offline.innerText(),/伟大的lichzeta/);
+  assert.ok(await page.locator('#offline .scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.keyboard.press('Escape');
+  const fileInfo=await require('node:fs/promises').stat(path.join(root,zip));
+  assert.ok(fileInfo.isFile() && fileInfo.size>0);
   await resize(1366);
   assert.equal(await page.locator('.shelves article').count(),5);
   await page.fill('#phrase','战友');
@@ -221,6 +233,50 @@ async function check(browser) {
     await page.click('#rtMenu');
     await page.click('[data-view="powers"]');
     await page.waitForSelector('#powerSearch');
+  }
+  // Exercise the actual commit and undo path separately from cancelling a preview.
+  for (const system of ['deathwatch','roguetrader','roguetrader&mode=void']) {
+    const naval=system.includes('void'),dw=system==='deathwatch';
+    await resize(1366);
+    await goto('battle/?system='+system);
+    await page.waitForSelector('#stage');
+    // The previous navigation test leaves the last unit selected in this browser context.
+    await page.evaluate(()=>{state=demos();render();});
+    if (naval) {
+      await page.click('#execute');
+      await page.selectOption('#aimAt0','2');
+      await page.fill('#fireRoll0','11');
+      await page.click('#fireNow');
+      await page.fill('#damage0_0','9 9');
+    } else {
+      await page.fill(dw?'#attackRoll':'#toHit','13');
+      await page.click(dw?'#fire':'#roll');
+      const dice=page.locator(dw?'form:has(#apply) input[id^="hit"]':'form:has(#apply) input[id^="dice"]');
+      await dice.first().waitFor();
+      for(const field of await dice.all()) {
+        const values=(await field.inputValue()).trim().split(/\s+/);
+        await field.fill(values.map(()=>'9').join(' '));
+      }
+    }
+    const snapshot=()=>page.evaluate(()=>({
+      spent:active().used, attacked:active().attacked, fired:active().fired,
+      ammo:active().weapons?.[0].ammo,
+      units:state.units.map(u=>({hp:u.hp,crew:u.crew,morale:u.morale}))
+    }));
+    const before=await snapshot();
+    await page.click(naval?'#commitFire':'#apply');
+    const after=await snapshot();
+    assert.ok(after.units.some((u,i)=>u.hp<before.units[i].hp),system+' damage');
+    if (naval) {
+      assert.equal(after.fired,true);
+      assert.ok(after.units[1].crew<before.units[1].crew && after.units[1].morale<before.units[1].morale);
+    } else {
+      assert.equal(after.attacked,true);
+      assert.equal(after.ammo,before.ammo-1);
+      assert.ok(after.spent>before.spent);
+    }
+    await page.click('#undo');
+    assert.deepEqual(await snapshot(),before,system+' undo');
   }
   await page.unroute('**/*');
   // A local copy in /40KTrpg/ keeps the portal links. A downloaded file stands alone.

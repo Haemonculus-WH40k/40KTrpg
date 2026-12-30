@@ -194,7 +194,7 @@ def sync_portal(repo: Path, landing: bool) -> None:
     if landing:
         for name in ("index.html", "forthefalsegod.html"):
             shutil.copy2(ROOT / name, repo / name)
-        for name in ("assets", "dispatch", "battle", "tables", "darkheresy/downloads", "deathwatch/downloads", "roguetrader/downloads", "onlywar/downloads", "blackcrusade/downloads"):
+        for name in ("assets", "dispatch", "battle", "tables", "downloads", "darkheresy/downloads", "deathwatch/downloads", "roguetrader/downloads", "onlywar/downloads", "blackcrusade/downloads"):
             shutil.copytree(ROOT / name, repo / name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
 
 

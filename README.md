@@ -2,6 +2,8 @@
 
 [进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
 
+[下载战锤40K人物卡生成器 D100 v1.0.2](https://haemonculus-wh40k.github.io/40KTrpg/downloads/战锤40K人物卡生成器-Win64-D100-1.0.2.zip)　作者 **伟大的lichzeta**。适用于 Windows 64 位，ZIP 约 34 MiB。完整解压后运行 `战锤40K人物卡生成器.exe`，保留同级的 `_runtime` 文件夹。将生成的 JSON、TXT 或 MD 角色卡导入对应的战斗终端。
+
 首页可以检索五套中文规则书的标题和正文，按规则筛选后直接打开对应章节。按 `/` 可聚焦搜索框。在阅读器左上方能切换到当前规则的战斗终端和速查页。
 
 | 规则 | 中文资料 | 跑团工具 | 离线规则书 |

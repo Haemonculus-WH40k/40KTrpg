@@ -85,13 +85,18 @@ kbd{font:14px/20px Consolas,monospace;width:21px;text-align:center;border:1px so
 .quick button{position:relative;padding:6px 0}
 .quick button+button{margin-left:27px}
 .quick button+button:before{content:"";position:absolute;left:-14px;top:35%;height:30%;border-left:1px solid var(--rule)}
-.quick button:hover,.chm:hover,.title:hover h3,#resources:hover{color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.quick button:hover,.chm:hover,.title:hover h3,#generator:hover,#resources:hover{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 /* Catalogue and desk */
 .section-heading{gap:17px;margin:28px 0 18px}
 .section-heading h2{font-size:25px;letter-spacing:.08em}
 .section-heading span{color:var(--muted)}
 .section-heading i{height:1px;flex:1;background:var(--rule)}
-#resources{font-size:14px;gap:7px;padding:5px 0}
+#generator,#resources{display:flex;align-items:center;font-size:14px;gap:7px;padding:5px 0}
+#generator small,.file small{font-size:12px;color:var(--muted)}
+#generator small{padding-left:4px}
+#resources::before{content:"";height:1em;border-left:1px solid var(--rule);margin-right:10px}
+.file small{display:block;margin-top:2px}
+.file .icon{flex-shrink:0}
 .shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.35vw,38px)}
 .darkheresy{--accent:var(--red)}
 .deathwatch{--accent:#334451}
@@ -153,7 +158,7 @@ dialog::backdrop{background:#151310ad}
 .dialog-top,.bar,#filters,#status{flex-shrink:0}
 #offline h3{font-size:18px;color:var(--red);margin:5px 0 8px;letter-spacing:.05em}
 .file{min-height:44px;gap:16px;justify-content:space-between;border-bottom:1px solid var(--rule);padding:5px 8px}
-#offline .file+h3{margin-top:23px}
+#offline :is(.file,p)+h3{margin-top:23px}
 .file:hover,.match:hover,#more:hover{background:#fff8e799}
 #offline p,#status{font-size:13px;color:var(--muted);margin-top:13px}
 #search{width:min(94%,800px)}
@@ -247,7 +252,8 @@ mark{background:#eec38e;color:#571a12}
   .section-heading{gap:12px;margin:18px 0 11px}
   .section-heading h2{font-size:21px}
   .section-heading span{font-size:11px;letter-spacing:.09em}
-  #resources{font-size:13px}
+  #resources,#generator{font-size:13px}
+  #resources::before{margin-right:5px}
   .shelves{grid-template-columns:1fr;gap:18px}
   .cover{padding:16px 0 15px 18px}
   h3{font-size:26px}
@@ -270,7 +276,14 @@ mark{background:#eec38e;color:#571a12}
   .match{padding-inline:4px}
   .file{font-size:14px;gap:8px}
 }
+@media(max-width:580px){
+  .section-heading span{display:none}
+  #generator{display:grid;grid-template-columns:auto auto;justify-items:center;gap:0 5px;padding:0}
+  #generator small{grid-column:1/-1;padding:0;font-size:11px}
+}
 @media(max-width:380px){
+  .section-heading{gap:6px}
+  #resources::before{display:none}
   nav>a,summary{font-size:13px;letter-spacing:0}
   .bar{padding-left:9px;gap:6px}
   .bar button{min-width:60px;font-size:16px}
