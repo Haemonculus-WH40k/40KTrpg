@@ -34,16 +34,23 @@ async function check(browser) {
 
   const generator=page.locator('#generator[download]');
   const zip=await generator.getAttribute('href');
-  assert.match(zip,/^downloads\/战锤40K人物卡生成器-Win64-D100-[\d.]+\.zip$/);
+  const match=/^downloads\/战锤40K人物卡生成器-Win64-D100-(\d+\.\d+\.\d+)\.zip$/.exec(zip);
+  assert.ok(match,zip);
+  const fileInfo=await require('node:fs/promises').stat(path.join(root,zip));
+  assert.ok(fileInfo.isFile() && fileInfo.size>0);
+  const version='D100 v'+match[1];
+  const size='ZIP '+Number((fileInfo.size/1024**2).toFixed(1))+' MiB';
+  const title=await generator.getAttribute('title');
+  assert.ok(title.includes(version+' ·') && title.includes(size),title);
   assert.match(await generator.innerText(),/伟大的lichzeta/);
   await page.click('#resources');
   const offline=page.locator('#offline[open] a[download][href$=".zip"]');
   assert.equal(await offline.getAttribute('href'),zip);
   assert.match(await offline.innerText(),/伟大的lichzeta/);
+  assert.ok((await offline.innerText()).split('\n')[0].endsWith(version));
+  assert.ok((await page.innerText('#offline')).includes(size));
   assert.ok(await page.locator('#offline .scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
   await page.keyboard.press('Escape');
-  const fileInfo=await require('node:fs/promises').stat(path.join(root,zip));
-  assert.ok(fileInfo.isFile() && fileInfo.size>0);
   await resize(1366);
   assert.equal(await page.locator('.shelves article').count(),5);
   await page.fill('#phrase','战友');

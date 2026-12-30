@@ -2,7 +2,7 @@
 
 [进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
 
-[下载战锤40K人物卡生成器 D100 v1.0.2](https://haemonculus-wh40k.github.io/40KTrpg/downloads/战锤40K人物卡生成器-Win64-D100-1.0.2.zip)　作者 **伟大的lichzeta**。适用于 Windows 64 位，ZIP 约 34 MiB。完整解压后运行 `战锤40K人物卡生成器.exe`，保留同级的 `_runtime` 文件夹。将生成的 JSON、TXT 或 MD 角色卡导入对应的战斗终端。
+[下载战锤40K人物卡生成器 D100 v1.0.11](https://haemonculus-wh40k.github.io/40KTrpg/downloads/战锤40K人物卡生成器-Win64-D100-1.0.11.zip)　作者 **伟大的lichzeta**。适用于 Windows 64 位，ZIP 约 34.2 MiB。升级前请备份角色和团规。将压缩包完整解压到新目录后运行 `战锤40K人物卡生成器.exe`，保留同级的 `_runtime` 文件夹。战斗终端支持 JSON、TXT 和 MD。要保留武器别名，请导入 TXT 或 MD。
 
 首页可以检索五套中文规则书的标题和正文，按规则筛选后直接打开对应章节。按 `/` 可聚焦搜索框。在阅读器左上方能切换到当前规则的战斗终端和速查页。
 
@@ -24,14 +24,14 @@
   - 攻击预览列出已计入的命中、穿甲、伤害和防御修正。按需要勾选突袭、兽人、人数优势等条件。额外移动、叙事限制及未列入预览的条件由 GM 确认。
   - [集群战斗](battle/?system=deathwatch&view=horde)提供五种模板，支持规模、射击次数、附加伤害、士气、压制和集群对决。表 13–1 未列出的体型可由 GM 覆盖。
   - 依据英文核心书及 [Living Errata v1.1](https://images-cdn.fantasyflightgames.com/filer_public/ce/5e/ce5ee4eb-8277-4545-b673-e1dc6a6cf502/deathwatch-living-errata-v1-1.pdf)。武器预设中「可选 1.1」为勘误附录的替代数据。每次结算一个目标，分火、特殊重掷、反应转让和未自动处理的扩展能力由 GM 按提示裁定。
-- **行商浪人个人战**　首次打开可试用演练队伍。点「新遭遇」后导入 D100 1.0.2 开卡器的 RT 人物 JSON、TXT 或 MD，也可手动添加角色。导入时请核对穿戴和扩展效果，文本卡可直接读取最终检定值。选择行动者、武器、攻击方式和目标，投骰后可逐击分配目标、核对部位与伤害，再确认扣弹、扣血。「职业与天赋」同时列出双方的规则提示。连射散射默认依勘误 1.4 封顶，贴身时可改用核心书第 243 页示例。
+- **行商浪人个人战**　首次打开可试用演练队伍。点「新遭遇」后导入 D100 开卡器的 RT 人物 JSON、TXT 或 MD，也可手动添加角色。导入时请核对穿戴和扩展效果，文本卡可直接读取最终检定值。选择行动者、武器、攻击方式和目标，投骰后可逐击分配目标、核对部位与伤害，再确认扣弹、扣血。「职业与天赋」同时列出双方的规则提示。连射散射默认依勘误 1.4 封顶，贴身时可改用核心书第 243 页示例。
 - **行商浪人星舰战**　导入开卡器的 `.dynasty.json`、含自建旗舰的 RT 人物 JSON 或舰船 TXT / MD，也可选船壳手动装备。开战前按场景编辑舰位和航向。先机动，再为各组舰炮指定目标和次序。选择合并齐射后，同一目标的宏炮合并扣甲，光矛逐击结算。可从本机个人战选择军官，两个战场单独存档。登舰、鱼雷、舰载机、新星炮、组件损伤及未列出的特殊效果由 GM 裁定。
 - **唯有战争**　v6.3 收录中文核心 v0.9（第一至八章、附录）、《人类之盾》v0.75 以及两份 GM 资料。详细范围与译者见[整合说明](onlywar/index.html?doc=about.html)。首页默认跳过两份 GM 资料，书内全文搜索可选包含。战友与载具补表另见[勘误与补遗](onlywar/index.html?doc=errata.html)及 [FFG 官方勘误 v1.0](https://images-cdn.fantasyflightgames.com/ffg_content/only-war/IGP03_Only%20War%20Living%20Errata%20v1_0%20WQFIN.pdf#page=2)。
-  - [步兵战](battle/onlywar.html)可从训练示例开始，也可手动添加或批量导入 D100 1.0.2 的 OW 个人 JSON、TXT、MD。支持 20 个预设兵团与 12 个基础专长。自建兵团和穿戴改装建议用 TXT / MD，混编兵团请用文本卡。角色卡不包含的状态由 GM 在管理属性、管理装备中补录。战友跟随角色行动，注意协同距离、阻隔和通讯条件。选武器、射击模式和目标后可输入手掷结果。范围偏移、特殊指令与致命伤后续效果需按提示裁定。
+  - [步兵战](battle/onlywar.html)可从训练示例开始，也可手动添加或批量导入 D100 的 OW 个人 JSON、TXT、MD。支持 20 个预设兵团与 12 个基础专长。自建兵团和穿戴改装建议用 TXT / MD，混编兵团请用文本卡。角色卡不包含的状态由 GM 在管理属性、管理装备中补录。战友跟随角色行动，注意协同距离、阻隔和通讯条件。选武器、射击模式和目标后可输入手掷结果。范围偏移、特殊指令与致命伤后续效果需按提示裁定。
   - [载具战](battle/onlywar.html?mode=vehicle)可选制式或自定义载具、武器与车组。从个人战复制乘员后，两边的记录分别维护。按先攻处理驾驶、机动、射击与维修，选受击装甲面，首击反转命中骰，后续命中对同车逐发查部位。分配给别车的额外命中由 GM 另算。
   - [战友与命令](battle/onlywar.html?mode=orders)和[军需申请](battle/onlywar.html?mode=kit)分别处理协同、伤亡与后勤检定。速查含 16 张个人致命伤表、载具表 8-23 至 8-31、核心专长和扩展战友指令、[五系灵能](tables/index.html?system=onlywar&id=powers)。点击灵能或指令名可打开对应中文条文。
 - **黑色远征**　v6.3 收录中文核心 v1.0 全十二章与 FAQ、《命运之书》《鲜血之书》《纵欲之书》《腐烂之书》、两份补充译文、三份冒险资料和四份工作簿。《腐烂之书》中文正文从第二章开始。《束缚契约》使用所提供的 DeepSeek 机译稿，预设卡参照原版重排，部分说明保留英文。详见[整合说明](blackcrusade/index.html?doc=about.html)、[勘误与补遗](blackcrusade/index.html?doc=errata.html)和 [FFG 官方勘误 v1.0](https://images-cdn.fantasyflightgames.com/ffg_content/black-crusade/support/faq/BCP01_Black%20Crusade%20Errata_English_CS3%20HQ.pdf)。首页搜索默认隐藏剧透内容，书内可自行开启。
-  - [战斗终端](battle/blackcrusade.html)可用训练示例，或手动添加、批量导入 D100 1.0.2 开卡器的 BC JSON、TXT、MD。支持 26 个原型和 107 种武器预设。自选装备、穿戴请优先用 TXT / MD，特殊天赋与赠礼效果请核对，随行仆从需单独添加并指定主人。选角色、武器和目标后可手动填骰、结算攻击、调整先攻与伤势。侧栏有擒抱、仆从忠诚与代受攻击、集群规模与溃败等操作。集群命中修正可改，未满 30 暂按 +30。光环、范围、过热反伤与致命效果等由 GM 裁定。
+  - [战斗终端](battle/blackcrusade.html)可用训练示例，或手动添加、批量导入 D100 开卡器的 BC JSON、TXT、MD。支持 26 个原型和 107 种武器预设。自选装备、穿戴请优先用 TXT / MD，特殊天赋与赠礼效果请核对，随行仆从需单独添加并指定主人。选角色、武器和目标后可手动填骰、结算攻击、调整先攻与伤势。侧栏有擒抱、仆从忠诚与代受攻击、集群规模与溃败等操作。集群命中修正可改，未满 30 暂按 +30。光环、范围、过热反伤与致命效果等由 GM 裁定。
   - [恶名与堕落](battle/blackcrusade.html?mode=chaos)按阵营和堕落阶段列出可用能力。牺牲恶名求生与失败惩罚会一并更新堕落和待处理的[赠礼](battle/blackcrusade.html?mode=gifts)。[战帮契约](battle/blackcrusade.html?mode=compact)按目标记录奖励，签订前勾选参与者，结算前确认名单。献神临时属性加值由 GM 处理。[获取与交易](battle/blackcrusade.html?mode=requisition)依英文核心第 306 页默认按修正总和判断越界，也可切换为按修正后的目标值判断。
   - [灵能速查](battle/blackcrusade.html?mode=powers)含核心 54 项、《命运之书》52 项和 3 个附带反应。点名称回查条文，点「带入」填写聚焦属性与难度。终端可结算强度、聚焦、现象和事故，对抗、特殊效果及动作消耗由 GM 应用。[规则速查](tables/index.html?system=blackcrusade)另有 16 张致命伤表、四神赐福、恶魔武器、36 名核心敌手等。手册另收 7 份涉及剧情的角色资料。
 - **灵能速查**　[死亡守望](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch&view=powers)与[行商浪人](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&view=powers)分别收录 118 项（含 103 项智库灵能与 15 项敌方灵能）和 189 项（含导航者与星舰扩展动作）。可按名称、效果或英文书名检索，展开查看动作、检定、范围、维持与原书页码。星标按规则保存在本机。DW 可读取角色的已知灵能，RT 可在属性中手填。进入 RT 星舰战后打开灵能速查，默认列出 19 项星舰扩展动作，点重置可查全部。导航者的 29 项能力单独筛选，参见 [RT 官方勘误 v1.4](https://www.fantasyflightgames.com/ffg_content/rogue-trader/support/faq1-4/Rogue%20Trader%20Errata%20v.%201.4%20WQ.pdf)。
