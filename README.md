@@ -2,7 +2,7 @@
 
 [进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
 
-首页可以检索四套中文规则书的标题和正文，按规则筛选后直接打开对应章节。按 `/` 可聚焦搜索框。在阅读器左上方能切换到当前规则的战斗终端和速查页。
+首页可以检索五套中文规则书的标题和正文，按规则筛选后直接打开对应章节。按 `/` 可聚焦搜索框。在阅读器左上方能切换到当前规则的战斗终端和速查页。
 
 | 规则 | 中文资料 | 跑团工具 | 离线规则书 |
 | --- | --- | --- | --- |
@@ -10,6 +10,7 @@
 | 死亡守望 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/deathwatch/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=deathwatch) | [CHM v6.3](deathwatch/downloads/死亡守望整合v6.3.chm) |
 | 行商浪人 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/) | [个人战](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader) · [星舰战](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&mode=void) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=roguetrader) | [CHM v6.3](roguetrader/downloads/行商浪人整合v6.3.chm) |
 | 唯有战争 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/onlywar/) | [步兵战与战友](https://haemonculus-wh40k.github.io/40KTrpg/battle/onlywar.html) · [载具战](https://haemonculus-wh40k.github.io/40KTrpg/battle/onlywar.html?mode=vehicle) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=onlywar) | [CHM v6.3](onlywar/downloads/唯有战争整合v6.3.chm) |
+| 黑色远征 | [在线阅读](https://haemonculus-wh40k.github.io/40KTrpg/blackcrusade/) | [战斗终端](https://haemonculus-wh40k.github.io/40KTrpg/battle/blackcrusade.html) · [恶名与堕落](https://haemonculus-wh40k.github.io/40KTrpg/battle/blackcrusade.html?mode=chaos) · [规则速查](https://haemonculus-wh40k.github.io/40KTrpg/tables/?system=blackcrusade) | [CHM v6.3](blackcrusade/downloads/黑色远征整合v6.3.chm) |
 
 ## 上桌使用
 
@@ -27,10 +28,14 @@
   - [步兵战](battle/onlywar.html)可从训练示例开始，也可手动添加或批量导入 D100 1.0.2 的 OW 个人 JSON、TXT、MD。支持 20 个预设兵团与 12 个基础专长。自建兵团和穿戴改装建议用 TXT / MD，混编兵团请用文本卡。角色卡不包含的状态由 GM 在管理属性、管理装备中补录。战友跟随角色行动，注意协同距离、阻隔和通讯条件。选武器、射击模式和目标后可输入手掷结果。范围偏移、特殊指令与致命伤后续效果需按提示裁定。
   - [载具战](battle/onlywar.html?mode=vehicle)可选制式或自定义载具、武器与车组。从个人战复制乘员后，两边的记录分别维护。按先攻处理驾驶、机动、射击与维修，选受击装甲面，首击反转命中骰，后续命中对同车逐发查部位。分配给别车的额外命中由 GM 另算。
   - [战友与命令](battle/onlywar.html?mode=orders)和[军需申请](battle/onlywar.html?mode=kit)分别处理协同、伤亡与后勤检定。速查含 16 张个人致命伤表、载具表 8-23 至 8-31、核心专长和扩展战友指令、[五系灵能](tables/index.html?system=onlywar&id=powers)。点击灵能或指令名可打开对应中文条文。
+- **黑色远征**　v6.3 收录中文核心 v1.0 全十二章与 FAQ、《命运之书》《鲜血之书》《纵欲之书》《腐烂之书》、两份补充译文、三份冒险资料和四份工作簿。《腐烂之书》中文正文从第二章开始。《束缚契约》使用所提供的 DeepSeek 机译稿，预设卡参照原版重排，部分说明保留英文。详见[整合说明](blackcrusade/index.html?doc=about.html)、[勘误与补遗](blackcrusade/index.html?doc=errata.html)和 [FFG 官方勘误 v1.0](https://images-cdn.fantasyflightgames.com/ffg_content/black-crusade/support/faq/BCP01_Black%20Crusade%20Errata_English_CS3%20HQ.pdf)。首页搜索默认隐藏剧透内容，书内可自行开启。
+  - [战斗终端](battle/blackcrusade.html)可用训练示例，或手动添加、批量导入 D100 1.0.2 开卡器的 BC JSON、TXT、MD。支持 26 个原型和 107 种武器预设。自选装备、穿戴请优先用 TXT / MD，特殊天赋与赠礼效果请核对，随行仆从需单独添加并指定主人。选角色、武器和目标后可手动填骰、结算攻击、调整先攻与伤势。侧栏有擒抱、仆从忠诚与代受攻击、集群规模与溃败等操作。集群命中修正可改，未满 30 暂按 +30。光环、范围、过热反伤与致命效果等由 GM 裁定。
+  - [恶名与堕落](battle/blackcrusade.html?mode=chaos)按阵营和堕落阶段列出可用能力。牺牲恶名求生与失败惩罚会一并更新堕落和待处理的[赠礼](battle/blackcrusade.html?mode=gifts)。[战帮契约](battle/blackcrusade.html?mode=compact)按目标记录奖励，签订前勾选参与者，结算前确认名单。献神临时属性加值由 GM 处理。[获取与交易](battle/blackcrusade.html?mode=requisition)依英文核心第 306 页默认按修正总和判断越界，也可切换为按修正后的目标值判断。
+  - [灵能速查](battle/blackcrusade.html?mode=powers)含核心 54 项、《命运之书》52 项和 3 个附带反应。点名称回查条文，点「带入」填写聚焦属性与难度。终端可结算强度、聚焦、现象和事故，对抗、特殊效果及动作消耗由 GM 应用。[规则速查](tables/index.html?system=blackcrusade)另有 16 张致命伤表、四神赐福、恶魔武器、36 名核心敌手等。手册另收 7 份涉及剧情的角色资料。
 - **灵能速查**　[死亡守望](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch&view=powers)与[行商浪人](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&view=powers)分别收录 118 项（含 103 项智库灵能与 15 项敌方灵能）和 189 项（含导航者与星舰扩展动作）。可按名称、效果或英文书名检索，展开查看动作、检定、范围、维持与原书页码。星标按规则保存在本机。DW 可读取角色的已知灵能，RT 可在属性中手填。进入 RT 星舰战后打开灵能速查，默认列出 19 项星舰扩展动作，点重置可查全部。导航者的 29 项能力单独筛选，参见 [RT 官方勘误 v1.4](https://www.fantasyflightgames.com/ffg_content/rogue-trader/support/faq1-4/Rogue%20Trader%20Errata%20v.%201.4%20WQ.pdf)。
 - **规则速查**　收录战斗和战地补给用表。可按表名、别称或正文检索，收藏常用表，输入点数定位。命中部位支持交换十位和个位，致命伤按伤害类型和部位选择。《死亡守望》和《行商浪人》的战斗终端会把累计致命伤点数带到对应表格。角色创建、职业和晋升请在首页或完整规则书检索。
 - **行商浪人 v6.3**　新增[《黑暗亲族》](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/?doc=kin.html)，重排跨页表格和分组表头，补齐职业晋升、灵能及致命伤等漏项。表 6-2、6-3 和 9-11 另附独立速查。[校对记录与重建说明](roguetrader/docs/行商浪人整合v6.3_校对记录.md)列出来源和需 GM 裁定的原稿分歧。
-- **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。四套规则共用同一个文书局。
+- **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。五套规则共用同一个文书局。
 
 手机上可横滑先攻序列切换角色或星舰。点名字只切换行动者，点「下一位」或「下一舰」才会推进回合。DW 和 RT 对同一目标换武器时会保留临时 TB、掩体设置，切换目标后按新目标资料重新填写。
 
@@ -45,7 +50,8 @@
 - 行商浪人武器与舰战用表由 `python tools/build_rt_battle.py` 从本站手册生成，需要 lxml。用 `node --test tools/test_rt_import.cjs tools/test_void_import.cjs tools/test_rt_engine.cjs` 运行模拟开卡器档案和规则回归测试。
 - 更新手册后，使用安装了 lxml 的 Python 运行 `python tables/build.py`，从当前站点正文、审判庭数据板与 `tables/rt-supplement.json` 重建 DH、RT、DW 战斗速查。请同时核对跨页表格、缺项提示与战斗终端直接引用的表格编号。
 - OW 使用 `tools/ow_books.py` 中列出的四份 DOCX，放在仓库同级的「唯有战争」目录下。安装 Python 的 lxml、python-docx，核对本机 HTML Help Workshop 编译器路径，在 Windows 上依次执行 `python tools/ow_tables.py`、`python tools/ow_books.py` 和 `python tools/export_chm_web.py --site onlywar --repo .`。编译后可用 `node tools/ow_books_check.cjs` 检查手册，用 `node --test tools/test_ow*.cjs` 运行角色、规则、表格与终端测试。
-- 安装 Node.js、Playwright 和 Chrome 后，可运行 `node tools/check_battle_ui.cjs`，检查首页搜索与标题、四套规则的入口、灵能检索与战斗预览。测试读取本地文件，不需要启动网站。
+- BC 的原稿目录为仓库同级的「黑色远征」。Windows 下安装 PyMuPDF、pypdf、pdfminer.six、Pillow、openpyxl、lxml、python-docx，核对 HTML Help Workshop 的 `hhc.exe` 路径。依次运行 `python tools/bc_books.py`、`python tools/export_chm_web.py --site blackcrusade --repo .` 和 `python tools/bc_tables.py`。最后一步还需要本次生成的书内锚点和英文《命运之书》。分别用 `node tools/bc_books_check.cjs` 和 `node tools/bc_books_check.cjs --web` 检查离线、在线版式，使用 `node --test tools/test_bc*.cjs` 运行规则与界面测试。
+- 安装 Node.js、Playwright 和 Chrome 后，可运行 `node tools/check_battle_ui.cjs`，检查首页搜索与标题、五套规则的入口、灵能检索与战斗预览。测试读取本地文件，不需要启动网站。
 - `python tools/sync_datapad.py <原始单文件路径>` 同步新版审判庭数据板，添加站点导航和在线英文资料提示，保留离线能力。
 - [行商浪人 v1.0 对比审计与优化实施方案](roguetrader/docs/行商浪人整合v1.0_对比审计与优化实施方案.md)
 

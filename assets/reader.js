@@ -8,7 +8,7 @@
   const menu = document.createElement('nav');
   menu.className = 'tools';
   menu.setAttribute('aria-label', '档案馆');
-  const battle = system === 'onlywar' ? '../battle/onlywar.html' : system === 'darkheresy' ? '../forthefalsegod.html' : '../battle/index.html?system=' + system;
+  const battle = ['blackcrusade','onlywar'].includes(system) ? '../battle/'+system+'.html' : system === 'darkheresy' ? '../forthefalsegod.html' : '../battle/index.html?system=' + system;
   for (const [title, url] of [['‹ 返回首页', '../index.html'], ['战斗终端', battle], ['规则速查', '../tables/index.html?system=' + system]]) {
     const link = document.createElement('a');
     link.href = url;

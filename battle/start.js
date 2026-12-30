@@ -1,7 +1,8 @@
 // Load only the rules needed for this encounter. Classic scripts work offline.
 (() => {
-  if (new URLSearchParams(location.search).get('system') === 'onlywar') {
-    location.replace('onlywar.html' + location.search + location.hash);
+  const system = new URLSearchParams(location.search).get('system');
+  if (['onlywar','blackcrusade'].includes(system)) {
+    location.replace(system + '.html' + location.search + location.hash);
     return;
   }
   const rt = new URLSearchParams(location.search).get('system') === 'roguetrader';

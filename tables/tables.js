@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
-  const systems = new Map([["darkheresy","黑暗异端 1E"],["deathwatch","死亡守望"],["roguetrader","行商浪人"],["onlywar","唯有战争"]]);
+  const systems = new Map([["darkheresy","黑暗异端 1E"],["deathwatch","死亡守望"],["roguetrader","行商浪人"],["onlywar","唯有战争"],["blackcrusade","黑色远征"]]);
   const params = new URLSearchParams(location.search);
   const system = systems.has(params.get("system")) ? params.get("system") : "darkheresy";
   const mobile = matchMedia("(max-width:760px)");
@@ -49,6 +49,7 @@
   };
   const categories = ["全部","战斗","检定","灵能","致命伤","收藏"];
   if (system==="onlywar") categories.splice(5,0,"战友","载具","后勤");
+  if (system==="blackcrusade") categories.splice(5,0,"混沌");
   const oldIDs = new Map([
     ["topic038-h0009-7","topic038-h0009-6"],
     ["core-bookmark137-3","core-bookmark137-2"],
@@ -68,8 +69,8 @@
   try { pins = new Set(JSON.parse(localStorage.getItem(cacheKey) || "[]")); } catch {}
   let all, filtered, active, terms, category, visible;
   $("book").href = "../"+system+"/index.html";
-  $("combat").href = system==="darkheresy" ? "../forthefalsegod.html" : system==="onlywar" ? "../battle/onlywar.html" : "../battle/index.html?system="+system;
-  const powersURL = system==="onlywar" ? urlFor(system,"powers") : "../battle/index.html?system="+system+"&view=powers";
+  $("combat").href = system==="darkheresy" ? "../forthefalsegod.html" : ["blackcrusade","onlywar"].includes(system) ? "../battle/"+system+".html" : "../battle/index.html?system="+system;
+  const powersURL = ["blackcrusade","onlywar"].includes(system) ? urlFor(system,"powers") : "../battle/index.html?system="+system+"&view=powers";
   {
     const powers = el("a", "灵能速查");
     powers.href = system==="darkheresy" ? "../forthefalsegod.html?view=powers" : powersURL;
@@ -189,9 +190,9 @@
     const table = el("table");
     table.setAttribute("aria-label",t.title);
     const columns = Math.max(...t.rows.map(r=>r.length));
-    if (system==="onlywar") {
+    if (["onlywar","blackcrusade"].includes(system)) {
       table.classList.add("ow-table");
-      if (["psyindex","orders","special-orders","actions","vehicle-actions"].includes(t.key)) table.classList.add("reference");
+      if (["psyindex","npc","orders","special-orders","actions","vehicle-actions"].includes(t.key)) table.classList.add("reference");
     }
     if (t.key==="multiple") table.classList.add("hits");
     else if (columns>4) table.classList.add("wide");

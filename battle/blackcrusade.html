@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1a1c">
+<title>黑色远征 · 战斗终端</title>
+<link rel="icon" href="../assets/bc-mark.svg">
+<link rel="stylesheet" href="bc.css">
+<link rel="stylesheet" href="bc-chaos.css">
+<script defer src="../tables/blackcrusade.js"></script>
+<script defer src="bc-import.js"></script>
+<script defer src="bc-combat.js"></script>
+<script defer src="bc-chaos.js"></script>
+<script defer src="bc-ui.js"></script>
+</head>
+<body>
+<div id="bcFrame">
+<aside id="bcSidebar" aria-label="终端导航">
+<a class="bcBrand" href="../index.html"><img src="../assets/bc-mark.svg" alt=""><div>黑色远征<small>BLACK CRUSADE</small></div></a>
+<nav>
+<h2>战斗终端</h2>
+<a href="?mode=attack">攻击结算</a>
+<a href="?mode=initiative">先攻与状态</a>
+<a href="?mode=grapple">近战动作与擒抱</a>
+<a href="?mode=warband">仆从与集群</a>
+<a href="?mode=field">压制与恐惧</a>
+<a href="?mode=critical">致命伤害</a>
+<h2 id="bcFaith">混沌之路</h2>
+<h2 id="bcTools">战帮工具</h2>
+<a href="?mode=dice">骰子与查表</a>
+<a href="?mode=log">战斗记录</a>
+<a href="?mode=help">上手指南</a>
+</nav>
+</aside>
+<header class="bcHead">
+<div><button type="button" id="bcMenu" aria-label="显示导航" aria-controls="bcSidebar" aria-expanded="false">☰</button>
+<div><small id="bcSub">PERSONAL COMBAT</small><h1 id="bcTitle">攻击结算</h1></div></div>
+<nav><a href="../index.html">‹ 返回首页</a><a href="../blackcrusade/index.html" target="_blank" rel="noopener">规则书 ↗</a><a href="../tables/index.html?system=blackcrusade" target="_blank" rel="noopener">规则速查 ↗</a></nav>
+</header>
+<main id="bcMain">
+<div id="bcPersonal"></div>
+</main>
+</div>
+<dialog id="bcEdit"></dialog>
+<div id="bcNotice" role="status"></div>
+</body>
+</html>

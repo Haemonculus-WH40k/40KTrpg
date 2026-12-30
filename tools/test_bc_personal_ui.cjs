@@ -1,0 +1,82 @@
+'use strict';
+// node tools/test_bc_personal_ui.cjs (Playwright + Chrome, or BC_BROWSER=msedge).
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const url=pathToFileURL(path.resolve(__dirname,'../battle/blackcrusade.html')).href;
+(async()=>{
+  const browser=await chromium.launch({channel:process.env.BC_BROWSER||'chrome',headless:true});
+  try {
+    const p=await browser.newPage({viewport:{width:1366,height:780}}),errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.setDefaultTimeout(3500);
+    const goto=mode=>p.goto(url+'?mode='+mode);
+    const actors=()=>p.evaluate(()=>window.BCDesk.units());
+    const click=(id,scope='')=>p.locator(scope+' [data-bc="'+id+'"]').first().click();
+    const fill=(name,v,scope='')=>p.locator(scope+' [name="'+name+'"]').first().fill(String(v));
+    const save=async()=>{
+      await p.locator('#bcEdit [type=submit]').click();
+      await p.locator('#bcEdit').waitFor({state:'hidden'});
+    };
+    const select=(name,v)=>p.locator('[name="'+name+'"]').first().selectOption(v);
+    const result=()=>p.locator('.bcReport').first().innerText();
+    const preview=()=>p.locator('#bcPreview').innerText();
+    await goto('attack');
+    assert.equal((await actors()).length,5);
+    assert.match(await preview(),/目标值 63/);
+    await select('mode','semi');
+    await select('reaction','dodge');
+    await fill('reactRoll',55);
+    await fill('roll',12);
+    await fill('tb',4);
+    await fill('damageRolls','8 8 8 8 8 8');
+    await click('attack');
+    assert.match(await result(),/初始命中 3 击/);
+    assert.equal((await actors())[2].wounds,-29);
+    assert.equal((await actors())[2].tb,3);
+    assert.equal((await actors())[0].weapons[0].ammo,21);
+    assert.equal((await actors())[2].reactions,0);
+    await click('undo');
+    assert.equal((await actors())[2].wounds,10);
+    await fill('damageRolls','55');await fill('roll',14);await click('attack');
+    assert.match(await p.locator('#bcNotice').innerText(),/骰点/);
+    assert.equal((await actors())[0].weapons[0].ammo,24);
+    await goto('attack');
+    await select('weapon','3');
+    await p.locator('[name=grapple]').check();await fill('roll',1);await click('attack');
+    assert.equal((await actors())[2].grapple,(await actors())[0].id);
+    await goto('grapple');await click('release');
+    assert.equal((await actors())[2].grapple,'');
+    await goto('warband');
+    await p.locator('.bcRoster [data-bc=pick]').nth(4).click();
+    await fill('loyaltyRoll',100);await click('loyalty');
+    assert.equal((await actors())[4].disobedient,true);
+    await p.locator('.bcRoster [data-bc=pick]').first().click();
+    await goto('attack');
+    await click('custom');
+    await fill('name','自动火力测试','#bcEdit');
+    await fill('auto',8,'#bcEdit');await save();
+    assert.equal((await actors())[0].weapons.at(-1).rof[2],8);
+    await click('adversary');
+    await p.locator('#bcEdit [name=makeHorde]').check();await save();
+    assert.equal((await actors()).at(-1).kind,'horde');
+    await click('add');
+    await fill('name','测试异端','#bcEdit');await save();
+    assert.equal((await actors()).at(-1).name,'测试异端');
+    await goto('initiative');
+    await click('rollInit');
+    const roster=await actors();
+    assert.ok(roster.every((u,i)=>!i||u.init<=roster[i-1].init));
+    await click('next');
+    await click('round');
+    await p.setViewportSize({width:375,height:800});
+    for(const m of ['attack','initiative','grapple','warband','field','critical','dice','help','log','chaos','gifts','powers','requisition','compact']) {
+      await goto(m);
+      assert.deepEqual(errors,[],m+': '+errors.join(', '));
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),m+' overflows a narrow screen');
+      assert.equal(await p.locator('a[aria-current=page]').getAttribute('href'),'?mode='+m);
+    }
+    console.log('BC attack, manual rolls, undo, grappling, minions, roster editing and 14 mobile pages passed.');
+  } finally {await browser.close();}
+})();

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" fill="#442523">
+  <title>八芒混沌徽记</title>
+  <defs>
+    <path id="spur" d="M0-99L18-59 6-66 5-48 11-41 5-40 4-29H-4L-5-40-11-41-5-48-6-66-18-59Z"/>
+    <g id="ray">
+      <use href="#spur"/>
+      <path fill="#f6e2b8" d="M0-91L10-68 1-74 1-37 0-34Z"/>
+      <path d="M9-51L16-55 11-48 13-45 9-44 6-47ZM-9-51L-16-55-11-48-13-45-9-44-6-47Z"/>
+    </g>
+    <g id="pair"><use href="#ray"/><use href="#ray" transform="rotate(45) scale(.91)"/></g>
+    <g id="quad"><use href="#pair"/><use href="#pair" transform="rotate(90)"/></g>
+    <g id="lid"><path d="M-43 1Q-23-26 0-26T43 1Q17-18 0-16T-43 1Z"/><path d="M-35-8Q-37-16-24-26L-26-36-17-24-5-22M35-8Q37-16 24-26L26-36 17-24 5-22"/></g>
+  </defs>
+  <g fill="none" stroke="#532722">
+    <circle r="56" stroke-width="1.35"/><circle r="53" stroke-dasharray="1.2 3" stroke-width="3.4"/>
+    <circle r="48" stroke-width="3.5"/><circle r="44"/><circle r="38" stroke-width="1.2" stroke-dasharray="8 4 2 4"/>
+    <path d="M0-62L44 44-62 0 44-44 0 62-44-44 62 0-44 44Z" opacity=".72"/>
+  </g>
+  <use href="#quad"/><use href="#quad" transform="rotate(180)"/>
+  <circle r="32" fill="#f3dfbc" stroke="#532722" stroke-width="2"/>
+  <use href="#lid"/><use href="#lid" transform="rotate(180)"/>
+  <path d="M-42 0Q0-37 42 0Q0 36-42 0" fill="#ebd4ad" stroke="#45221c" stroke-width="3"/>
+  <circle r="16" fill="#942e2b" stroke="#442523" stroke-width="2"/>
+  <circle r="13" fill="none" stroke="#f1cc93" stroke-width="3" stroke-dasharray=".9 2.1"/>
+  <path d="M0-16Q13 0 0 16Q-13 0 0-16Z" fill="#231818"/>
+  <circle cx="-4" cy="-6" r="2.8" fill="#f6e2b8"/>
+</svg>

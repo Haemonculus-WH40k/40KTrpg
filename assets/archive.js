@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
-  const systems = {darkheresy: '黑暗异端 1e', deathwatch: '死亡守望', roguetrader: '行商浪人', onlywar: '唯有战争'};
+  const systems = {darkheresy: '黑暗异端 1e', deathwatch: '死亡守望', roguetrader: '行商浪人', onlywar: '唯有战争', blackcrusade: '黑色远征'};
   const menus = [...document.querySelectorAll('nav details')];
   const closeMenus = except => menus.forEach(menu => {
     if (menu !== except) menu.open = false;
@@ -39,11 +39,11 @@
         window[key] = undefined;
         script.remove();
         if (!Array.isArray(rows)) return reject(new Error(system));
-        // GM appendices are opt-in inside the Only War reader.
-        const publicRows = system === 'onlywar' ? rows.filter(row => !/^pages\/b0[34]_/.test(row[0])) : rows;
+        // Adventure spoilers stay in the individual reader.
+        const publicRows = system === 'blackcrusade' ? rows.filter(row=>!row[4]) : system === 'onlywar' ? rows.filter(row => !/^pages\/b0[34]_/.test(row[0])) : rows;
         resolve(publicRows.map(row => {
           const [url, title, book, text] = Array.isArray(row) ? row : [row.url, row.title, '', row.text];
-          const core = /^(pages\/b01_|topic038-|core-bookmark)/.test(url);
+          const core = /^(pages\/b01_|topic038-|core-bookmark|c\d+\.html)/.test(url);
           return {system, url, title, book, text, core};
         }));
       };

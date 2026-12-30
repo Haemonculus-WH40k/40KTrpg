@@ -1,0 +1,192 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --ink:#302619;--muted:#5b4a36;--accent:#792b33;--rule:#ad926a;--paper:#f7ead0;--dark:#1f1a1c;--light:#f9f3e3;
+ --serif:"Songti SC","Noto Serif SC",SimSun,serif;--mono:Consolas,monospace;--rail:222px;--red:#902f24;
+ --vellum:url(../assets/parchment.webp) center/700px auto;
+}
+body{margin:0;min-height:100vh;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);
+ background:linear-gradient(#70502932,#70502932),var(--vellum),#dec69d}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;padding:7px 9px;border:1px solid #a88d63;border-radius:2px;background:#fff5de;font-size:14px;line-height:1.45}
+button,summary{cursor:pointer}
+button{background:#e9d9b8}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff6dc;font-weight:bold}
+:focus-visible{outline:2px solid #996038;outline-offset:2px}
+button:enabled:hover{filter:brightness(.93)}
+button:disabled{opacity:.6;cursor:default}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:middle;margin:0 5px 0 0}
+#bcFrame{padding-left:var(--rail)}
+#bcSidebar,.bcHead{background:var(--dark);color:#e9e7de}
+#bcSidebar{position:fixed;inset:0 auto 0 0;z-index:8;width:var(--rail);border-right:1px solid #52434a;overflow:auto;scrollbar-width:thin}
+.bcBrand{display:flex;align-items:center;gap:11px;padding:8px 13px;border-bottom:1px solid #52434a;font:bold 21px var(--serif);letter-spacing:.1em}
+#bcSidebar a,.bcHead a{color:inherit;text-decoration:none}
+.bcBrand img{width:56px;height:56px;filter:grayscale(1) invert(1) brightness(1.2);mix-blend-mode:screen}
+.bcBrand small,.bcHead small{display:block;font:12px/1.5 var(--mono);letter-spacing:.1em;color:#e5aa89}
+.bcBrand small{margin-top:5px}
+#bcSidebar nav{padding:0 10px 23px}
+#bcSidebar h2{display:flex;align-items:center;gap:12px;margin:19px 14px 6px;font:13px/1.5 sans-serif;color:#bdc2c0;letter-spacing:.09em}
+#bcSidebar h2:after{content:'';height:1px;flex:1;background:#52434a}
+#bcSidebar nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:14px;margin:2px 0}
+#bcSidebar nav a:hover{background:#382c30}
+#bcSidebar nav a[aria-current]{background:#59222a;box-shadow:inset 3px 0 #e5aa89;color:#ffe2bd}
+.bcHead,.bcHead>div,.bcHead nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.bcHead{justify-content:space-between;min-height:73px;padding:10px 24px}
+.bcHead h1{font:bold 24px/1.3 var(--serif);margin:0;letter-spacing:.1em}
+.bcHead nav{font-size:14px;gap:20px}
+.bcHead a:hover{text-decoration:underline}
+.bcHead button,#bcSidebar button{background:#382c30;border-color:#575f5e}
+#bcMenu{display:none}
+#bcMain{max-width:1380px;margin:auto;padding:15px 24px 32px}
+@media(max-width:1150px){
+ :root{--rail:195px}
+ #bcMain{padding-inline:16px}
+}
+@media(max-width:900px){
+ :root{--rail:218px}
+ #bcFrame{padding-left:0}
+ #bcSidebar{display:none}
+ #bcSidebar.open{display:block;box-shadow:0 0 0 120vw #0008}
+ #bcMenu{display:block}
+ .bcHead{padding:9px 13px}
+ #bcMain{padding:12px}
+}
+@media(max-width:540px){
+ .bcHead{gap:6px}
+ .bcHead h1{font-size:20px}
+ .bcHead nav{width:100%;border-top:1px solid #565f5e;justify-content:space-between;gap:8px;padding-top:7px;font-size:13px}
+ .bcHead small{display:none}
+}
+
+/* Warband encounter */
+#bcPersonal,#bcEdit{overflow-wrap:anywhere}
+#bcPersonal{container-type:inline-size}
+#bcPersonal a,#bcEdit a{color:#742333;text-decoration:underline;text-decoration-color:#96815d;text-underline-offset:3px;font-size:14px}
+.bcSplit{display:grid;grid-template-columns:clamp(202px,21%,244px) minmax(0,1fr);gap:16px;align-items:start}
+.bcStack,.bcRoster,.bcGrid>*,.bcRow>*,.bcHeading>*{min-width:0}
+.bcCard,#bcEdit{background:linear-gradient(#fff4da96,#f7e8cb99),var(--vellum),var(--paper);border:1px solid var(--rule);box-shadow:0 3px 8px #492c1115}
+.bcCard{margin-bottom:12px;padding:13px 17px}
+.bcRow,.bcHeading,.bcMeta{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.bcHeading{justify-content:space-between;margin-bottom:10px}
+.bcHeading h2{margin:0;letter-spacing:.045em;font:700 19px/1.35 var(--serif)}
+.bcRow+.bcRow,.bcHint+.bcRow,.bcRow+details,.bcRow+label,.bcCard>label,.bcCard>details,details>.bcRow{margin-top:9px}
+.bcHint{margin:5px 0 3px;color:var(--muted);font-size:13px;line-height:1.7}
+.bcBar{margin:0 0 12px;gap:7px}
+.bcGrow{flex:1}
+.bcBar button:not(.primary){background:#efdfc1}
+.bcRound{font:700 19px/1.5 var(--serif);margin-right:10px}
+.bcDemo{margin:0 0 10px;color:#4a4124;font-size:13px}
+.bcDemo button,.bcCompact button,.bcWeapon button,.bcAside button{padding:4px 8px;font-size:13px}
+.bcGrid{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));margin:9px 0}
+.bcGrid.bcMinor{margin-top:12px;padding-top:8px;border-top:1px dotted var(--rule)}
+#bcPersonal label,#bcEdit label{display:grid;gap:3px;align-content:end;font-size:13px;color:#56462e}
+#bcPersonal label.bcCheck,#bcEdit label.bcCheck{display:flex;gap:0;align-items:center;font-size:14px;color:var(--ink);cursor:pointer;min-height:29px}
+.bcChecks{margin-top:5px;gap:4px 16px}
+.bcChecks span,.bcChecks a{font-size:13px!important}
+#bcPersonal input:not([type=checkbox]),#bcEdit input:not([type=checkbox]),#bcPersonal select,#bcEdit select,#bcEdit textarea{width:100%;max-width:100%;color:var(--ink);background:#fff8e8ce}
+.bcRow>label:not(.bcCheck){flex:1 1 124px}
+#bcPersonal .bcRow:has(>label:not(.bcCheck)),#bcEdit .bcRow:has(>label:not(.bcCheck)){align-items:end}
+.bcSubmit>label:first-child{max-width:148px}
+.bcSubmit button{padding-inline:24px}
+.bcPerson{padding-block:11px;border-left:4px solid var(--accent)}
+.bcPerson .bcHeading{margin:0 0 5px}
+.bcPerson h2{font-size:22px}
+.bcPerson .bcRow button{padding:5px 8px}
+.bcMeta{gap:4px 14px;font-size:13px;color:var(--muted)}
+.bcMeta b{font:700 14px var(--mono);color:var(--ink)}
+.bcWeapon,.bcAside{font-size:14px}
+.bcWeapon>span{flex:1 1 175px}
+.bcAside{padding-top:9px;border-top:1px dashed var(--rule);color:#792b33;font-size:13px}
+#bcPersonal details{border-top:1px solid #c5ac82;padding-top:6px}
+#bcPersonal summary{font-size:14px;color:#4f452d;padding:3px 0}
+#bcPreview{border-left:3px solid var(--accent);background:#7a2b3213;margin:9px 0 5px;padding:8px 12px}
+#bcPreview .bcRow{justify-content:space-between;font-size:14px}
+#bcPreview b{font:700 18px var(--serif);color:#762735}
+#bcPreview p{margin:3px 0 0}
+.bcBad,.bcDanger,#bcError{color:var(--red)}
+.bcRoster{position:sticky;top:12px}
+.bcRoster .bcCard{padding:12px 10px;background:#251f21;color:var(--light);border-color:#4c3a39}
+.bcRoster .bcHeading{padding:0 3px 9px;border-bottom:1px solid #564440}
+.bcRoster .bcHeading h2{font-size:17px}
+.bcRoster button{color:#eeeada;background:#382f30;border-color:#675253;font-size:13px;padding:5px}
+.bcRoster .bcCompact{gap:5px}
+.bcRoster .bcCompact button{flex:1 0 auto}
+.bcRoster ol{list-style:none;max-height:calc(100vh - 245px);overflow:auto;scrollbar-width:thin;margin:0 0 9px;padding:0}
+.bcRoster li button{width:100%;background:transparent;border:1px solid transparent;border-bottom-color:#574544;display:grid;grid-template-columns:26px minmax(0,1fr);gap:7px;align-items:center;text-align:left;padding:9px 4px}
+.bcRoster li button:hover{background:#493537}
+.bcRoster li.selected button{background:#602831;border-color:#a55857;box-shadow:inset 3px 0 #e5aa89}
+.bcRoster li.out{opacity:.67}
+.bcRoster li b{font-size:15px;color:#fff5dc}
+.bcRoster small,.bcRoster em{display:block;font-size:12px;color:#ddccb8;font-style:normal}
+.bcRoster em{color:#ecac91}
+.bcRoster .bcHint{color:#d7c3b8;font-size:12px;margin-top:10px}
+.bcInit{font:20px var(--mono);color:#efc69c;text-align:center}
+.bcReport{line-height:1.8}
+.bcReport p{font-size:14px;margin:6px 0}
+.bcReport+.bcReport,.bcStep+.bcStep{border-top:1px solid #c5ac82;padding-top:10px;margin-top:10px}
+.bcOrder .bcHint{flex:1 1 220px}
+.bcStep{display:flex;gap:14px;align-items:baseline}
+.bcStep>b{font:600 23px var(--serif);color:var(--accent)}
+#bcPersonal .bcStep a{font-size:16px;font-weight:600}
+#bcEdit{width:min(760px,95vw);padding:20px;color:var(--ink);max-height:92dvh}
+#bcEdit::backdrop{background:#18181399}
+#bcEdit h3{margin:12px 0 5px;font:700 17px var(--serif)}
+#bcEdit label{margin-bottom:7px}
+#bcEdit .bcControls{margin-top:15px}
+#bcEdit .bcItem{border-bottom:1px solid var(--rule);margin-bottom:9px;padding-bottom:8px}
+#bcEdit .bcItem>div{flex:1 1 160px}
+#bcError:not(:empty){margin-top:10px}
+#bcNotice:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:92vw;color:var(--light);background:#272e27;border-left:3px solid #b2be88;box-shadow:0 4px 14px #0003;z-index:12;padding:10px 18px}
+@container (max-width:820px){
+ .bcSplit{gap:12px;grid-template-columns:186px minmax(0,1fr)}
+ .bcCard{padding:12px}
+ .bcHeading h2{font-size:17px}
+ .bcBar button{padding:6px 8px;font-size:13px}
+}
+@container (max-width:675px){
+ .bcSplit{display:block}
+ .bcRoster{position:static}
+ .bcRoster ol{display:flex;overflow:auto;gap:4px;max-height:none}
+ .bcRoster li{flex:0 0 156px}
+ .bcRoster li button{padding:6px}
+ .bcRoster .bcHint{display:none}
+ .bcRoster .bcHeading{padding-bottom:5px;margin-bottom:5px}
+ .bcCard{padding:12px}
+ .bcBar .bcGrow{display:none}
+ .bcRound{font-size:17px;margin-right:0}
+ .bcHeading{gap:7px}
+ .bcRow{gap:6px}
+ .bcSubmit>button{width:100%}
+}
+@media(max-width:450px){
+ #bcMain{padding:8px}
+ #bcEdit{padding:11px}
+ #bcEdit .bcGrid,.bcGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bcNotice:not(:empty){width:95vw}
+ .bcCard .bcMeta{font-size:12px}
+ .bcSubmit>label:first-child{max-width:100%}
+ .bcCard .bcRow button{font-size:13px;padding-inline:6px}
+}
+
+.bcHeading h2,.bcRound {color:var(--accent)}
+.bcRoster h2 {color:#f8ebd4}
+.bcHead {box-shadow:0 3px 0 var(--accent)}
+.bcHead small {letter-spacing:.17em}
+.bcBrand img {width:50px;height:50px}
+.bcBrand {padding-block:11px}
+.bcCard h3,#bcEdit h3 {font:700 16px/1.45 var(--serif);margin:15px 0 6px}
+.bcCard h3:first-child {margin-top:0}
+.bcHeading {align-items:baseline}
+.bcRow .bcAside {flex:1}
+.bcRoster .bcHeading {align-items:center}
+.bcReport>strong {color:var(--accent)}
+.bcToolbar {padding-top:8px;border-top:1px solid var(--rule)}
+.bcCond {border-left:3px solid var(--accent);padding-left:10px}
+.bcCond a {margin-right:9px}
+.bcChecks input[type=checkbox] {flex-shrink:0}
+#bcEdit .bcGrid:has([name=master]) select {min-width:0}
+@media (max-width:540px) {
+ .bcCard {padding:12px}
+ .bcHeading h2 {font-size:18px}
+ .bcBar button {font-size:13px}
+ .bcHead nav a {white-space:nowrap}
+}

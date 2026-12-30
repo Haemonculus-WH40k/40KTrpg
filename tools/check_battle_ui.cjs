@@ -33,7 +33,7 @@ async function check(browser) {
   }
 
   await resize(1366);
-  assert.equal(await page.locator('.shelves article').count(),4);
+  assert.equal(await page.locator('.shelves article').count(),5);
   await page.fill('#phrase','战友');
   await page.press('#phrase','Enter');
   await click('唯有战争');
@@ -56,6 +56,77 @@ async function check(browser) {
   await page.waitForURL(/onlywar\.html\?system=onlywar&mode=vehicle/);
   await page.waitForSelector('#owVehicle:not([hidden])');
   await resize(1366);
+  await goto('');
+  await page.fill('#phrase','堕落');
+  await page.press('#phrase','Enter');
+  await click('黑色远征');
+  await page.waitForSelector('#results a[href^="blackcrusade/"]');
+  await page.locator('#results a').first().click();
+  await page.waitForURL(/blackcrusade\/index\.html\?doc=/);
+  await page.waitForFunction(()=>document.querySelector('iframe')?.contentWindow?.CSS?.highlights?.get('archive')?.size>0);
+  await goto('tables/index.html?system=blackcrusade&id=phenomena&value=75');
+  await page.waitForSelector('#detail .selected');
+  assert.match(await page.innerText('#detail .selected'),/亚空间事故/);
+  await goto('tables/index.html?system=blackcrusade&id=powers');
+  await page.waitForSelector('#detail tbody a');
+  assert.equal(await page.locator('#detail tbody a').count(),109);
+  await page.fill('#q','以太蠕虫');
+  assert.match(await page.innerText('#detail .selected'),/20米/);
+  await resize(320);
+  assert.ok(await page.locator('#detail .scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await goto('tables/index.html?system=blackcrusade&id=npc');
+  await page.waitForSelector('#detail tbody a');
+  assert.equal(await page.locator('#detail tbody a').count(),36);
+  await resize(320);
+  await resize(1366);
+  await goto('battle/index.html?system=blackcrusade&mode=chaos');
+  await page.waitForSelector('[data-k=cp]');
+  await page.fill('[data-k=cp]','30');
+  await page.click('[data-c=adjust]');
+  assert.match(await page.innerText('.bcLast'),/幕间待处理赠礼/);
+  await goto('battle/blackcrusade.html?mode=gifts');
+  await page.fill('[data-k=one]','00');
+  await page.fill('[data-k=two]','01');
+  await page.click('[data-c=draw]');
+  assert.match(await page.innerText('#bcChosen'),/混沌缠绕/);
+  await page.click('[data-c=take]');
+  assert.match(await page.innerText('.bcLast'),/30 堕落.*混沌缠绕/);
+  await goto('battle/blackcrusade.html?mode=powers');
+  await page.fill('[data-k=query]','厄运之刃');
+  await page.click('[data-use]');
+  assert.equal(await page.inputValue('[data-k=mod]'),'-10');
+  for(const [key,n] of Object.entries({pr:3,roll:11,phen:75,peril:'00'}))await page.fill('[data-k='+key+']',String(n));
+  await page.click('[data-c=psy]');
+  assert.match(await page.innerText('.bcLast'),/厄运之刃.*湮灭/);
+  await resize(320);
+  await goto('battle/blackcrusade.html?mode=requisition');
+  await page.fill('[data-k=goods]','备用弹匣');
+  await page.fill('[data-k=acqRoll]','01');
+  await page.click('[data-c=acquire]');
+  assert.match(await page.innerText('.bcLast'),/备用弹匣.*取得/);
+  await resize(1366);
+  await goto('battle/blackcrusade.html?mode=compact');
+  await page.fill('[data-k=primary]','夺取星舰');
+  await page.fill('[data-k=objectives]','星图\n船员\n封锁\n舰桥');
+  await page.check('[data-k=god0]');
+  await page.click('[data-c=convene]');
+  await page.reload();
+  await resize(320);
+  for(let i=0;i<4;i++)await page.click('[data-c=goal'+i+']');
+  await page.fill('[data-k=personalDie]','2');
+  await page.click('[data-c=personal]');
+  await page.fill('[data-k=infDie0]','3');
+  await page.fill('[data-k=cpDie0]','1');
+  await page.check('[data-k=verdict]');
+  await page.click('[data-c=win]');
+  assert.match(await page.innerText('.bcLast'),/夺取星舰.*成功.*恶名 \+6/);
+  await resize(1366);
+  await goto('battle/blackcrusade.html?mode=initiative');
+  await page.fill('input[name=corruption]','60');
+  await page.selectOption('select[name=cpSource]','failure');
+  await page.click('[data-bc=saveStatus]');
+  await page.getByText('1 项待处理赠礼 ›',{exact:true}).click();
+  assert.equal(await page.inputValue('[data-k=giftSource]'),'failure');
   await goto('forthefalsegod.html');
   await click('试用示例战斗');
   await page.click('.targetDeck .troop');
@@ -169,6 +240,6 @@ async function check(browser) {
 }
 (async () => {
   const browser = await chromium.launch({ channel:'chrome', headless:true });
-  try { await check(browser); console.log('Archive, DH, DW, RT, OW and void combat passed.'); }
+  try { await check(browser); console.log('Archive, DH, DW, RT, OW, BC and void combat passed.'); }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
