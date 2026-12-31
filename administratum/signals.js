@@ -166,9 +166,38 @@
     '墨绿':['#092b25','#155243','#349174','#99d4a3'],
     '靛蓝':['#0d1b40','#253c76','#5072ac','#b1c9f1'],
     '琥珀':['#5b2707','#a9540d','#e99b30','#ffdc82'],
-    '紫晶':['#2d102b','#602253','#a34989','#e693ba']
+    '紫晶':['#2d102b','#602253','#a34989','#e693ba'],
+    '骨白':['#4e3326','#debf93','#fff1d1','#fffbe7'],
+    '曜黑':['#080810','#24222b','#524859','#dec79a'],
+    '鎏金':['#492109','#b67716','#f9cf5d','#ffefbc'],
+    '冰银':['#132032','#556478','#9db4cb','#effdff'],
+    '孔雀青':['#05222e','#075566','#119199','#89f0de']
   };
   const arms = { '审判庭圣印':'ordo','齿轮机魂':'cog','宝剑与月桂':'blade','星炬罗盘':'star','圣杯':'chalice' };
+  const dies=[...Object.keys(arms),'翼骷髅','荆棘圣心','燃灯圣经','守夜之眼','断链铁拳','报丧鸦','双刃战斧','圣堂花窗'];
+  const stocks={'旧羊皮纸':'vellum','象牙笺':'ivory','焦边旧纸':'ash','绯红皮卷':'blood','黑金皮卷':'night',
+    '银灰缎纹':'frost','墨绿终端':'slate','机械蓝纸':'grid'};
+  // Names, not array positions, are stored with an impression. Older seals
+  // without a style keep the original two tails and the materials they had.
+  const patterns={
+    '传统双尾':['classic','FIDE ET FERRO','朱红','宝剑与月桂','旧羊皮纸'],
+    '日冕圣环':['sun','LUX INVICTA','鎏金','守夜之眼','绯红皮卷'],
+    '垂链圣匣':['shrine','CUSTOS SACRORUM','紫晶','圣杯','象牙笺'],
+    '齿轮机魂':['gear','ANIMA MACHINAE','朱红','齿轮机魂','墨绿终端'],
+    '黑羽双翼':['wings','ALIS ATRIS','冰银','翼骷髅','黑金皮卷'],
+    '尖拱圣龛':['chapel','PORTA CAELI','靛蓝','圣堂花窗','银灰缎纹'],
+    '交叉战剑':['swords','ENSES IUDICANT','曜黑','断链铁拳','焦边旧纸'],
+    '荆棘冠冕':['thorns','IN SPINIS HONOR','朱红','荆棘圣心','象牙笺'],
+    '星炬罗盘':['compass','TERRA NOS DUCIT','孔雀青','星炬罗盘','机械蓝纸'],
+    '追思挽幛':['requiem','NOMINA MANENT','骨白','报丧鸦','黑金皮卷'],
+    '远征旌旗':['standard','SIGNA PROFERTE','墨绿','双刃战斧','旧羊皮纸'],
+    '圣典卷轴':['scroll','VOX IMPERATORIS','琥珀','燃灯圣经','绯红皮卷']
+  };
+  const styles=Object.keys(patterns);
+  function preset(style){
+    const [,,wax,arms,paper]=patterns[style]||patterns[styles[0]];
+    return {style,wax,arms,paper};
+  }
   const allVerses=Object.values(vows).flat();
   const formats=['中拉对照','拉丁碑铭','中文竖排'];
   function inscriptionLines(ctx,text){
@@ -193,6 +222,8 @@
     return lines;
   }
   registry.seal = {
+    styles,preset,
+    decoration:['style','wax','arms','paper','format'],
     verses:theme=>(vows[theme]||allVerses).map(pair=>pair[0]),
     fields:[
       {id:'theme',label:'箴言主题',options:Object.keys(vows)},
@@ -200,9 +231,10 @@
       {id:'verse',label:'选读箴言',options:[]},
       {id:'oath',label:'自拟箴言（优先采用）',type:'text',maxLength:84,placeholder:'留空采用上方箴言，最多 84 字'},
       {id:'latin',label:'自拟拉丁题辞（选填）',type:'text',maxLength:220,placeholder:'自拟中文时可在此附拉丁文'},
+      {id:'style',label:'印记式样',options:styles,default:styles[0]},
       {id:'wax',label:'封蜡',options:Object.keys(waxes),default:'朱红'},
-      {id:'arms',label:'印模',options:Object.keys(arms),default:'宝剑与月桂'},
-      {id:'paper',label:'纸带',options:['旧羊皮纸','象牙笺','焦边旧纸'],default:'旧羊皮纸'}
+      {id:'arms',label:'印模',options:dies,default:'宝剑与月桂'},
+      {id:'paper',label:'纸带',options:Object.keys(stocks),default:'旧羊皮纸'}
     ],
     generate(v,locked={}) {
       const verse=(vows[v.theme]||allVerses).find(pair=>pair[0]===v.verse);
@@ -211,14 +243,18 @@
       const latin = locked.oath ? locked.latin || builtIn?.[1] : v.latin || builtIn?.[1];
       const rows = [{id:'oath',label:'箴言',text:oath || builtIn[0],hero:true,bind:['latin']}];
       if(latin) rows.push({id:'latin',label:latin===builtIn?.[1]?'拉丁文':'拉丁题辞',text:latin,noLock:true});
+      const chosen=preset(locked.style||v.style||pick(styles));
+      const material=(key,options)=>locked[key] || v[key] || (v[key]===''?pick(options):chosen[key]);
       return rows.concat([
+        {id:'style',label:'印记式样',text:chosen.style},
         {id:'format',label:'纸带排版',text:latin ? v.format||formats[0] : formats[2],noLock:true},
-        {id:'arms',label:'印模',text:v.arms || pick(Object.keys(arms))},
-        {id:'wax',label:'封蜡',text:v.wax || pick(Object.keys(waxes))},
-        {id:'paper',label:'纸带',text:v.paper || pick(['旧羊皮纸','象牙笺','焦边旧纸'])}
+        {id:'arms',label:'印模',text:material('arms',dies)},
+        {id:'wax',label:'封蜡',text:material('wax',Object.keys(waxes))},
+        {id:'paper',label:'纸带',text:material('paper',Object.keys(stocks))}
       ]);
     },
-    draw(canvas, values) {
+    draw(canvas, values, miniature=false) {
+      const [kind,motto]=patterns[values.style]||patterns[styles[0]];
       const inscription=!!values.latin && values.format===formats[1];
       const chinese=inscription?'':values.oath.replace(/[\r\n]+/g,'　');
       // Keep clauses on separate columns whenever possible. Read right to left.
@@ -242,86 +278,45 @@
       const advance=inscription?32:23;
       const space=latin.length ? latin.length*advance+38 : 0;
       const height=inscription?Math.max(655,480+space):Math.max(670,438+rows*(size+4))+space;
-      canvas.width=960;canvas.height=height*2;
-      const c = canvas.getContext('2d');
-      c.scale(2,2);
-      const [dark,mid,light,shine] = waxes[values.wax] || waxes['朱红'];
-      const stock = {'旧羊皮纸':'vellum','象牙笺':'ivory','焦边旧纸':'ash'}[values.paper] || 'vellum';
-      const palette = dispatchPalette(stock);
-      const line = (x,y,x2,y2,tone,w=1) => {
-        c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=tone;c.stroke();
-      };
-      // An offset second ribbon, then the inscribed strip with a swallowtail.
-      function ribbon(x,top,width,length,angle,front) {
-        c.save();c.translate(x,top);c.rotate(angle);
-        const p = new Path2D();
-        p.moveTo(0,0);p.lineTo(width,0);
-        for(let y=8;y<length;y+=6) p.lineTo(width+1.8*Math.sin(.051*y)+Math.cos(.093*y),y);
-        p.lineTo(width,length);p.lineTo(width*.52,length-51);p.lineTo(0,length-4);
-        for(let y=length-6;y>0;y-=7) p.lineTo(1.5*Math.sin(.063*y)+Math.cos(.076*y),y);
-        p.closePath();
-        c.shadowColor='#21100099';c.shadowBlur=15;c.shadowOffsetX=5;c.shadowOffsetY=8;
-        c.fillStyle='#97632c';c.fill(p);c.shadowColor='transparent';
-        c.clip(p);paintDispatchPaper(c,stock,width,length);
-        const shade=c.createLinearGradient(0,0,width,0);
-        ['#481c0890','#67310013','#ffefc033','#58260710','#57230695'].forEach((tone,i)=>shade.addColorStop(i/4,tone));
-        c.fillStyle=shade;c.fillRect(0,0,width,length);
-        for(const a of [12,16,width-12,width-16])line(a,6,a,length,palette.red,a===12||a===width-12?2:1);
-        if(!front){
-          c.fillStyle='#3d160733';c.fillRect(0,0,width,length);
-          for(let j=120;j<length-75;j+=22)line(24,j,width-24,j,palette.gold,1);
-        }
-        c.restore();
-      }
-      ribbon(160,171,153,height-233,Math.min(.13,123/(height-233)),false);
-      ribbon(121,174,238,height-203,-.011,true);
-      c.save();c.translate(241,309);c.rotate(-.011);
+      const stock=stocks[values.paper]||'vellum';
+      const wax=waxes[values.wax]||waxes['朱红'];
+      const palette=dispatchPalette(stock);
+      const h=miniature?636:height+28;
+      const scale=miniature ? .45 : 2;
+      canvas.width=Math.round(480*scale);canvas.height=Math.ceil(h*scale);
+      const c=canvas.getContext('2d');
+      c.scale(scale,scale);
+      const art=purityArtwork(c,kind,wax,stock,palette);
+      art.strips(h);
+      const line=art.line;
+      c.save();c.translate(240,326);
       c.textAlign='center';c.textBaseline='middle';
-      c.fillStyle=palette.red;c.font='bold 14px Georgia,serif';c.fillText('✦   IMPERATOR   ✦',0,0);
+      c.fillStyle=palette.red;c.font='bold 14px Georgia,serif';c.fillText(motto,0,0,178);
       line(-85,15,85,15,palette.gold,1.5);
-      if(latin.length){
-        c.fillStyle=palette.red;c.font=latinFont;
-        const inset=inscription?(height-441-space)/2:0;
-        latin.forEach((s,i)=>c.fillText(s.trim(),0,inset+40+i*advance,189));
-        const y=space+inset+5;
-        line(-87,y,-11,y,palette.gold,1.3);line(11,y,87,y,palette.gold,1.3);
-        c.fillText('✦',0,y);
+      if(!miniature){
+        if(latin.length){
+          c.fillStyle=palette.red;c.font=latinFont;
+          const inset=inscription?(height-441-space)/2:0;
+          latin.forEach((s,i)=>c.fillText(s.trim(),0,inset+40+i*advance,189));
+          const y=space+inset+5;
+          line(-87,y,-11,y,palette.gold,1.3);line(11,y,87,y,palette.gold,1.3);
+          c.fillText('✦',0,y);
+        }
+        const available=height-438-size-space;
+        const pitch=Math.min(size+9,available/Math.max(1,rows-1));
+        c.font='bold '+size+'px "KaiTi","STKaiti","SimSun",serif';
+        columns.forEach((column,j)=>column.forEach((ch,i)=>{
+          const x=((cols-1)/2-j)*(size+7);
+          const y=space+30+size/2+(available-(rows-1)*pitch)/2+i*pitch;
+          c.fillStyle=/[，。！？、·]/.test(ch)?palette.red:palette.ink;
+          c.fillText(ch,x,y,size);
+        }));
+      }else{
+        c.fillStyle=palette.ink;c.font='bold 33px "KaiTi","SimSun",serif';
+        Array.from('帝皇庇佑').forEach((ch,i)=>c.fillText(ch,0,43+i*37));
       }
-      const available=height-438-size-space;
-      const pitch=Math.min(size+9,available/Math.max(1,rows-1));
-      c.font='bold '+size+'px "KaiTi","STKaiti","SimSun",serif';
-      columns.forEach((column,j)=>column.forEach((ch,i)=>{
-        const x=((cols-1)/2-j)*(size+7);
-        const y=space+30+size/2+(available-(rows-1)*pitch)/2+i*pitch;
-        c.fillStyle=/[，。！？、·]/.test(ch)?palette.red:palette.ink;
-        c.fillText(ch,x,y,size);
-      }));
       c.restore();
-      c.save();c.translate(240,158);
-      const wax = new Path2D();
-      for(let i=0;i<=360;i++){
-        const a=i*Math.PI/180, r=135+6*Math.sin(5*a)+3*Math.cos(9*a)+2*Math.sin(17*a)+1.8*Math.cos(31*a);
-        wax.lineTo(Math.cos(a)*r,Math.sin(a)*r);
-      }
-      wax.closePath();
-      const shell=c.createRadialGradient(-24,-32,24,0,0,145);
-      [mid,dark,mid,light,mid,dark].forEach((tone,i)=>shell.addColorStop([0,.6,.73,.83,.92,1][i],tone));
-      c.shadowColor='#26090088';c.shadowBlur=18;c.shadowOffsetY=12;
-      c.fillStyle=shell;c.fill(wax);c.shadowColor='transparent';
-      const center=c.createLinearGradient(-66,-94,69,103);
-      center.addColorStop(0,dark);center.addColorStop(.55,mid);center.addColorStop(1,light);
-      const ring=(r,w,tone,fill)=>{
-        c.beginPath();c.arc(0,0,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}
-        c.strokeStyle=tone;c.lineWidth=w;c.stroke();
-      };
-      ring(115,4,dark,center);ring(111,2,shine);ring(96,3,dark);ring(94,1.7,light);
-      for(let j=0;j<60;j++){
-        c.rotate(Math.PI/30);line(0,100,0,j%5===0?109:105,shine,j%5===0?2.8:1.6);
-      }
-      c.scale(2.12,2.12);
-      c.shadowColor=dark;c.shadowOffsetY=3;c.shadowBlur=3;
-      dispatchArms(c,arms[values.arms],{ink:shine,red:light,gold:dark,cream:mid},true);
-      c.restore();
+      art.impression(arms[values.arms],values.arms);
     }
   };
 })();

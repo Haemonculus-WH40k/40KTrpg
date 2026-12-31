@@ -90,6 +90,26 @@ test('Built-in vows are bilingual pairs, custom text keeps its own inscription w
   assert.equal(asMap(seal.generate({latin:'Aliud'},own)).latin,own.latin);
 });
 
+test('All seal designs have selectable materials, independent of the locked verse',()=>{
+  const seal=tools.seal, fields=Object.fromEntries(seal.fields.map(f=>[f.id,f.options]));
+  assert.equal(new Set(seal.styles).size,12);
+  assert.equal(fields.wax.length,10);
+  assert.equal(fields.arms.length,13);
+  assert.equal(fields.paper.length,8);
+  const words={oath:'日落以前，守住你的灯。',latin:'Custodi lucernam tuam.'};
+  for(const style of seal.styles){
+    const preset=seal.preset(style);
+    const record=asMap(seal.generate({style},words));
+    for(const [key,value] of Object.entries(preset)){
+      assert(fields[key].includes(value));
+      assert.equal(record[key],value);
+    }
+    assert.equal(record.oath,words.oath);
+    assert.equal(record.latin,words.latin);
+    assert.equal(asMap(seal.generate({style},{wax:'靛蓝'})).wax,'靛蓝');
+  }
+});
+
 test('Long-form statements stay with their subject when pinned',()=>{
   const cases={npc:'voice',hive:'rumour',petition:'statement',death:'statement',casefile:'statement',relic:'legend',ship:'origin',machine:'symptom'};
   for(const [tool,id] of Object.entries(cases)){

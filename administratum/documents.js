@@ -51,7 +51,7 @@ const ImperialPrint=(()=>{
     const design=HandoutEditions.styles[edition];
     let y=design.start;
     for(const row of rows){
-      if(sealPage && ['arms','wax','paper','format'].includes(row.id))continue;
+      if(sealPage && window.ImperialTools.seal.decoration.includes(row.id))continue;
       const label=fields[tool]?.[row.id]||row.label;
       const heading=row.hero && !sealPage;
       const long=sealPage || ['voice','received','statement','rumour','prayer','legend','note'].includes(row.id);

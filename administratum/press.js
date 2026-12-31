@@ -31,6 +31,9 @@ const openPress=(()=>{
     const chosen=[], stamps=new Map();
     const dialog=$('press'),proof=$('proof'),stock=$('stock'),stamp=$('insignia');
     const scroll=proof.parentElement, gallery=$('editions'),die=$('dieChoice');
+    const seal=window.ImperialTools.seal, pattern=$('stampPattern');
+    pattern.replaceChildren(new Option('沿用印记原样',''));
+    for(const style of seal.styles)pattern.add(new Option(style,style));
     let timer,edition='archive';
     function chooseEdition(id){
       edition=id;
@@ -51,7 +54,10 @@ const openPress=(()=>{
     const redraw=()=>{
       clearTimeout(timer);
       try {
-        ImperialPrint.render(proof,[main,...chosen],stock.value,stamps.get(stamp.value),edition,die.value);
+        const mark=stamps.get(stamp.value);
+        $('patternChoice').hidden=!mark;
+        const impression=mark && pattern.value ? {...mark,...seal.preset(pattern.value)} : mark;
+        ImperialPrint.render(proof,[main,...chosen],stock.value,impression,edition,die.value);
         $('printError').textContent='';
         $('pixels').textContent=(chosen.length+1)+' 份 · '+proof.width+' × '+proof.height;
         proof.hidden=false;$('download').disabled=$('jpeg').disabled=$('zoom').disabled=false;
@@ -96,18 +102,18 @@ const openPress=(()=>{
     $('stampChoice').hidden=tool==='seal';
     if(tool!=='seal'){
       for(const f of files.filter(f=>f.tool==='seal')){
-        stamps.set(f.key,toSeal(f.rows));
-        stamp.add(new Option('存档 · '+f.rows.find(r=>r.hero).text,f.key));
+        const mark=toSeal(f.rows);
+        stamps.set(f.key,mark);
+        stamp.add(new Option('存档 · '+(mark.style||seal.styles[0])+' · '+mark.oath,f.key));
       }
-      const seal=window.ImperialTools.seal;
       for(const theme of seal.fields.find(f=>f.id==='theme').options) {
-        stamps.set(theme,toSeal(seal.generate({theme,wax:'朱红'},{})));
+        stamps.set(theme,toSeal(seal.generate({theme,style:seal.styles[0]},{})));
         stamp.add(new Option('随附 · '+theme+'箴言',theme));
       }
     }
     main.rows.push({id:'note',label:'附记',text:''});
     for(const row of main.rows) {
-      if(tool==='seal' && ['arms','wax','paper','format'].includes(row.id))continue;
+      if(tool==='seal' && seal.decoration.includes(row.id))continue;
       const field=make('textarea');
       field.value=row.text;
       field.rows=Math.min(6,Math.max(2,Math.ceil(row.text.length/16)));
@@ -129,7 +135,8 @@ const openPress=(()=>{
         redraw();scroll.scrollTop=0;
       }
     };
-    stock.onchange=stamp.onchange=die.onchange=redraw;
+    stock.onchange=pattern.onchange=die.onchange=redraw;
+    stamp.onchange=()=>{pattern.value='';redraw()};
     $('exitPress').onclick=()=>dialog.close();
     const zoom=()=>{
       $('zoom').textContent=proof.classList.contains('full')?'适应宽度':'查看原大';

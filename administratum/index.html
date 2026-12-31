@@ -18,6 +18,9 @@
   <script defer src="people.js"></script>
   <script defer src="records.js"></script>
   <script defer src="objects.js"></script>
+  <script defer src="seal-dies.js"></script>
+  <script defer src="seal-mounts.js"></script>
+  <script defer src="seal-art.js"></script>
   <script defer src="signals.js"></script>
   <script defer src="office.js"></script>
 </head>
@@ -64,7 +67,7 @@
         <a href="?tool=ship" data-id="ship"><svg aria-hidden="true"><use href="#ship"/></svg><div><h3>星舰命名器</h3><p>按派系拟定中英文舰名，附上舰史和习俗。</p></div></a>
         <a href="?tool=relic" data-id="relic"><svg aria-hidden="true"><use href="#relic"/></svg><div><h3>遗物鉴定器</h3><p>辨认遗物的来历，查阅真正的用途与代价。</p></div></a>
         <a href="?tool=astro" data-id="astro"><svg aria-hidden="true"><use href="#astro"/></svg><div><h3>星语通讯模拟器</h3><p>输入原讯，模拟受亚空间干扰的译电。</p></div></a>
-        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>选读中拉双语箴言，签发誓约书或导出透明印记。</p></div></a>
+        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>十二款印记，可搭配封蜡、印模与中拉双语箴言。</p></div></a>
         <a href="?tool=machine" data-id="machine"><svg aria-hidden="true"><use href="#machine"/></svg><div><h3>机魂故障诊断器</h3><p>查明故障，诵读祷词，尝试安抚机魂。</p></div></a>
         <a href="?tool=petition" data-id="petition"><svg aria-hidden="true"><use href="#petition"/></svg><div><h3>帝国官僚审批模拟器</h3><p>递交申请，领取批示，查阅等候时间。</p></div></a>
         <a href="?tool=casefile" data-id="casefile"><svg aria-hidden="true"><use href="#casefile"/></svg><div><h3>审判庭案件编号生成器</h3><p>登记案由，生成案号、密级与调阅权限。</p></div></a>
@@ -85,6 +88,10 @@
       </form>
       <article class="sheet" aria-label="生成结果">
         <div class="bar"><span class="latin" id="folio">Imperium</span><button type="button" class="link" id="printTop">制作文书图</button><button type="button" id="undo" class="link" disabled>上一份</button><button type="button" id="unlock" class="link" disabled>全部解锁</button></div>
+        <section id="sealGallery" hidden aria-label="印记式样">
+          <div class="bar"><h2>印记式样</h2><label><input id="matchSeal" type="checkbox" checked>套用推荐配色与印模</label></div>
+          <div id="sealChoices" role="group" aria-label="切换式样，保留当前箴言"></div>
+        </section>
         <div id="output"></div>
         <div class="actions">
           <button type="button" id="compose" class="primary">制作文书图</button>
@@ -104,6 +111,10 @@
   <div class="bar"><h2 id="filesTitle">本机档案</h2><button class="link" id="close" type="button">关闭</button></div>
   <p class="hint">仅保存在当前浏览器，含 GM 情报和未受干扰的原讯。在共用设备上，请在使用后删除。</p>
   <div id="files"></div>
+</dialog>
+<dialog id="sealZoom" aria-label="印记大图">
+  <div class="bar"><h2 id="largeSealName">纯洁印记</h2><button type="button" class="link" id="getSeal">导出透明 PNG</button><button class="link" type="button" id="closeSeal" autofocus>关闭</button></div>
+  <div class="seal-scroll"><canvas id="zoomedSeal" aria-label="点击切换原图大小" role="button" tabindex="0"></canvas></div>
 </dialog>
 <dialog id="press" aria-labelledby="pressTitle">
   <div class="bar">
@@ -134,6 +145,9 @@
       </label>
       <label id="stampChoice">加盖纯洁印记
         <select id="insignia"></select>
+      </label>
+      <label id="patternChoice" hidden>印记式样
+        <select id="stampPattern"></select>
       </label>
       <details id="editPage">
         <summary>编辑正文与栏位</summary>

@@ -123,6 +123,28 @@ async function exercise(browser, offline) {
     assert.equal(await page.locator('[name=verse]').inputValue(),verse);
     await page.locator('#controls [type=reset]').click();
     assert.equal(await page.locator('[name=verse] option').count(),49);
+    const designs=page.locator('#sealChoices button');
+    assert.equal(await designs.count(),12);
+    const unchanged=await page.locator('#output [data-id=oath] dd').textContent();
+    for(const design of await designs.all()){
+      await design.click();
+      assert.equal(await design.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#output [data-id=oath] dd').textContent(),unchanged);
+    }
+    await page.locator('#output [data-field=wax]').click();
+    await page.locator('[data-style="黑羽双翼"]').click();
+    assert.equal(await page.locator('#output [data-id=wax] dd').textContent(),'琥珀');
+    assert.equal(await page.locator('#output [data-id=arms] dd').textContent(),'翼骷髅');
+    await page.locator('#matchSeal').uncheck();
+    await page.locator('[data-style="日冕圣环"]').click();
+    assert.equal(await page.locator('#output [data-id=arms] dd').textContent(),'翼骷髅');
+    await page.locator('#undo').click();
+    assert.equal(await page.locator('[name=style]').inputValue(),'黑羽双翼');
+    await page.locator('.seal-art').click();
+    await page.locator('#zoomedSeal').click();
+    assert(await page.locator('#zoomedSeal.full').isVisible());
+    await page.locator('#closeSeal').click();
+    await page.locator('#controls [type=reset]').click();
     await page.locator('[name=oath]').fill('信仰如钢永不折断'.repeat(3));
     await page.locator('#generate').click();
     assert(await page.locator('#preview').evaluate(c=>{
@@ -173,6 +195,7 @@ async function exercise(browser, offline) {
     await page.locator('[name=oath]').fill('自拟的中文誓词');
     await page.locator('[name=latin]').fill('Memoriam tuam servabo.');
     await page.locator('#generate').click();
+    await page.locator('[data-style="尖拱圣龛"]').click();
     await page.locator('button[data-field=oath]').click();
     await page.locator('[name=latin]').fill('Aliud');
     await page.locator('#generate').click();
@@ -204,6 +227,10 @@ async function exercise(browser, offline) {
     await page.locator('#edit-note').fill('请核对车号。');
     await page.locator('#stock').selectOption('ash');
     await page.locator('#insignia').selectOption({index:1});
+    assert((await page.locator('#insignia option:checked').textContent()).includes('尖拱圣龛'));
+    assert.equal(await page.locator('#stampPattern option').count(),13);
+    await page.locator('#stampPattern').selectOption('齿轮机魂');
+    assert.equal(await page.locator('#printError').textContent(),'');
     await page.locator('#enclosures summary').click();
     await page.locator('#available input').first().check();
     await page.locator('#available input').last().check();

@@ -48,7 +48,7 @@
     for (const file of files) {
       const line=el('div',null,'saved'),open=el('a'),remove=el('button','删除','link');
       open.href='?'+new URLSearchParams({tool:file.tool,record:file.key});
-      const subject = {death:'name',petition:'memo',casefile:'subject'}[file.tool];
+      const subject = {death:'name',petition:'memo',casefile:'subject',seal:'style'}[file.tool];
       const topic = file.rows.find(row=>row.id===subject && !row.secret);
       const heading = (topic ? topic.text+' · ' : '') + file.rows.find(row=>row.hero && !row.secret).text;
       open.append(el('strong',heading),el('small',title(file.tool)+' · '+new Date(file.created).toLocaleString('zh-CN',{hour12:false})));
@@ -81,7 +81,7 @@
   $('back').querySelector('span').textContent='帝国内政部';
   $('name').textContent=title(id);
   $('summary').textContent=cards.get(id).querySelector('p').textContent;
-  if(id==='seal') $('help').textContent='内置 48 则原创箴言。锁定箴言会一并保留拉丁文。自拟中文且未填写拉丁文时，纸带只印中文。';
+  if(id==='seal') $('help').textContent='点缩略图即可换装，箴言和锁定项都会保留。选好新箴言后点「重新生成」。自拟中文未附拉丁文时只印中文。';
   if(id==='astro') $('help').textContent='留空可随机抽取原讯。锁住「原始讯息」即可重复接收同一份电文。';
   $('toolIcon').setAttribute('href',cards.get(id).querySelector('use').getAttribute('href'));
   $('code').textContent='Administratum  /  '+String([...cards.keys()].indexOf(id)+1).padStart(2,'0');
@@ -113,6 +113,19 @@
   }
   if(id==='seal'){
     $('fields').classList.add('seal-fields');
+    $('sealGallery').hidden=false;
+    for(const style of tool.styles){
+      const button=el('button'),thumb=el('canvas'),preset=tool.preset(style);
+      button.type='button';button.dataset.style=style;button.setAttribute('aria-pressed','false');
+      button.title=style+' · '+[preset.wax,preset.arms,preset.paper].join(' / ');
+      thumb.setAttribute('aria-hidden','true');
+      tool.draw(thumb,{...preset,oath:'帝皇庇佑'},true);
+      button.append(thumb,el('span',style));$('sealChoices').append(button);
+      button.onclick=()=>changeSeal('style',style);
+    }
+    for(const key of ['style','wax','arms','paper']){
+      inputs.get(key).onchange=event=>changeSeal(key,event.target.value);
+    }
     inputs.get('verse').parentElement.className='wide';
     inputs.get('theme').onchange=event=>listVerses(event.target.value);
     listVerses('');
@@ -137,7 +150,7 @@
     }
   };
   const textOf = (includeSecrets=false) => rows
-    .filter(row=>id!=='seal' || row.id!=='format')
+    .filter(row=>id!=='seal' || !['style','format'].includes(row.id))
     .filter(row=>includeSecrets || !row.secret)
     .map(row=>(row.secret?'〔仅 GM〕':'')+row.label+'　'+row.text).join('\n');
   async function copy(includeSecrets) {
@@ -180,8 +193,21 @@
     if(tool.draw) {
       const group=el('div',null,'seal-view'),canvas=el('canvas');
       canvas.id='preview';canvas.setAttribute('aria-label','纯洁印记预览');
-      tool.draw(canvas,Object.fromEntries(rows.map(row=>[row.id,row.text])));
-      group.append(canvas,list);output.append(group);$('png').hidden=false;
+      const current=Object.fromEntries(rows.map(row=>[row.id,row.text]));
+      tool.draw(canvas,current);
+      const style=current.style||tool.styles[0];
+      for(const btn of $('sealChoices').children)btn.setAttribute('aria-pressed',String(btn.dataset.style===style));
+      const zoom=el('button',null,'seal-art');
+      zoom.type='button';zoom.setAttribute('aria-label','放大查看'+style);
+      zoom.append(canvas,el('span','放大查看'));
+      zoom.onclick=()=>{
+        const big=$('zoomedSeal');
+        $('largeSealName').textContent=style;
+        big.width=canvas.width;big.height=canvas.height;
+        big.getContext('2d').drawImage(canvas,0,0);
+        big.classList.remove('full');$('sealZoom').showModal();big.parentElement.scrollTo(0,0);
+      };
+      group.append(zoom,list);output.append(group);$('png').hidden=false;
     } else output.append(list);
     const secrets=rows.filter(row=>row.secret);
     if (secrets.length) {
@@ -196,17 +222,41 @@
     $('undo').disabled=!previous.length;
     $('unlock').disabled=!locks.size;
   }
-  function generate() {
-    const next=values();
-    const bound=new Set(rows.filter(r=>locks.has(r.id)).flatMap(r=>r.bind||[]));
-    const locked=Object.fromEntries(rows.filter(row=>locks.has(row.id)||bound.has(row.id)).map(row=>[row.id,row.text]));
-    const result=tool.generate(next,locked).map(row=>Object.hasOwn(locked,row.id)?{...row,text:locked[row.id]}:row);
+  function commitRows(result,next){
     if (rows.length) {
       previous.push({rows,applied,locks:new Set(locks)});
       if(previous.length>15) previous.shift();
     }
     locks=new Set(result.filter(row=>locks.has(row.id)).map(row=>row.id));
     rows=result;applied=next;render();
+  }
+  function generate() {
+    const next=values();
+    const bound=new Set(rows.filter(r=>locks.has(r.id)).flatMap(r=>r.bind||[]));
+    const locked=Object.fromEntries(rows.filter(row=>locks.has(row.id)||bound.has(row.id)).map(row=>[row.id,row.text]));
+    const result=tool.generate(next,locked).map(row=>Object.hasOwn(locked,row.id)?{...row,text:locked[row.id]}:row);
+    commitRows(result,next);
+  }
+  function changeSeal(key,value){
+    const current=Object.fromEntries(rows.map(row=>[row.id,row.text]));
+    if(locks.has(key)){
+      inputs.get(key).value=current[key];
+      return notify('已锁定「'+rows.find(r=>r.id===key).label+'」，解锁后即可更换。');
+    }
+    const choices=tool.fields.find(f=>f.id===key).options;
+    const picked=value||choices[Math.floor(Math.random()*choices.length)];
+    const patch=key==='style' && $('matchSeal').checked?tool.preset(picked):{[key]:picked};
+    const next={...applied};
+    for(const [field,choice] of Object.entries(patch)){
+      if(locks.has(field))continue;
+      current[field]=choice;
+      next[field]=inputs.get(field).value=field===key?value:choice;
+    }
+    // Reuse the existing verse verbatim, including those from pre-gallery archives.
+    const decorated=tool.generate(current,{oath:current.oath,latin:current.latin});
+    const result=[...rows.filter(row=>!tool.decoration.includes(row.id)),
+                  ...decorated.filter(row=>tool.decoration.includes(row.id))];
+    if(JSON.stringify(result)!==JSON.stringify(rows))commitRows(result,next);
   }
   $('controls').onsubmit=event=>{
     event.preventDefault();generate();
@@ -267,7 +317,13 @@
       setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     },format==='jpg'?'image/jpeg':'image/png',.9);
   }
-  $('png').onclick=()=>saveImage($('preview'),'纯洁印记');
+  $('png').onclick=$('getSeal').onclick=()=>saveImage($('preview'),'纯洁印记-'+($('sealChoices').querySelector('[aria-pressed=true]')?.dataset.style||'传统双尾'));
+  $('closeSeal').onclick=()=>$('sealZoom').close();
+  $('sealZoom').onclose=()=>{$('zoomedSeal').width=1};
+  $('zoomedSeal').onclick=()=>$('zoomedSeal').classList.toggle('full');
+  $('zoomedSeal').onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();$('zoomedSeal').click()}
+  };
   $('compose').onclick=$('printTop').onclick=()=>openPress(id,rows,getFiles(),saveImage);
   if(id==='seal') $('compose').textContent='制作誓约书';
   const record=params.get('record');
