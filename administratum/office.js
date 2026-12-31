@@ -9,10 +9,13 @@
   };
   const params = new URLSearchParams(location.search);
   const id = params.get('tool');
+  const returnToDispatch = id==='seal' && params.get('return')==='dispatch';
+  const returnToHandout = returnToDispatch && params.get('from')==='administratum';
   const cards = new Map(Array.from(document.querySelectorAll('#offices a'), a => [a.dataset.id,a]));
   const title = key => cards.get(key)?.querySelector('h3').textContent;
   const storageKey = '40ktrpg.administratum.files.v1';
   const transferKey = '40ktrpg.dispatch.handout.v1';
+  const pendingSealKey = '40ktrpg.dispatch.pendingSeal.v1';
   const tool = cards.has(id) && id !== 'dispatch' && window.ImperialTools?.[id];
   let timer;
   function notify(message) {
@@ -47,7 +50,12 @@
     if (!files.length) list.append(el('p','还没有存档。生成满意的结果后，点「存入本机档案」。'));
     for (const file of files) {
       const line=el('div',null,'saved'),open=el('a'),remove=el('button','删除','link');
-      open.href='?'+new URLSearchParams({tool:file.tool,record:file.key});
+      const target=new URLSearchParams({tool:file.tool,record:file.key});
+      if(returnToDispatch && file.tool==='seal'){
+        target.set('return','dispatch');
+        if(returnToHandout)target.set('from','administratum');
+      }
+      open.href='?'+target;
       const subject = {death:'name',petition:'memo',casefile:'subject',seal:'style'}[file.tool];
       const topic = file.rows.find(row=>row.id===subject && !row.secret);
       const heading = (topic ? topic.text+' · ' : '') + file.rows.find(row=>row.hero && !row.secret).text;
@@ -77,8 +85,8 @@
 
   $('catalogue').hidden=true;
   $('workspace').hidden=false;
-  $('back').href='index.html';
-  $('back').querySelector('span').textContent='帝国内政部';
+  $('back').href=returnToDispatch ? '../dispatch/index.html'+(returnToHandout?'?from=administratum':'') : 'index.html';
+  $('back').querySelector('span').textContent=returnToDispatch?'返回文书局':'帝国内政部';
   $('name').textContent=title(id);
   $('summary').textContent=cards.get(id).querySelector('p').textContent;
   if(id==='seal') $('help').textContent='点缩略图即可换装，箴言和锁定项都会保留。选好新箴言后点「重新生成」。自拟中文未附拉丁文时只印中文。';
@@ -186,6 +194,17 @@
     }
     return group;
   }
+  // The preview and the transfer share the same public, already rolled values.
+  // Old saves predate the style gallery and the separate inscription format.
+  function sealMark() {
+    const {style,arms,paper,wax,format,oath,latin}=Object.fromEntries(
+      rows.filter(r=>!r.secret).map(r=>[r.id,r.text]));
+    const base=tool.preset(tool.styles[0]);
+    const mark={style:style||base.style,arms:arms||base.arms,paper:paper||base.paper,wax:wax||base.wax,
+      format:format||(latin?'中拉对照':'中文竖排'),oath:oath||''};
+    if(latin)mark.latin=latin;
+    return mark;
+  }
   function render() {
     const output=$('output'), list=el('dl');
     output.replaceChildren();
@@ -193,7 +212,7 @@
     if(tool.draw) {
       const group=el('div',null,'seal-view'),canvas=el('canvas');
       canvas.id='preview';canvas.setAttribute('aria-label','纯洁印记预览');
-      const current=Object.fromEntries(rows.map(row=>[row.id,row.text]));
+      const current=id==='seal'?sealMark():Object.fromEntries(rows.map(row=>[row.id,row.text]));
       tool.draw(canvas,current);
       const style=current.style||tool.styles[0];
       for(const btn of $('sealChoices').children)btn.setAttribute('aria-pressed',String(btn.dataset.style===style));
@@ -218,7 +237,8 @@
       details.append(el('summary',id==='astro'?'查看原讯 · 仅 GM':'隐秘情报 · 仅 GM'),privateList,copyAll);
       output.append(details);
     }
-    $('privacy').textContent=secrets.length?'出图、公开复制和文书局来稿都不含 GM 情报。存入本机档案会保留全部内容。':'可直接生成文书图片，或从本机档案中选取多份合卷。';
+    $('privacy').textContent=secrets.length?'出图、公开复制和文书局来稿都不含 GM 情报。存入本机档案会保留全部内容。':
+      id==='seal'?'「贴到文书上」将当前预览的印记贴到文书局的'+(returnToHandout?'内政部来稿':'草稿')+'，保留原有正文。':'可直接生成文书图片，或从本机档案中选取多份合卷。';
     $('undo').disabled=!previous.length;
     $('unlock').disabled=!locks.size;
   }
@@ -325,7 +345,24 @@
     if(e.key==='Enter'||e.key===' '){e.preventDefault();$('zoomedSeal').click()}
   };
   $('compose').onclick=$('printTop').onclick=()=>openPress(id,rows,getFiles(),saveImage);
-  if(id==='seal') $('compose').textContent='制作誓约书';
+  if(id==='seal'){
+    $('compose').textContent='制作誓约书';
+    $('compose').classList.remove('primary');
+    $('png').classList.remove('primary');
+    $('send').textContent='送至文书局（仅文字）';
+    $('attachSeal').hidden=false;
+    $('attachSeal').onclick=()=>{
+      const mark=sealMark();
+      if(!mark.oath.trim())return notify('这枚印记缺少箴言，请重新生成后再贴到文书上。');
+      const token=Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+      try {
+        sessionStorage.setItem(pendingSealKey,JSON.stringify({token,mark}));
+      } catch {
+        return notify('无法暂存印记，请检查浏览器的存储权限或可用空间。文书正文未改动。');
+      }
+      location.href='../dispatch/index.html?attach='+token+(returnToHandout?'&from=administratum':'');
+    };
+  }
   const record=params.get('record');
   const file=record && getFiles().find(f=>f.tool===id && f.key===record);
   if(file){

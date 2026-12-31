@@ -6,10 +6,18 @@
   <meta name="theme-color" content="#231f1a">
   <title>帝国文书局 · 40K TRPG</title>
   <link rel="stylesheet" href="dispatch.css">
+  <link rel="stylesheet" href="seal-layer.css">
+  <link rel="stylesheet" href="seal-picker.css">
   <script defer src="dispatch-paper.js"></script>
   <script defer src="dispatch-arms.js"></script>
   <script defer src="dispatch-script.js"></script>
   <script defer src="render.js"></script>
+  <script defer src="../administratum/seal-dies.js"></script>
+  <script defer src="../administratum/seal-mounts.js"></script>
+  <script defer src="../administratum/seal-art.js"></script>
+  <script defer src="../administratum/signals.js"></script>
+  <script defer src="seal-layer.js"></script>
+  <script defer src="seal-picker.js"></script>
   <script defer src="dispatch.js"></script>
 <link rel="icon" href="../assets/wing.svg">
 </head>
@@ -39,6 +47,7 @@
       <div id="transferNote" hidden>内政部来稿单独保存在本标签页。<a href="index.html">打开常规草稿</a></div>
       <div class="row">
         <h2><label for="body">文书正文</label></h2>
+        <button type="button" class="minor" id="sealShortcut">＋ 纯洁印记</button>
         <button class="minor" id="useExample">填入示例</button>
       </div>
       <textarea id="body" rows="5" aria-describedby="hint" placeholder="输入或粘贴要交给玩家的文字…"></textarea>
@@ -89,8 +98,45 @@
       </div>
     </section>
     <section class="proofPanel" aria-label="文书预览">
-      <div class="row caption"><span>文书预览</span><span id="dispatchInfo" role="status"></span></div>
-      <canvas id="proof" role="button" tabindex="0" aria-label="放大文书预览"></canvas>
+      <div class="row caption">
+        <span>文书预览</span><span id="dispatchInfo" role="status"></span>
+        <button id="undoSeals" class="minor" hidden>撤销</button>
+        <button id="addSeal" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="9" r="6.5"/><circle cx="10" cy="9" r="4"/><path d="m6 14-2 8 6-3 5 3-1-7M20 11v7m-3.5-3.5h7"/></svg>
+          添加纯洁印记
+        </button>
+      </div>
+      <section id="sealTools" aria-label="调整纯洁印记" hidden>
+        <div class="seal-strip">
+          <select id="activeSeal" aria-label="选择要调整的印记"></select>
+          <button id="replaceSeal">替换</button>
+          <button id="frontSeal" title="移到其他印记上方">置顶</button>
+          <button id="removeSeal">移除</button>
+          <button id="finishSeal" class="primary">完成</button>
+        </div>
+        <div class="seal-tune">
+          <div><label for="sealSize">大小</label>
+            <input type="range" id="sealSize" min="2" max="100" step="0.1">
+            <label class="measure"><input type="number" id="sealWidth" min="2" max="100" step="0.1" inputmode="decimal" aria-label="印记宽度占纸宽百分比">%</label>
+          </div>
+          <div><label for="sealAngle">角度</label>
+            <input type="range" id="sealAngle" min="-180" max="180" step="1">
+            <label class="measure"><input type="number" id="sealDegrees" min="-180" max="180" step="1" aria-label="印记旋转角度">°</label>
+          </div>
+        </div>
+        <div class="seal-strip coordinates">
+          <label>横向 <span class="measure"><input type="number" id="sealX" min="0" max="100" step="0.1" inputmode="decimal">%</span></label>
+          <label>纵向 <span class="measure"><input type="number" id="sealY" min="0" max="100" step="0.1" inputmode="decimal">%</span></label>
+          <button id="centerSeal" class="minor">居中</button>
+          <button id="resetSeal" class="minor">复位</button>
+        </div>
+        <p id="sealHint">拖动印记移位，用圆柄旋转、方柄缩放。点击「完成」可隐藏选框。</p>
+      </section>
+      <button class="minor" id="editSeals" hidden>调整印记</button>
+      <div id="proofStage">
+        <canvas id="proof" role="button" tabindex="0" aria-label="放大文书预览"></canvas>
+        <div id="sealTargets" aria-label="文书上的纯洁印记"></div>
+      </div>
       <div id="dispatchError" role="alert" hidden>正文超过一张长图的容量，请分段导出。</div>
     </section>
   </main>

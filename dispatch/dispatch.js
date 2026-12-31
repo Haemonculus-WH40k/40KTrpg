@@ -67,11 +67,13 @@ function notify(message,duration=3200){
  clearTimeout(noticeTimeout)
  if(duration)noticeTimeout=setTimeout(()=>$('notice').textContent='',duration)
 }
+const seals=createSealLayer(proof,()=>saveDraft(),notify,incoming)
 function update(){
  frame=0
  const text=redact(box.value).trim()
  const ok=drawDispatch(proof,text||example,style)
  proof.hidden=!ok
+ seals.pageChanged(ok)
  $('dispatchError').hidden=ok
  $('dispatchInfo').textContent=!ok?'超出容量':text?proof.width+' × '+proof.height+' px':'示例预览'
  $('enlarge').disabled=!ok
@@ -84,14 +86,19 @@ function update(){
  $('styleName').textContent=$('presets').querySelector('[aria-pressed=true]')?.textContent || '自定搭配'
  $('doc-position').disabled=style.wax==='none'
 }
-function changed(clear=false){
+function saveDraft(clear=false){
  try{
   if(clear)draftStore().removeItem(draftKey)
-  else draftStore().setItem(draftKey,JSON.stringify({body:box.value,design:style}))
+  else draftStore().setItem(draftKey,JSON.stringify({body:box.value,design:style,seals:seals.serialize()}))
   $('status').textContent=clear?'已清空当前草稿。':incoming?'本标签页已保存来稿，含未遮盖的原文。':'本机已保存草稿，含未遮盖的原文。'
+  return true
  }catch{
   $('status').textContent=clear?'无法删除本机草稿。':'本机存储不可用，草稿未保存。'
+  return false
  }
+}
+function changed(clear=false){
+ saveDraft(clear)
  for(const button of exportsUI)button.disabled=true
  if(!frame)frame=requestAnimationFrame(update)
 }
@@ -153,8 +160,9 @@ $('docReset').onclick=()=>{
  apply(appearance)
 }
 $('clearDraft').onclick=()=>{
- if(!confirm('清除正文、署名和全部样式，并删除本机文书草稿？'))return
+ if(!confirm('清除当前草稿的正文、署名、纯洁印记和全部样式？'))return
  box.value=''
+ seals.hydrate([])
  Object.assign(style,dispatchDefaults())
  syncFields()
  changed(true)
@@ -163,6 +171,7 @@ $('clearDraft').onclick=()=>{
 function enlarge(){
  if(frame){cancelAnimationFrame(frame);update()}
  if(proof.hidden)return
+ seals.flush()
  const copy=$('largeDispatch')
  copy.width=proof.width;copy.height=proof.height
  copy.getContext('2d').drawImage(proof,0,0)
@@ -189,6 +198,7 @@ $('zoom').onclick=$('largeDispatch').onclick=e=>{
 $('pop').onclose=()=>{setZoom(false);$('largeDispatch').width=0}
 $('docCopy').onclick=async()=>{
  if(frame||$('docCopy').disabled)return
+ seals.flush()
  if(!navigator.clipboard?.write||!window.ClipboardItem)return notify('此浏览器不支持复制图片，请导出 PNG。')
  try{
   const png=new Promise((resolve,reject)=>proof.toBlob(b=>b?resolve(b):reject(Error()),'image/png'))
@@ -198,6 +208,7 @@ $('docCopy').onclick=async()=>{
 }
 $('dispatchSave').onclick=$('docSaveBottom').onclick=async()=>{
  if(frame||$('dispatchSave').disabled||$('dispatchSave').hasAttribute('aria-busy'))return
+ seals.flush()
  const buttons=[$('dispatchSave'),$('docSaveBottom')]
  for(const button of buttons)button.setAttribute('aria-busy','true')
  notify('正在生成 PNG 图片…',0)
@@ -221,6 +232,7 @@ try{
  if(typeof draft?.body==='string'&&validDispatchDesign(draft.design)){
   box.value=draft.body
   Object.assign(style,draft.design)
+  seals.hydrate(draft.seals)
   if(incoming)$('status').textContent='本标签页已保存来稿，原有文书草稿不受影响。'
  }
 }catch{
@@ -229,3 +241,4 @@ try{
 syncFields()
 showSets(style.layout!=='classic')
 update()
+seals.acceptPending()
