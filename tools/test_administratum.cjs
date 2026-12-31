@@ -72,15 +72,19 @@ test('Built-in vows are bilingual pairs, custom text keeps its own inscription w
   runInNewContext(readFileSync(join(__dirname,'../administratum/signals.js'),'utf8'),{window:page,Math:math});
   const seal=page.ImperialTools.seal;
   const pairs=new Map();
-  for(const theme of themes)for(let i=0;i<5;i++){
-    roll=(i+.5)/5;
+  assert.equal(themes.length,8);
+  for(const theme of themes)for(const [i,verse] of seal.verses(theme).entries()){
+    roll=(i+.5)/seal.verses(theme).length;
     const result=asMap(seal.generate({theme},{}));
-    assert(result.oath.length>25 && result.latin.length>55);
-    assert.equal(seal.generate({theme},{oath:result.oath}).find(row=>row.id==='latin').text,result.latin);
+    assert.equal(result.oath,verse);
+    assert(result.oath.length<=84 && result.latin.length<=220);
+    assert.match(result.latin,/[a-z]{3}/i);
+    assert.equal(asMap(seal.generate({theme},{oath:result.oath})).latin,result.latin);
+    assert.equal(asMap(seal.generate({verse,format:'拉丁碑铭'},{})).latin,result.latin);
     pairs.set(result.oath,result.latin);
   }
-  assert.equal(pairs.size,25);
-  assert.equal(new Set(pairs.values()).size,25);
+  assert.equal(pairs.size,48);
+  assert.equal(new Set(pairs.values()).size,48);
   const own={oath:'替故人守到破晓。',latin:'Ad lucem vigilabo.'};
   assert.equal(asMap(seal.generate({oath:own.oath},{})).latin,undefined);
   assert.equal(asMap(seal.generate({latin:'Aliud'},own)).latin,own.latin);

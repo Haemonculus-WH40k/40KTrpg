@@ -44,10 +44,12 @@
       <textarea id="body" rows="5" aria-describedby="hint" placeholder="输入或粘贴要交给玩家的文字…"></textarea>
       <p id="hint">保留换行，长文自动加高。用 <strong>[[双中括号]]</strong> 涂黑机密。</p>
       <div class="row split">
-        <h2>整套样式</h2>
+        <h2>整套样式 <span id="styleName"></span></h2>
         <button class="minor" id="docShuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>随机搭配</button>
       </div>
       <div id="presets" role="group" aria-label="整套样式"></div>
+      <button id="morePresets" aria-expanded="false" aria-controls="presets" class="minor">展开更多样式</button>
+      <label class="layoutChoice">版式<select id="doc-layout"></select></label>
       <div class="fields">
         <label>文书抬头<select id="doc-heading"></select></label>
         <label>花体标题<select id="doc-script"></select></label>

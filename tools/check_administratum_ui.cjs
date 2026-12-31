@@ -47,6 +47,15 @@ async function exercise(browser, offline) {
   };
   await open('dispatch');
   assert.equal(await page.locator('h1').textContent(),'帝国文书局');
+  if(!offline){
+    assert.equal(await page.locator('#doc-layout option').count(),6);
+    assert.equal(await page.locator('#doc-paper option').count(),9);
+    await page.locator('#morePresets').click();
+    assert.equal(await page.locator('#presets button:visible').count(),21);
+    await page.locator('#presets [data-dispatch="12"]').click();
+    assert.equal(await page.locator('#doc-layout').inputValue(),'signal');
+    await page.waitForFunction(()=>document.querySelector('#proof').width>document.querySelector('#proof').height);
+  }
   await page.locator('#body').fill('旧稿不能被新内容覆盖。');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('40ktrpg.dispatch.v1'))?.body),'旧稿不能被新内容覆盖。');
   await page.locator('nav a[href*="administratum"]').click();
@@ -98,6 +107,22 @@ async function exercise(browser, offline) {
     await page.locator('#generate').click();
     assert((await page.locator('#output > dl').textContent()).includes('▓'));
     await open('seal');
+    assert.equal(await page.locator('[name=verse] option').count(),49);
+    await page.locator('[name=theme]').selectOption('殉道');
+    assert.equal(await page.locator('[name=verse] option').count(),7);
+    await page.locator('[name=verse]').selectOption({index:1});
+    const verse=await page.locator('[name=verse]').inputValue();
+    for(const format of ['中拉对照','拉丁碑铭','中文竖排']){
+      await page.locator('[name=format]').selectOption(format);
+      await page.locator('#generate').click();
+      assert.equal(await page.locator('#output [data-id=oath] dd').textContent(),verse);
+      assert.match(await page.locator('#output [data-id=latin] dd').textContent(),/Altare/);
+    }
+    await page.locator('#undo').click();
+    assert.equal(await page.locator('[name=format]').inputValue(),'拉丁碑铭');
+    assert.equal(await page.locator('[name=verse]').inputValue(),verse);
+    await page.locator('#controls [type=reset]').click();
+    assert.equal(await page.locator('[name=verse] option').count(),49);
     await page.locator('[name=oath]').fill('信仰如钢永不折断'.repeat(3));
     await page.locator('#generate').click();
     assert(await page.locator('#preview').evaluate(c=>{
@@ -158,6 +183,18 @@ async function exercise(browser, offline) {
     await page.locator('#generate').click();
     await page.locator('#printTop').click();
     const pixels=page.locator('#pixels');
+    const gallery=page.locator('#editions button');
+    assert.equal(await gallery.count(),8);
+    assert.equal(await page.locator('#stock option').count(),10);
+    await page.locator('#dieChoice').selectOption('chalice');
+    for(let n=0;n<8;n++){
+      await page.evaluate(()=>{window.printRuns=[]});
+      await gallery.nth(n).click();
+      assert.equal(await gallery.nth(n).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#printError').textContent(),'');
+      assert(await page.evaluate(()=>window.printRuns.includes('这行不该打印')));
+    }
+    await page.locator('[data-edition="gazette"]').click();
     for(const width of [320,390,768,1280]){
       await checkWidth(width);
       assert(await page.locator('#press').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

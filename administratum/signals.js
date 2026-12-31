@@ -94,42 +94,71 @@
       ];
     }
   };
-  // The Latin and the vernacular are one oath. Never draw them from separate pools.
+  // Original devotional maxims for the setting. A verse and its Latin travel together.
   const vows = {
     '守护':[
-      ['他们要从这道门里往外走，担架得横着抬。帝皇在上，我若守不住整座城，至少守住这么宽的一条路。','Hac porta efferentur saucii, lecticis transversis. Teste Imperatore, si totam urbem servare non potero, viam saltem tam latam defendam.'],
-      ['城楼上只剩我一个人时，我也要照常敲钟。地下室里还有孩子，靠这钟声数着白昼。','Etiam solus in turri campanam more solito pulsabo. In cellis subterraneis pueri adhuc sonitu eius dies numerant.'],
-      ['我把盾上的名字一个个念给你听。每念完一个，你就往后退一步。等你退到河对岸，我再收盾。','Nomina in scuto meo tibi recitabo. Ad singula nomina pedem refer. Ubi ad alteram ripam perveneris, tum demum scutum deponam.'],
-      ['愿帝皇记得今夜替我守过一更的人。我答应过他，明早交班时，要亲手把这把钥匙交还给他儿子。','Meminerit Imperator eius qui hac nocte pro me vigilavit. Promisi me cras prima luce, mutatis vigiliis, hanc clavem filio eius mea manu redditurum esse.'],
-      ['这盏灯原是给活人引路的。只要还有一具同袍的尸首留在城外，我就给灯里添油。','Lucerna haec vivis viam monstrabat. Quamdiu vel unum corpus commilitonis extra muros iacebit, oleum lucernae addam.']
+      ['守夜的人有福了，因万家熄了灯，他的灯仍在帝皇面前。','Beatus qui vigilat. Exstinctis enim omnium lucernis, lucerna eius coram Imperatore ardet.'],
+      ['城门上若无人儆醒，谁来唤醒吹角的呢？','Si nemo in porta vigilat, quis tubicinem excitabit?'],
+      ['你既作了弟兄的盾，便不可拣选箭从何方来。','Si scutum fratris tui factus es, non est tuum eligere unde sagitta veniat.'],
+      ['墙上的破口有多宽，你的肩就当有多宽。','Quam latus est hiatus in muro, tam lati sint umeri tui.'],
+      ['你守望的城若不知你的名，你的守望便全备了。','Si civitas quam custodis nomen tuum nescit, perfecta est vigilia tua.'],
+      ['不要数黑夜还有几更。那交灯给你的，知道黎明的时辰。','Noli numerare quot vigiliae noctis supersint. Qui tibi lucernam tradidit horam aurorae novit.']
     ],
     '远征':[
-      ['我从故乡带来一捧土，缝进军旗的下摆。待此旗在异星展开，愿帝皇的疆土也随之长出一掌。','Pugnum terrae patriae in imam vexilli oram insui. Ubi hoc vexillum sub alieno sole explicabitur, fines Imperatoris palmo crescant.'],
-      ['船一离港，我就把归程的船钱交给舵手。请他再向前多送我一程，送到星图上墨迹尽头。','Simul ac navis e portu solvet, naulum reditus gubernatori dabo. Rogabo ut me longius vehat, ad extremas usque lineas tabulae siderum.'],
-      ['我们第一次渡海，团里还有三千人。下一次渡海，我要把三千个名字都带到对岸去。','Cum primum mare traiecimus, tria milia militum in cohorte erant. Cum iterum traiciemus, tria milia nominum ad alteram ripam feram.'],
-      ['此剑受封于泰拉的尘土之上。等我再把它插进土里，那颗星也该有一座供奉帝皇的祭坛了。','Hic gladius in pulvere Terrae consecratus est. Cum eum rursus in humum defigam, in illo quoque orbe ara Imperatori sacra stabit.'],
-      ['若我死在航程中，便把我的骨灰装进报时的沙漏。这样，舰队每前进一小时，我也随它走了一小时。','Si in itinere mortuus ero, cineres meos in horologium arenarium infundite. Ita singulis horis quibus classis procedet, ego quoque cum ea procedam.']
+      ['人子啊，举目望天。凡你所见的星，皆在祂的权杖之下。','Fili hominis, leva oculos ad caelum. Quotquot vides sidera, sub sceptro eius sunt.'],
+      ['尘土问道，何处是我的家乡？风回答说，旌旗落在何处，你便落在何处。','Pulvis dixit, “Ubi est patria mea?” Et ventus respondit, “Ubi vexillum cadet, ibi et tu cades.”'],
+      ['先行的要为后来的人立碑，后来的人要在碑上刻先行者的名。','Qui praecedunt lapidem sequentibus statuant. Qui sequuntur nomina priorum in eo incidant.'],
+      ['地的尽头，乃是奉差遣之人起誓的地方。','Fines terrae sunt locus ubi missi iurant.'],
+      ['不可对深渊说，我是孤身来的。你额上有祂的印。','Ne dixeris abysso, “Solus veni.” Signum enim eius in fronte tua est.'],
+      ['帝皇量海，用祂的掌。祂量群星之间的路，用忠仆的年日。','Imperator mare palma sua metitur, iter autem inter sidera diebus servorum fidelium.']
     ],
     '悔罪':[
-      ['我曾在点名时替一个逃兵答到。自今日起，凡有人叫出他的名字，无论派什么差事，我都应声出列。','Cum nomina recitarentur, pro desertore respondi. Ab hodierno die, quotiens nomen eius recitabitur, quodcumque erit officium, respondebo et ex ordine procedam.'],
-      ['我用这只手在判词上盖了印。请把铲子也交到这只手里，刑场上还欠七个人七座坟。','Hac manu sententiae sigillum impressi. Date eidem manui rutrum. Septem hominibus in loco supplicii septem sepulcra debeo.'],
-      ['上一次敌人冲进来，我抢先关了闸。今后每逢撤退，我要站在闸外，等里面的人动手。','Hostibus irruentibus portam ante tempus clausi. Posthac, quotiens cedemus, extra portam stabo, donec qui intus erunt eam claudant.'],
-      ['愿帝皇准我再活到黎明。我还有一封家书要写，这一回，我会把那孩子真正的死法告诉他母亲。','Concedat mihi Imperator ut ad lucem vivam. Adhuc epistulam scribere debeo. Hac vice matri dicam quo modo filius eius vere perierit.'],
-      ['我刮掉了石碑上的一个名字。纵使凿子磨短到指甲那么长，我也要把那个名字重新刻上去。','Unum nomen e lapide erasi. Etiamsi scalprum ad unius unguis longitudinem detritum erit, illud nomen rursus incidam.']
+      ['你以灰蒙头，岂能遮住那鉴察人心的眼？','Num cinis quo caput tegis oculum celare potest eius qui corda scrutatur?'],
+      ['认罪的口已近祭坛，偿债的手却已触着祭坛了。','Os confitentis prope altare est. Manus autem solventis iam altare tangit.'],
+      ['你若向弟兄借了血，就不可拿眼泪偿还。','Si sanguinem a fratre mutuum accepisti, ne lacrimis reddideris.'],
+      ['谁能叫昨日的箭归入囊中？你当往它所落之处去。','Quis sagittam hesternam in pharetram revocare potest? Vade quo cecidit.'],
+      ['罪在暗中长大，及至见光，便称那光为残忍。','Peccatum in tenebris crescit. Ubi lucem videt, eam crudelem vocat.'],
+      ['祂从尘土中扶起我，我掌中仍握着绊倒人的石头。','De pulvere me levavit, et adhuc in manu mea erat lapis offensionis.']
     ],
     '机魂':[
-      ['老伙计，你替我弟弟挡过两回弹片。我发誓，等这场仗打完，我亲手替你把每一处凹痕敲平。','Vetus amice, bis fratrem meum a fragmentis ferri texisti. Bello confecto, quidquid in te ictibus depressum est, mea manu malleo exaequabo. Hoc tibi iuro.'],
-      ['我拆下的第一颗铆钉，必在最后归回原位。愿机魂认得我这双手，一如我认得它运转时的嗓音。','Primum clavum quem extraxero ultimum in locum suum restituam. Agnoscat spiritus machinae manus meas, sicut ego vocem eius agnosco.'],
-      ['灯油只够一夜，圣油也只够一夜。愿我摸黑也能找准每一个轴承，让你的轮子一直转到天明。','Oleum lucernae uni nocti sufficit, item oleum sacrum. Utinam etiam in tenebris omnes sedes in quibus axes volvuntur reperiam, ut rotae tuae ad lucem usque vertantur.'],
-      ['炉火熄灭之前，我要把师父传给我的最后一道祷文刻在炉门内侧。下一个点火的人会读到它。','Antequam ignis exstinguatur, ultimam precem quam magister mihi tradidit in interiore parte ianuae fornacis incidam. Qui proximus ignem accendet eam leget.'],
-      ['凡从你身上卸下的铜与铁，我都要按分量记在账上。等到铸造新钟那天，教堂里也能听见你的声音。','Quidquid aeris ferrique tibi detraxero, pondere in tabulas referam. Cum nova campana fundetur, etiam in templo vox tua audietur.']
+      ['炉中的铁默然无声，直等锤子落下，才应了一声“阿们”。','Ferrum in fornace tacebat. Cum malleus super illud cecidisset, respondit, “Amen.”'],
+      ['不要轻看最小的齿。大轮的行止，也在它手中。','Noli minimum dentem contemnere. Etiam rotae magnae motus et quies in eius manu sunt.'],
+      ['有耳的，当听铁在断裂以先所发的叹息。','Qui aures habet audiat gemitum ferri antequam frangatur.'],
+      ['你膏立了君王，也当膏那为君王负轭的机轴。','Regem unxisti. Unge etiam axem qui iugum regis portat.'],
+      ['人有骨髓，机有圣油。二者倾在地上，地都记念。','Homini medulla, machinae oleum sacrum. Cum utrumque in terram effunditur, terra utriusque meminit.'],
+      ['匠人归于尘土，手中所作的，仍以他的声音赞美万机之神。','Artifex in pulverem redit. Opus manuum eius adhuc voce ipsius Deum Machinarum laudat.']
     ],
     '肃清':[
-      ['我把自己的名字写在搜查令的第一行。等全城的门都敲过一遍，请诸位随我回家，查最后一户。','Nomen meum in primo versu mandati scripsi. Ubi ad omnes urbis fores pulsaverimus, domum me sequimini et ultimam domum perscrutamini.'],
-      ['我要把证人带到审判席前，纵使只剩一人，纵使那人要指认的是我的亲兄弟。','Testes ad tribunal adducam, etiamsi unus tantum supererit, etiamsi is fratrem meum accusaturus erit.'],
-      ['我曾教他们逐字背诵经文。如今他们往里添了一句。帝皇在上，我要找出最先开口教这句话的人。','Eos sacra verba ad verbum recitare docui. Nunc unam sententiam addiderunt. Teste Imperatore, inveniam eum qui primus eam docuit.'],
-      ['每烧掉一本禁书，我便在册上记下装订匠的姓氏。总有一天，我会沿着这根线找到他的作坊。','Quotiens librum vetitum comburam, nomen gentilicium eius qui librum ligavit in tabulas referam. Aliquando hoc filo ductus officinam eius inveniam.'],
-      ['请在我的佩剑上系一根白线。此案未审结之前，我若拔剑，愿这根断线也能出庭作证。','Album filum gladio meo alligate. Si ante finem iudicii gladium strinxero, ipsum filum ruptum in iudicio testimonium dicat.']
+      ['你剪去毒枝，为何仍在根旁浇水？','Ramos venenatos amputasti. Cur adhuc radices rigas?'],
+      ['火临到书卷，字就消灭。火临到人心，字才显明。','Igne ad librum admoto litterae pereunt. Igne ad cor admoto litterae apparent.'],
+      ['莫问豺狼披的是谁的衣裳。先数一数羊圈中少了谁。','Ne quaesieris cuius veste lupus indutus sit. Primum numera oves et vide quae desit.'],
+      ['持火把的，当先看一看自己的影子。','Qui facem fert umbram suam primum aspiciat.'],
+      ['毒蛇虽死，牙中尚有毒。你不可拾来，挂在儿女的颈项上。','Etiam mortua serpente venenum in dentibus manet. Ne eos collo filiorum tuorum suspenderis.'],
+      ['凡把城门的钥匙交给仇敌的，虽未拔刀，也与流人血的同罪。','Qui claves urbis hosti tradit, etsi gladium non strinxit, eandem culpam habet ac qui sanguinem fudit.']
+    ],
+    '虔信':[
+      ['诸天熄灭的时候，祂的宝座仍有光。','Cum caeli exstinguuntur, thronus eius adhuc lucet.'],
+      ['你问帝皇何时垂听。祂赐你气息以先，已听见你的呼求。','Quaeris quando Imperator te exaudiat. Priusquam tibi spiritum daret, clamorem tuum audivit.'],
+      ['若只在白昼认得祂的光，你的信在哪里呢？','Si luce diei tantum lumen eius agnoscis, ubi est fides tua?'],
+      ['愚人向星辰求兆头，掌舵的只仰望泰拉那一盏灯。','Stultus signa a sideribus petit. Gubernator unam Terrae lucernam suspicit.'],
+      ['祂坐在黄金之上，所受的供物却是血。','Super aurum sedet. Sanguis autem est munus quod accipit.'],
+      ['口不能言的，尚可以脚步朝圣。脚不能行的，尚可以心。','Qui loqui nequit pedibus peregrinatur. Qui ambulare nequit corde peregrinatur.']
+    ],
+    '殉道':[
+      ['祭坛问灯，你的油在哪里？灯说，在你所见的光里。','Altare lucernam interrogavit, “Ubi est oleum tuum?” Et illa dixit, “In lumine quod vides.”'],
+      ['一粒麦子落在兵甲之间，明年谁来收割呢？','Granum tritici inter arma cecidit. Quis anno proximo metet?'],
+      ['埋葬义人的土有福了，因末日点名的时候，必有人从其中应声。','Beata terra quae iustum tegit. Novissimo enim die, cum nomina recitabuntur, aliquis ex ea respondebit.'],
+      ['不要将膏油尽数留给死者。明日赴死的人，今日就在你们中间。','Ne omne unguentum mortuis servaveritis. Qui cras morientur hodie in medio vestrum sunt.'],
+      ['殉道者既无坟墓，祂就使万座圣堂作他的碑。','Cum martyr sepulcrum non haberet, Imperator decem milia templorum monumentum eius fecit.'],
+      ['他们取去了我的舌头。看哪，我的血在石上作见证。','Linguam mihi abstulerunt. Ecce sanguis meus in lapide testimonium perhibet.']
+    ],
+    '审判':[
+      ['你称弟兄的罪，可曾称过手中的砝码？','Culpam fratris tui appendis. Num et pondus quod manu tenes appendisti?'],
+      ['人看印上的鹰，帝皇看按印的手。','Homo aquilam sigilli videt. Imperator manum quae sigillum imprimit.'],
+      ['坐在审判席上的，当记得自己的名字也在册上。','Qui pro tribunali sedet meminerit nomen suum quoque in libro scriptum esse.'],
+      ['不可因死人缄默，就把他的缄默记作认罪。','Ne silentium mortui pro confessione scripseris.'],
+      ['你在众人面前折断了笔。那写在天上的，谁能涂抹呢？','Calamum coram omnibus fregisti. Quis autem delebit quae in caelo scripta sunt?'],
+      ['天平的两端都盛满了血，愚人因它平了，便说这是公义。','Utraque lanx sanguine plena est. Stultus, quia paria sunt pondera, dicit, “Haec est iustitia.”']
     ]
   };
   const waxes = {
@@ -140,39 +169,79 @@
     '紫晶':['#2d102b','#602253','#a34989','#e693ba']
   };
   const arms = { '审判庭圣印':'ordo','齿轮机魂':'cog','宝剑与月桂':'blade','星炬罗盘':'star','圣杯':'chalice' };
+  const allVerses=Object.values(vows).flat();
+  const formats=['中拉对照','拉丁碑铭','中文竖排'];
+  function inscriptionLines(ctx,text){
+    if(!text)return [];
+    const lines=[];
+    let line='';
+    // An entire Latin word may be set a little narrower, but its ending and
+    // punctuation should never be stranded on the next line of the ribbon.
+    for(const word of text.split(' ')){
+      const candidate=line?line+' '+word:word;
+      if(line && ctx.measureText(candidate).width>184){
+        lines.push(line);
+        line='';
+      }
+      if(ctx.measureText(word).width>258){
+        const pieces=dispatchLines(ctx,word,185);
+        line=pieces.pop();
+        lines.push(...pieces);
+      }else line=line?line+' '+word:word;
+    }
+    if(line)lines.push(line);
+    return lines;
+  }
   registry.seal = {
+    verses:theme=>(vows[theme]||allVerses).map(pair=>pair[0]),
     fields:[
-      {id:'oath',label:'自拟誓言',type:'text',maxLength:84,placeholder:'留空抽取中拉双语誓词，最多 84 字'},
+      {id:'theme',label:'箴言主题',options:Object.keys(vows)},
+      {id:'format',label:'纸带排版',options:formats,noRandom:true,default:formats[0]},
+      {id:'verse',label:'选读箴言',options:[]},
+      {id:'oath',label:'自拟箴言（优先采用）',type:'text',maxLength:84,placeholder:'留空采用上方箴言，最多 84 字'},
       {id:'latin',label:'自拟拉丁题辞（选填）',type:'text',maxLength:220,placeholder:'自拟中文时可在此附拉丁文'},
-      {id:'theme',label:'誓约',options:Object.keys(vows)},
       {id:'wax',label:'封蜡',options:Object.keys(waxes),default:'朱红'},
       {id:'arms',label:'印模',options:Object.keys(arms),default:'宝剑与月桂'},
       {id:'paper',label:'纸带',options:['旧羊皮纸','象牙笺','焦边旧纸'],default:'旧羊皮纸'}
     ],
     generate(v,locked={}) {
-      const theme = v.theme || pick(Object.keys(vows));
+      const verse=(vows[v.theme]||allVerses).find(pair=>pair[0]===v.verse);
       const oath = locked.oath || v.oath;
-      const builtIn = oath ? Object.values(vows).flat().find(pair=>pair[0]===oath) : pick(vows[theme]);
+      const builtIn = oath ? allVerses.find(pair=>pair[0]===oath) : verse || pick(vows[v.theme]||allVerses);
       const latin = locked.oath ? locked.latin || builtIn?.[1] : v.latin || builtIn?.[1];
-      const rows = [{id:'oath',label:'誓言',text:oath || builtIn[0],hero:true,bind:['latin']}];
-      if(latin) rows.push({id:'latin',label:latin===builtIn?.[1]?'拉丁誓文':'拉丁题辞',text:latin,noLock:true});
+      const rows = [{id:'oath',label:'箴言',text:oath || builtIn[0],hero:true,bind:['latin']}];
+      if(latin) rows.push({id:'latin',label:latin===builtIn?.[1]?'拉丁文':'拉丁题辞',text:latin,noLock:true});
       return rows.concat([
+        {id:'format',label:'纸带排版',text:latin ? v.format||formats[0] : formats[2],noLock:true},
         {id:'arms',label:'印模',text:v.arms || pick(Object.keys(arms))},
         {id:'wax',label:'封蜡',text:v.wax || pick(Object.keys(waxes))},
         {id:'paper',label:'纸带',text:v.paper || pick(['旧羊皮纸','象牙笺','焦边旧纸'])}
       ]);
     },
     draw(canvas, values) {
-      const letters = Array.from(values.oath);
-      const cols = Math.max(1,Math.ceil(letters.length/15));
-      const rows = Math.ceil(letters.length/cols);
+      const inscription=!!values.latin && values.format===formats[1];
+      const chinese=inscription?'':values.oath.replace(/[\r\n]+/g,'　');
+      // Keep clauses on separate columns whenever possible. Read right to left.
+      const sentences=chinese.match(/[^。！？]+[。！？]?[”’]?/gu)||[];
+      const parts=sentences.length>1 && sentences.every(s=>Array.from(s).length<=14)
+        ?sentences:chinese.match(/[^，。！？、；]+[，。！？、；]?[”’]?/gu)||[];
+      const letters=Array.from(chinese);
+      const count=Math.max(1,Math.ceil(letters.length/14));
+      const length=Math.ceil(letters.length/count);
+      const split=parts.join('')===chinese && parts.length>1 && parts.length<=4 && parts.every(p=>Array.from(p).length<=14);
+      const columns=split?parts.map(p=>Array.from(p)):Array.from({length:count},(_,i)=>letters.slice(i*length,(i+1)*length));
+      const cols=columns.length;
+      const rows=Math.max(...columns.map(col=>col.length));
       const size = Math.min(39,Math.floor(181/cols)-3);
-      const latinFont='italic bold 17px Georgia,"Times New Roman",serif';
+      const latinFont=(inscription?'bold 23px':'italic bold 18px')+' Georgia,"Times New Roman",serif';
       const measure=canvas.getContext('2d');
       measure.font=latinFont;
-      const latin=values.latin ? dispatchLines(measure,values.latin,187) : [];
-      const space=latin.length ? latin.length*21+38 : 0;
-      const height = Math.max(670,438+rows*(size+4))+space;
+      const showLatin=values.latin && values.format!==formats[2];
+      const clean=showLatin?values.latin.replace(/\s+/g,' ').trim():'';
+      const latin=inscriptionLines(measure,inscription?clean.toUpperCase():clean);
+      const advance=inscription?32:23;
+      const space=latin.length ? latin.length*advance+38 : 0;
+      const height=inscription?Math.max(655,480+space):Math.max(670,438+rows*(size+4))+space;
       canvas.width=960;canvas.height=height*2;
       const c = canvas.getContext('2d');
       c.scale(2,2);
@@ -204,28 +273,29 @@
         }
         c.restore();
       }
-      ribbon(160,171,153,height-233,.13,false);
+      ribbon(160,171,153,height-233,Math.min(.13,123/(height-233)),false);
       ribbon(121,174,238,height-203,-.011,true);
       c.save();c.translate(241,309);c.rotate(-.011);
       c.textAlign='center';c.textBaseline='middle';
-      c.fillStyle=palette.red;c.font='bold 12px Georgia,serif';c.fillText('✦   IMPERATOR   ✦',0,0);
+      c.fillStyle=palette.red;c.font='bold 14px Georgia,serif';c.fillText('✦   IMPERATOR   ✦',0,0);
       line(-85,15,85,15,palette.gold,1.5);
       if(latin.length){
         c.fillStyle=palette.red;c.font=latinFont;
-        latin.forEach((s,i)=>c.fillText(s.trim(),0,38+i*21,189));
-        const y=space+5;
+        const inset=inscription?(height-441-space)/2:0;
+        latin.forEach((s,i)=>c.fillText(s.trim(),0,inset+40+i*advance,189));
+        const y=space+inset+5;
         line(-87,y,-11,y,palette.gold,1.3);line(11,y,87,y,palette.gold,1.3);
         c.fillText('✦',0,y);
       }
       const available=height-438-size-space;
       const pitch=Math.min(size+9,available/Math.max(1,rows-1));
       c.font='bold '+size+'px "KaiTi","STKaiti","SimSun",serif';
-      letters.forEach((ch,i)=>{
-        const x=((cols-1)/2-Math.floor(i/rows))*(size+5);
-        const y=space+30+size/2+(available-(rows-1)*pitch)/2+(i%rows)*pitch;
+      columns.forEach((column,j)=>column.forEach((ch,i)=>{
+        const x=((cols-1)/2-j)*(size+7);
+        const y=space+30+size/2+(available-(rows-1)*pitch)/2+i*pitch;
         c.fillStyle=/[，。！？、·]/.test(ch)?palette.red:palette.ink;
         c.fillText(ch,x,y,size);
-      });
+      }));
       c.restore();
       c.save();c.translate(240,158);
       const wax = new Path2D();

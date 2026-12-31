@@ -211,6 +211,15 @@ body:has(dialog[open]){overflow:hidden}
   form{padding:14px}
 }
 #notify{pointer-events:none}
+#fields.seal-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seal-fields .wide,.seal-fields label:last-child{grid-column:1/-1}
+.seal-fields select{min-width:0;text-overflow:ellipsis}
+#editions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 16px}
+#editions button{flex-direction:column;gap:4px;min-width:0;justify-content:center;line-height:1.45;border:1px solid #ad9570;background:#fffaed80;font-size:13px;padding:5px 3px 3px}
+#editions canvas{width:100%;max-width:55px;height:auto;border:1px solid #38250c66}
+#editions button:hover,#editions button[aria-pressed=true]{color:#fff5dc;background:var(--red);border-color:#641e16}
+.styles h3{font-size:17px}
+#editionName{font-size:13px;color:var(--red)}
 #printTop{font-weight:700}
 .seal-view .entry.headline dd{font-size:19px;line-height:1.6}
 .seal-view .entry[data-id=latin] dd{font:italic 17px/1.5 var(--roman)}
@@ -247,7 +256,10 @@ body:has(dialog[open]){overflow:hidden}
   .press-desk{display:block;overflow:auto}
   .print-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:10px 14px}
   .print-setup>label,.print-setup details,.print-setup>.hint{margin:0}
-  .print-setup:has(#stampChoice[hidden])>label,.print-setup>.hint,.print-setup details[open]{grid-column:1/-1}
+  .print-setup .styles,.print-setup #stampChoice,.print-setup>.hint,.print-setup details[open]{grid-column:1/-1}
+  #editions{margin:5px 0 0;gap:4px;grid-template-columns:repeat(8,minmax(0,1fr))}
+  #editions button{font-size:12px;padding:3px 1px}
+  #editions canvas{max-width:40px}
   .print-setup summary{font-size:14px}
   .print-scroll{padding:9px;overflow-y:hidden}
   #press .actions button{flex:none;padding:7px 9px}

@@ -1,7 +1,8 @@
 function dispatchOptions(){
  return {
   heading:{imperium:'帝国 Imperium',ordo:'审判庭 Inquisitio'},
-  paper:{vellum:'羊皮纸',ivory:'象牙笺',ash:'焦边旧纸',night:'黑金皮卷',grid:'蓝灰机械纸'},
+  layout:{classic:'正中敕书',registry:'竖脊卷宗',signal:'横式电报',chapel:'尖拱圣龛',folio:'双栏公报',warrant:'绶带军令'},
+  paper:{vellum:'羊皮纸',ivory:'象牙笺',ash:'焦边旧纸',night:'黑金皮卷',grid:'蓝灰机械纸',ledger:'旧账簿',blood:'绯红皮卷',slate:'墨绿终端',frost:'银灰缎纹'},
   script:{gothic:'哥特黑体',quill:'鹅毛笔花体',roman:'罗马碑铭'},
   arms:{wings:'翼骷髅',ordo:'审判庭圣印',cog:'齿轮机魂',chalice:'圣杯',star:'星炬罗盘',blade:'宝剑与月桂'},
   face:{kai:'楷书',song:'宋体',fang:'仿宋',mono:'电报体'},
@@ -29,11 +30,23 @@ const dispatchSets=[
  ['前线急报','ash','roman','blade','song','line','jade',false],
  ['密封诏书','night','quill','ordo','kai','gothic','amber',true,'ordo'],
  ['机魂电讯','grid','roman','cog','mono','line','indigo',true],
- ['星航通牒','ivory','gothic','star','song','floral','indigo',false]
+ ['星航通牒','ivory','gothic','star','song','floral','indigo',false],
+ ['税务底册','ledger','roman','wings','fang','line','jade',false,'imperium','registry'],
+ ['密探卷宗','ash','gothic','ordo','song','plain','ruby',true,'ordo','registry'],
+ ['铸造工单','grid','roman','cog','mono','line','indigo',false,'imperium','registry'],
+ ['星语译电','slate','roman','star','mono','plain','none',false,'imperium','signal'],
+ ['舰桥急令','grid','roman','blade','mono','line','ruby',false,'imperium','signal'],
+ ['净化圣谕','blood','gothic','chalice','kai','gothic','amber',true,'imperium','chapel'],
+ ['圣徒列传','ivory','quill','wings','fang','floral','violet',false,'imperium','chapel'],
+ ['远征公报','frost','roman','blade','song','line','indigo',false,'imperium','folio'],
+ ['王朝邸报','ledger','quill','star','fang','floral','amber',true,'imperium','folio'],
+ ['庭审纪要','ivory','gothic','ordo','song','plain','ruby',false,'ordo','folio'],
+ ['战团征召','night','gothic','blade','kai','line','ruby',true,'imperium','warrant'],
+ ['审判通缉','blood','roman','ordo','song','plain','amber',false,'ordo','warrant']
 ]
 function dispatchSet(i){
- const [,paper,script,arms,face,border,wax,watermark,heading='imperium']=dispatchSets[i]
- return {paper,script,arms,face,border,wax,watermark,heading}
+ const [,paper,script,arms,face,border,wax,watermark,heading='imperium',layout='classic']=dispatchSets[i]
+ return {paper,script,arms,face,border,wax,watermark,heading,layout}
 }
 function dispatchDefaults(){
  return {...dispatchSet(0),position:'right',size:'medium',align:'start',spacing:'normal',subject:'',serial:'',sender:'',motto:'EX AVCTORITATE IMPERATORIS'}
@@ -68,6 +81,7 @@ function update(){
   const preset=dispatchSet(+b.dataset.dispatch)
   b.setAttribute('aria-pressed',Object.entries(preset).every(([k,v])=>style[k]===v))
  }
+ $('styleName').textContent=$('presets').querySelector('[aria-pressed=true]')?.textContent || '自定搭配'
  $('doc-position').disabled=style.wax==='none'
 }
 function changed(clear=false){
@@ -96,9 +110,17 @@ function apply(fields){
 for(const [key,choices] of Object.entries(opts)){
  for(const [value,label] of Object.entries(choices))$('doc-'+key).add(new Option(label,value))
 }
+function showSets(extra){
+ $('morePresets').setAttribute('aria-expanded',String(extra))
+ $('morePresets').textContent=extra?'收起新增样式':'展开其余 '+(dispatchSets.length-9)+' 套'
+ for(const b of $('presets').children)b.hidden=!extra && +b.dataset.dispatch>=9
+}
+$('morePresets').onclick=()=>showSets($('morePresets').getAttribute('aria-expanded')!=='true')
 for(const [i,[name,paper]] of dispatchSets.entries()){
  const b=document.createElement('button'),swatch=document.createElement('i')
  b.dataset.dispatch=i
+ b.title=opts.layout[dispatchSet(i).layout]+' · '+opts.paper[paper]
+ swatch.setAttribute('aria-hidden','true')
  swatch.className='paper-'+paper
  b.append(swatch,name)
  b.onclick=()=>apply(dispatchSet(i))
@@ -120,7 +142,7 @@ $('useExample').onclick=()=>{
  if(!box.value){box.value=example;changed();box.focus()}
 }
 $('docShuffle').onclick=()=>{
- const keys=['paper','script','arms','border','face','wax']
+ const keys=['layout','paper','script','arms','border','face','wax']
  apply(Object.fromEntries(keys.map(k=>{
   const values=Object.keys(opts[k]).filter(v=>v!==style[k])
   return [k,values[Math.floor(Math.random()*values.length)]]
@@ -205,4 +227,5 @@ try{
  $('status').textContent='无法读取本机草稿。'
 }
 syncFields()
+showSets(style.layout!=='classic')
 update()

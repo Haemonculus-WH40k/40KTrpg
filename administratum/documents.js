@@ -34,7 +34,7 @@ const ImperialPrint=(()=>{
     return lines;
   }
 
-  function layout(ctx,doc,stock,mark) {
+  function layout(ctx,doc,stock,mark,edition,die) {
     const {tool}=doc;
     const [name,latin,prefix,paper,sign,arms]=forms[tool];
     const rows=doc.rows.filter(r=>!r.secret && !r.skip && r.text.trim());
@@ -48,22 +48,23 @@ const ImperialPrint=(()=>{
     const technical=tool==='machine'||tool==='astro';
     const sealPage=tool==='seal';
     const blocks=[];
-    let y=330;
+    const design=HandoutEditions.styles[edition];
+    let y=design.start;
     for(const row of rows){
-      if(sealPage && ['arms','wax','paper'].includes(row.id))continue;
+      if(sealPage && ['arms','wax','paper','format'].includes(row.id))continue;
       const label=fields[tool]?.[row.id]||row.label;
       const heading=row.hero && !sealPage;
       const long=sealPage || ['voice','received','statement','rumour','prayer','legend','note'].includes(row.id);
       const latin=row.id==='latin';
-      const width=long?inner-60:inner-197;
-      const font=heading?'bold 39px '+chinese:latin?'italic 32px '+serif:
+      const classic=heading?'bold 39px '+chinese:latin?'italic 32px '+serif:
         long&&row.id!=='received'?'34px '+kai:'30px '+(technical?mono:chinese);
-      const line=heading?54:long?53:47;
+      const {font,width,line,padding}=HandoutEditions.metrics(edition,{heading,long,latin,classic}, {chinese,serif,kai,mono});
       const lines=wrap(ctx,font,row.text,width);
-      const height=lines.length*line+(long?84:34);
+      const height=lines.length*line+padding;
       blocks.push({lines,font,line,width,heading,label,long,latin,y,height});
       y+=height;
     }
+    if(edition==='gazette')y=HandoutEditions.columns(blocks,design.start);
     const seal=sealPage?asObject(rows):mark;
     let ribbon;
     if(seal?.oath){
@@ -75,7 +76,7 @@ const ImperialPrint=(()=>{
       ribbon={canvas,text,gloss,h,y};
       y+=h;
     }
-    return {tool,name,latin,serial,sign,seed,arms,technical,stock:stock||paper,blocks,ribbon,
+    return {tool,name,latin,serial,sign,seed,arms:die||arms,technical,stock:stock||design.stock||paper,blocks,ribbon,edition,
       height:y+222};
   }
 
@@ -98,6 +99,9 @@ const ImperialPrint=(()=>{
     };
     const rule=(x,y,w,color=gold,thick=1.5)=>rect(x,y,w,thick,color);
     paintDispatchPaper(ctx,stock,W,H);
+    if(page.edition!=='archive'){
+      HandoutEditions.paint(ctx,page,{rect,put,rule,colors,rand,chinese,serif,kai,mono,index,count});
+    }else{
     // Printed edges and registration crosses are independent of the user's text.
     rect(38,38,W-76,H-76,ink,tool==='death'?10:3);
     rect(48,48,W-96,H-96,gold,1.5);
@@ -138,6 +142,7 @@ const ImperialPrint=(()=>{
       lines.forEach((s,i)=>put(s,x,first+i*line,font,heading||b.latin?red:ink,width));
       rule(pad,y+height,inner,heading?ink:gold,heading?2.3:1);
     }
+    }
     if(ribbon) {
       const {canvas,text,gloss,y,h}=ribbon;
       const z=Math.min(328/canvas.width,(h-28)/canvas.height);
@@ -158,7 +163,7 @@ const ImperialPrint=(()=>{
     }
     rule(pad,H-222,inner,ink,2.4);rule(pad,H-215,inner,ink,1);
     put(sign,pad+7,H-153,'bold 33px '+chinese,ink,425,'left',4);
-    put('EX  TABULARIO    ·    '+serial.split(' / ')[0],pad+7,H-100,'bold 18px '+serif,red,423,'left',3);
+    put('EX  TABULARIO    ·    '+serial.split(/[ /-]/)[0],pad+7,H-100,'bold 18px '+serif,red,423,'left',3);
     // A dry docket stamp to the right of the issuing office.
     ctx.save();ctx.translate(639,H-132);ctx.rotate(-.082);
     rect(-107,-39,214,78,red,4);rect(-100,-32,200,64,red,1.5);
@@ -170,9 +175,9 @@ const ImperialPrint=(()=>{
     for(let i=0;i<44;i++){ctx.rotate(Math.PI/22);rect(-1,57,2,i%4?4:7,red)}
     ctx.scale(1.12,1.12);dispatchArms(ctx,arms,{ink:red,cream,gold:red,red:gold},true);ctx.restore();
   }
-  function render(canvas,docs,stock,seal){
+  function render(canvas,docs,stock,seal,edition='archive',die=''){
     const ctx=canvas.getContext('2d',{alpha:false});
-    const pages=docs.map((doc,i)=>layout(ctx,doc,stock,i===0?seal:null));
+    const pages=docs.map((doc,i)=>layout(ctx,doc,stock,i===0?seal:null,edition,die));
     const gap=22;
     const h=pages.reduce((n,p)=>n+p.height+gap,-gap);
     const z=Math.min(1.6,14200/h,Math.sqrt(13500000/(W*h)));
@@ -185,5 +190,18 @@ const ImperialPrint=(()=>{
       ctx.translate(0,page.height+gap);
     });
   }
-  return {render,title};
+  function miniature(canvas,edition){
+    const ctx=canvas.getContext('2d');
+    const doc={tool:'casefile',rows:[
+      {id:'title',label:'案卷编号',hero:true,text:'INQ · 117 / M41'},
+      {id:'subject',label:'案由',text:'圣堂钟楼案'},
+      {id:'statement',label:'口供',text:'十字巷那口钟，该是无声的。钟舌早在三年前就给人拆去了。'},
+      {id:'grade',label:'密级',text:'限阅'}
+    ]};
+    const page=layout(ctx,doc,edition==='archive'?'ivory':'',null,edition);
+    canvas.width=148;canvas.height=182;
+    ctx.scale(canvas.width/W,canvas.height/page.height);
+    paint(ctx,page,0,1);
+  }
+  return {render,title,miniature};
 })();

@@ -81,7 +81,7 @@
   $('back').querySelector('span').textContent='帝国内政部';
   $('name').textContent=title(id);
   $('summary').textContent=cards.get(id).querySelector('p').textContent;
-  if(id==='seal') $('help').textContent='锁定誓言会一并保留拉丁文。自拟中文时，可另填拉丁题辞。更改后请重新生成。';
+  if(id==='seal') $('help').textContent='内置 48 则原创箴言。锁定箴言会一并保留拉丁文。自拟中文且未填写拉丁文时，纸带只印中文。';
   if(id==='astro') $('help').textContent='留空可随机抽取原讯。锁住「原始讯息」即可重复接收同一份电文。';
   $('toolIcon').setAttribute('href',cards.get(id).querySelector('use').getAttribute('href'));
   $('code').textContent='Administratum  /  '+String([...cards.keys()].indexOf(id)+1).padStart(2,'0');
@@ -104,8 +104,22 @@
     }
     field.name=f.id;label.append(field);$('fields').append(label);inputs.set(f.id,field);
   }
+  function listVerses(theme,selected=''){
+    const verse=inputs.get('verse');
+    verse.replaceChildren(new Option('随机选读',''));
+    for(const line of tool.verses(theme)) verse.add(new Option(line,line));
+    verse.value=selected;
+    if(verse.selectedIndex<0)verse.selectedIndex=0;
+  }
+  if(id==='seal'){
+    $('fields').classList.add('seal-fields');
+    inputs.get('verse').parentElement.className='wide';
+    inputs.get('theme').onchange=event=>listVerses(event.target.value);
+    listVerses('');
+  }
   const values = () => Object.fromEntries([...inputs].map(([key,field])=>[key,field.value.trim()]));
   function fill(fields) {
+    if(id==='seal')listVerses(fields?.theme,fields?.verse);
     for (const [key,field] of inputs) if(typeof fields?.[key]==='string') field.value=fields[key];
   }
   const previous=[];
@@ -123,6 +137,7 @@
     }
   };
   const textOf = (includeSecrets=false) => rows
+    .filter(row=>id!=='seal' || row.id!=='format')
     .filter(row=>includeSecrets || !row.secret)
     .map(row=>(row.secret?'〔仅 GM〕':'')+row.label+'　'+row.text).join('\n');
   async function copy(includeSecrets) {
@@ -199,6 +214,7 @@
     if(matchMedia('(max-width:810px)').matches) document.querySelector('.sheet').scrollIntoView({block:'start'});
   };
   $('controls').onreset=()=>{
+    if(id==='seal')listVerses('');
     locks.clear();render();notify('选项已恢复默认，已解除锁定。');
   };
   $('undo').onclick=()=>{

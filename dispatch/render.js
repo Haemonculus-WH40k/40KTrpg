@@ -29,6 +29,23 @@ function dispatchLines(ctx,text,width){
  return lines
 }
 
+// Keep the two columns in reading order. Prefer a paragraph break near the
+// middle, without moving a single long opening paragraph into the right column.
+function dispatchColumns(lines){
+ if(lines.length<2)return [lines]
+ const mid=Math.ceil(lines.length/2)
+ let split=mid
+ const range=Math.min(mid-1,Math.max(1,Math.floor(lines.length*.12)))
+ for(let d=0;d<=range;d++){
+  const gap=[mid+d,mid-d].find(i=>i>0&&i<lines.length-1&&!lines[i].trim())
+  if(gap!==undefined){split=gap;break}
+ }
+ const a=lines.slice(0,split),b=lines.slice(split)
+ while(a.length&&!a.at(-1).trim())a.pop()
+ while(b.length&&!b[0].trim())b.shift()
+ return a.length&&b.length?[a,b]:[lines]
+}
+
 function drawDispatch(canvas,text,design={}){
  const style={...dispatchDefaults(),...design}
  const c=canvas.getContext('2d',{alpha:false,willReadFrequently:true})
@@ -43,11 +60,26 @@ function drawDispatch(canvas,text,design={}){
  const step=Math.round(size*{compact:1.45,normal:1.7,wide:2}[style.spacing])
  const subject=redact(style.subject).trim(),serial=redact(style.serial).trim()
  const sender=redact(style.sender).trim(),motto=redact(style.motto).trim()
+ const layout=style.layout
+ const classic=layout==='classic'
+ const extras=(serial?32:0)+(subject?57:0)-(motto?0:33)
+ // Page width, minimum height, left inset, column width, top rule, footer.
+ const formats={
+  classic:[900,1045,110,680,358+extras,221],
+  registry:[900,1070,266,532,245+extras,200],
+  signal:[1120,650,175,815,215+(subject?55:0),148],
+  chapel:[900,1290,146,608,516+extras,245],
+  folio:[1290,830,106,503,277+(subject?56:0),228],
+  warrant:[900,1100,110,680,404+extras,228]
+ }
+ const [W,minHeight,inset,measure,head,foot]=formats[layout]||formats.classic
  c.font=script
- const lines=dispatchLines(c,text,680)
+ const lines=dispatchLines(c,text,measure)
  if(!lines)return false
- const head=358+(serial?32:0)+(subject?57:0)-(motto?0:33)
- const W=900,H=Math.max(1045,head+322+lines.length*step),scale=Math.min(1.6,14600/H,Math.sqrt(14500000/(W*H)))
+ const columns=layout==='folio'?dispatchColumns(lines):[lines]
+ const depth=Math.max(...columns.map(col=>col.length))*step
+ const H=Math.max(minHeight,head+foot+(classic?101:76)+depth)
+ const scale=Math.min(1.6,14600/H,Math.sqrt(14500000/(W*H)))
  canvas.width=Math.floor(W*scale);canvas.height=Math.floor(H*scale)
  c.scale(canvas.width/W,canvas.height/H)
  const palette=dispatchPalette(style.paper),{ink,red,gold,cream}=palette
@@ -125,8 +157,8 @@ function drawDispatch(canvas,text,design={}){
    })
   }
  }
- function rule(y,span){
-  draw(W/2,y,1,1,()=>{
+ function rule(y,span,x=W/2){
+  draw(x,y,1,1,()=>{
    mirrored(()=>{
     pen('M12 0H'+span+'M50 -5H'+(span-25)+'M50 5H'+(span-25),gold,1.2)
     fill('M8 0L23 -6 58 0 23 6Z',red)
@@ -164,7 +196,7 @@ function drawDispatch(canvas,text,design={}){
   draw(0,0,.91,.91,()=>skull(cream,ink))
  }
  // The title is hand-lettered as paths. It needs no fonts or network access.
- function title(){
+ function title({ink,red,gold,cream}=palette){
   const type={
    m:[88,'M-3 9L10 -1 20 8 35 -1 49 8 66 -1 81 10 80 44 87 51 74 61 65 52 66 16 59 10 50 15 50 52 43 61 34 52 35 16 27 10 20 15 20 52 12 61 3 53 4 16Z'],
    p:[55,'M-3 9L10 -1 20 8 35 -1 50 10 49 49 29 61 19 56 19 72 30 84 1 78 4 68 4 16ZM20 15V46L33 54 35 16 27 10Z'],
@@ -234,18 +266,170 @@ function drawDispatch(canvas,text,design={}){
    draw(0,1,.66,.66,()=>skull(foil,shade))
   }else dispatchArms(c,style.arms,{ink:foil,red:light,gold:gloss,cream:deep},true)
  }
+ const cx=W/2,cy=H-foot,mid=layout==='registry'?inset+measure/2:cx
+ const stamped=style.wax!=='none',left=style.position==='left'
+ const office=style.heading==='ordo'?'O R D O    ·    C A L I X I S':'I M P E R I U M    ·    H O M I N I S'
+ const subjectFont='bold 35px "KaiTi","Kaiti SC","SimSun",serif'
+ const codeFont='bold 19px Consolas,"SimSun",monospace'
+ const mottoFont='bold 18px Georgia,serif'
+ function lettering(x,y,s=1,colors=palette){
+  if(style.script==='gothic')draw(x,y-30*s,s*1.12,s*1.12,()=>title(colors))
+  else draw(x,y,s,s,()=>dispatchLettering(c,style.script,colors,style.heading))
+ }
+ function crest(x,y,s){
+  draw(x,y,s,s,()=>style.arms==='wings'?insignia():dispatchArms(c,style.arms,palette))
+ }
+ function roundel(x,y,s){
+  draw(x,y,s,s,()=>{
+   circle(0,0,57,cream,ink,2)
+   circle(0,0,53,'',red,3)
+   for(let i=0;i<32;i++){
+    c.rotate(Math.PI/16);pen('M0 45V50',gold,i%4?1:3)
+   }
+   if(style.arms==='wings'){
+    mirrored(()=>fill('M14 -9L43 -15 35 -5 17 0 38 -4 30 5 14 9 29 9 20 16 10 11Z',red))
+    draw(0,0,.75,.83,()=>skull(ink,cream))
+   }else dispatchArms(c,style.arms,palette,true)
+  })
+ }
+ function captions(span){
+  if(motto)label(motto,mid,head-27-(subject?57:0)-(serial?32:0),mottoFont,red,3.5,Math.min(span,638))
+  if(serial)label(serial,mid,head-29-(subject?57:0),codeFont,ink,1.8,Math.min(span,630))
+  if(subject)label(subject,mid,head-28,subjectFont,ink,2,Math.min(span,660))
+ }
+ function spine(){
+  // A bookbinder's recessed title panel and two brass clasps.
+  const base=H-101
+  fill('M99 119L121 97H178L200 119V'+(base-22)+'L178 '+base+'H121L99 '+(base-22)+'Z',ink)
+  pen('M109 125L126 108H173L190 125V'+(base-27)+'L173 '+(base-10)+'H126L109 '+(base-27)+'Z',gold,2)
+  for(const y of [220,base-104]){
+   draw(149.5,y,1,1,()=> {
+    fill('M-61 -7H61V7H-61Z',gold)
+    pen('M-58 0H58',cream,1.3)
+    for(const x of [-44,44])circle(x,0,4,cream,ink)
+   })
+  }
+  roundel(149,163,.62)
+  const center=(220+base-104)/2
+  c.save();c.translate(149,center);c.rotate(-Math.PI/2)
+  lettering(0,0,.53,{ink:cream,red:cream,gold,cream:ink})
+  for(const d of [-1,1])draw(0,0,d,1,()=> {
+   pen('M206 0H'+(base/2-187),gold,1.5)
+   fill('M188 0L211 -6 230 0 211 6Z',cream)
+  })
+  c.restore()
+  label(style.heading==='ordo'?'INQ':'IMP',149,base-46,'bold 22px Georgia,serif',cream,3)
+  pen('M231 111V'+(H-111)+'M236 111V'+(H-111),red,1.1)
+  crest(mid,143,.74);captions(measure)
+  rule(head,measure/2-8,mid);rule(cy,measure/2-8,mid)
+ }
+ function transmission(){
+  // Continuous feed paper, crop marks and a numbered line channel.
+  for(const sign of [-1,1])draw(cx,0,sign,1,()=>{
+   for(let y=156;y<=H-156;y+=32){
+    circle(cx-85,y,5,cream,gold,1.5)
+    circle(cx-85,y,2.8,ink)
+   }
+   pen('M'+(cx-102)+' 129V'+(H-129),gold)
+  })
+  c.save();c.setLineDash([9,6])
+  for(const y of [head,cy])pen('M117 '+y+'H'+(W-117),ink,2)
+  c.restore()
+  roundel(190,150,.8)
+  lettering(437,144,.55)
+  pen('M648 104V185M656 104V185',gold,2)
+  label(serial||'VOX   /   TRANSMISSIO',829,motto?137:157,codeFont,ink,1.5,306)
+  if(motto)label(motto,829,172,mottoFont,red,1.4,312)
+  if(subject)label(subject,cx,head-20,subjectFont,ink,1.4,W-300)
+  pen('M155 '+(head+9)+'V'+(cy-9),gold,1.4)
+  const stampX=left?209:W-209
+  label(sender||office,cx,cy+62,sender?subjectFont:codeFont,ink,1,540)
+  if(stamped)draw(stampX,cy+39,.39,.39,seal)
+  draw(left?W-259:168,cy+29,1,1,()=>{
+   let offset=0
+   while(offset<88){
+    const width=1+Math.floor(random()*4)
+    c.fillStyle=ink;c.fillRect(offset,0,width,33)
+    offset+=width+1+Math.floor(random()*3)
+   }
+  })
+ }
+ function chapel(){
+  // A lancet window with a rose above the text and twin colonnettes.
+  draw(cx,0,1,1,()=>mirrored(()=>{
+   for(const [offset,color,weight] of [[0,red,5],[10,gold,2],[20,ink,1.4]]){
+    const x=350-offset
+    pen('M0 '+(82+offset)+'Q'+x+' '+(157+offset)+' '+x+' 401V'+(cy+20),color,weight)
+   }
+   for(const y of [405,cy])draw(340,y,1,1,()=>{
+    fill('M-19 -9H19L13 9H-13Z',red)
+    pen('M-21 -11H21M-16 12H16',gold,3)
+   })
+  }))
+  draw(cx,241,1,1,()=>{
+   for(let i=0;i<24;i++){
+    c.rotate(Math.PI/12)
+    if(i%2)fill('M0 112Q-28 76 0 55Q28 76 0 112',gold)
+    else pen('M0 78V115M-6 97L0 107 6 97',red,2)
+   }
+   for(const r of [114,120])circle(0,0,r,'',red,r===114?1:3)
+  })
+  roundel(cx,241,1.32);lettering(cx,420,.85)
+  captions(measure);rule(head,293);rule(cy,293)
+ }
+ function gazette(){
+  lettering(cx,153,1.08)
+  for(const x of [188,W-188])roundel(x,154,.95)
+  const y=head-(subject?56:0)-36
+  if(motto)label(motto,serial?421:cx,y,mottoFont,red,2.6,serial?520:920)
+  if(serial)label(serial,motto?932:cx,y,codeFont,ink,1.5,motto?376:920)
+  if(subject)label(subject,cx,head-25,subjectFont,ink,2,1000)
+  for(const y of [head,cy]){
+   pen('M103 '+y+'H'+(W-103),ink,3.8)
+   pen('M103 '+(y+7)+'H'+(W-103),gold,1.2)
+   for(const x of [102,W-102])draw(x,y,1,1,()=>fill('M-8 0L0 -8 8 0 0 8Z',red))
+  }
+  if(columns.length===2){
+   pen('M'+cx+' '+(head+30)+'V'+(cy-26),gold,1.5)
+   for(const y of [head+35,cy-32])draw(cx,y,1,1,()=>fill('M0 -13L5 0 0 13 -5 0Z',red))
+  }
+ }
+ function banner(){
+  draw(cx,0,1,1,()=>mirrored(()=>{
+   fill('M290 124H373L344 190 373 247H300L260 213Z',ink)
+   fill('M307 147H345L322 190 344 225H303Z',gold)
+   pen('M309 151V219',cream,2)
+  }))
+  fill('M135 92H765V221H566L450 295 334 221H135Z',red)
+  pen('M144 101H756V212H562L450 283 338 212H144Z',cream,1.6)
+  lettering(cx,159,.85,{ink:cream,red:cream,gold:cream,cream:red})
+  roundel(cx,279,1.22)
+  draw(cx,279,1,1,()=>mirrored(()=>{
+   pen('M89 0H316M112 8H286',gold,2)
+   fill('M78 0L115 -7 174 0 115 7ZM275 0L302 -5 326 0 302 5Z',red)
+  }))
+  captions(measure)
+  for(const y of [head,cy]){
+   pen('M103 '+y+'H797',red,4)
+   pen('M103 '+(y+8)+'H797',gold,1.5)
+  }
+ }
  paintDispatchPaper(c,style.paper,W,H)
  frame()
- draw(450,115,1,1,()=>style.arms==='wings'?insignia():dispatchArms(c,style.arms,palette))
- if(style.script==='gothic')draw(450,203,1.16,1.16,title)
- else draw(450,239,1,1,()=>dispatchLettering(c,style.script,palette,style.heading))
- if(motto)label(motto,450,331,'bold 18px Georgia,serif',red,3.5,638)
- if(serial)label(serial,450,head-29-(subject?57:0),'bold 19px Consolas,"SimSun",monospace',ink,1.8,630)
- if(subject)label(subject,450,head-28,'bold 35px "KaiTi","Kaiti SC","SimSun",serif',ink,2,660)
- rule(head,334)
+ if(layout==='registry')spine()
+ else if(layout==='signal')transmission()
+ else if(layout==='chapel')chapel()
+ else if(layout==='folio')gazette()
+ else if(layout==='warrant')banner()
+ else{
+  crest(450,115,1)
+  if(style.script==='gothic')draw(450,203,1.16,1.16,title)
+  else draw(450,239,1,1,()=>dispatchLettering(c,style.script,palette,style.heading))
+  captions(measure);rule(head,334);rule(cy,334)
+ }
  if(style.watermark){
-  const y=(head+H-221)/2
-  draw(450,y,3.05,3.05,()=>{
+  const y=(head+cy)/2,s=Math.min(3.05,(cy-head)/120)
+  draw(mid,y,s,s,()=>{
    c.globalAlpha=.087
    circle(0,0,51,'',ink,1)
    circle(0,0,54,'',ink,.5)
@@ -257,15 +441,27 @@ function drawDispatch(canvas,text,design={}){
   })
  }
  c.fillStyle=ink;c.font=script;c.textBaseline='alphabetic'
- const first=head+69+Math.max(0,(H-head-322-lines.length*step)/2)
- c.textAlign=style.align==='center'?'center':'left'
- lines.forEach((line,i)=>c.fillText(line,style.align==='center'?450:110,first+i*step,680))
- rule(H-221,334)
- const stamped=style.wax!=='none',left=style.position==='left',center=stamped?(left?560:340):450
- label('Imperator protegit',center,H-133,'italic bold 41px "Gabriola","Palatino Linotype",Georgia,serif',red,0,326)
- draw(center,H-137,1,1,()=>mirrored(()=>pen('M170 0Q194 -6 225 0',gold,1.6)))
- const office=style.heading==='ordo'?'O R D O    ·    C A L I X I S':'I M P E R I U M    ·    H O M I N I S'
- label(sender||'✦   '+office+'   ✦',center,H-94,sender?'bold 23px "KaiTi","SimSun",serif':'bold 16px Georgia,serif',ink,sender?1:0,stamped?443:610)
- if(stamped)draw(left?220:680,H-182,.95,.95,seal)
+ const first=classic?head+69+Math.max(0,(cy-head-101-depth)/2):head+(cy-head-depth+step)/2+size*.36
+ const centered=style.align==='center'
+ c.textAlign=centered?'center':'left'
+ columns.forEach((col,index)=>{
+  const x=layout==='folio'&&columns.length===1?cx-measure/2:index?W-inset-measure:inset
+  col.forEach((line,i)=>{
+   const y=first+i*step
+   if(layout==='signal'&&line)label(String(i+1).padStart(3,'0'),131,y-2,'15px Consolas,monospace',red,0,37)
+   c.fillText(line,centered?x+measure/2:x,y,measure)
+  })
+ })
+ if(layout!=='signal'){
+  const side=left?1:-1,bound=layout==='registry'
+  const offset=bound?73:110
+  const center=mid+(stamped?side*offset:0)
+  const width=bound&&stamped?314:stamped?443:Math.min(measure,610)
+  label('Imperator protegit',center,H-133,'italic bold 41px "Gabriola","Palatino Linotype",Georgia,serif',red,0,Math.min(326,width))
+  if(!bound)draw(center,H-137,1,1,()=>mirrored(()=>pen('M170 0Q194 -6 225 0',gold,1.6)))
+  label(sender||'✦   '+office+'   ✦',center,H-94,sender?'bold 23px "KaiTi","SimSun",serif':'bold 16px Georgia,serif',ink,sender?1:0,width)
+  const waxScale=bound ? .62 : classic ? .95 : .83
+  if(stamped)draw(mid-side*(bound?194:230),H-(bound?153:182),waxScale,waxScale,seal)
+ }
  return true
 }

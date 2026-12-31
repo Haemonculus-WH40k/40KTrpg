@@ -12,6 +12,7 @@
   <script defer src="../dispatch/dispatch-paper.js"></script>
   <script defer src="../dispatch/render.js"></script>
   <script defer src="engravings.js"></script>
+  <script defer src="editions.js"></script>
   <script defer src="documents.js"></script>
   <script defer src="press.js"></script>
   <script defer src="people.js"></script>
@@ -63,7 +64,7 @@
         <a href="?tool=ship" data-id="ship"><svg aria-hidden="true"><use href="#ship"/></svg><div><h3>星舰命名器</h3><p>按派系拟定中英文舰名，附上舰史和习俗。</p></div></a>
         <a href="?tool=relic" data-id="relic"><svg aria-hidden="true"><use href="#relic"/></svg><div><h3>遗物鉴定器</h3><p>辨认遗物的来历，查阅真正的用途与代价。</p></div></a>
         <a href="?tool=astro" data-id="astro"><svg aria-hidden="true"><use href="#astro"/></svg><div><h3>星语通讯模拟器</h3><p>输入原讯，模拟受亚空间干扰的译电。</p></div></a>
-        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>中拉双语誓词，签发誓约书或导出透明印记。</p></div></a>
+        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>选读中拉双语箴言，签发誓约书或导出透明印记。</p></div></a>
         <a href="?tool=machine" data-id="machine"><svg aria-hidden="true"><use href="#machine"/></svg><div><h3>机魂故障诊断器</h3><p>查明故障，诵读祷词，尝试安抚机魂。</p></div></a>
         <a href="?tool=petition" data-id="petition"><svg aria-hidden="true"><use href="#petition"/></svg><div><h3>帝国官僚审批模拟器</h3><p>递交申请，领取批示，查阅等候时间。</p></div></a>
         <a href="?tool=casefile" data-id="casefile"><svg aria-hidden="true"><use href="#casefile"/></svg><div><h3>审判庭案件编号生成器</h3><p>登记案由，生成案号、密级与调阅权限。</p></div></a>
@@ -111,11 +112,24 @@
   </div>
   <div class="press-desk">
     <section class="print-setup" aria-label="文书选项">
+      <div class="styles">
+        <div class="bar"><h3>文书版式</h3><span id="editionName"></span></div>
+        <div id="editions" role="group" aria-label="文书版式"></div>
+      </div>
       <label>纸张
         <select id="stock">
-          <option value="">按文书类型配纸</option><option value="ivory">象牙笺</option>
+          <option value="">按版式配纸</option><option value="ivory">象牙笺</option>
           <option value="vellum">旧羊皮纸</option><option value="night">黑底烫金</option>
           <option value="grid">机械教方格纸</option><option value="ash">焦边旧纸</option>
+          <option value="ledger">旧账簿</option><option value="blood">绯红皮卷</option>
+          <option value="slate">墨绿终端</option><option value="frost">银灰缎纹</option>
+        </select>
+      </label>
+      <label>签发纹章
+        <select id="dieChoice">
+          <option value="">按文书类型选用</option><option value="ordo">审判庭圣印</option>
+          <option value="blade">宝剑与月桂</option><option value="star">星炬罗盘</option>
+          <option value="cog">齿轮机魂</option><option value="chalice">圣杯</option>
         </select>
       </label>
       <label id="stampChoice">加盖纯洁印记

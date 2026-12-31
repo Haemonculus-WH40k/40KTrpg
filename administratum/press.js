@@ -30,12 +30,28 @@ const openPress=(()=>{
     const main=slip({tool,rows}),files=archive.map(slip);
     const chosen=[], stamps=new Map();
     const dialog=$('press'),proof=$('proof'),stock=$('stock'),stamp=$('insignia');
-    const scroll=proof.parentElement;
-    let timer;
+    const scroll=proof.parentElement, gallery=$('editions'),die=$('dieChoice');
+    let timer,edition='archive';
+    function chooseEdition(id){
+      edition=id;
+      for(const button of gallery.children)button.setAttribute('aria-pressed',String(button.dataset.edition===id));
+      $('editionName').textContent=HandoutEditions.styles[id].name;
+    }
+    if(!gallery.childElementCount){
+      for(const [id,style] of Object.entries(HandoutEditions.styles)){
+        const btn=make('button'),sample=make('canvas');
+        sample.setAttribute('aria-hidden','true');
+        btn.type='button';btn.dataset.edition=id;btn.title=style.name;btn.setAttribute('aria-label',style.name);
+        ImperialPrint.miniature(sample,id);
+        btn.append(sample,make('span',style.short));
+        gallery.append(btn);
+      }
+    }
+    chooseEdition('archive');die.value='';
     const redraw=()=>{
       clearTimeout(timer);
       try {
-        ImperialPrint.render(proof,[main,...chosen],stock.value,stamps.get(stamp.value));
+        ImperialPrint.render(proof,[main,...chosen],stock.value,stamps.get(stamp.value),edition,die.value);
         $('printError').textContent='';
         $('pixels').textContent=(chosen.length+1)+' 份 · '+proof.width+' × '+proof.height;
         proof.hidden=false;$('download').disabled=$('jpeg').disabled=$('zoom').disabled=false;
@@ -86,12 +102,12 @@ const openPress=(()=>{
       const seal=window.ImperialTools.seal;
       for(const theme of seal.fields.find(f=>f.id==='theme').options) {
         stamps.set(theme,toSeal(seal.generate({theme,wax:'朱红'},{})));
-        stamp.add(new Option('随附 · '+theme+'誓词',theme));
+        stamp.add(new Option('随附 · '+theme+'箴言',theme));
       }
     }
     main.rows.push({id:'note',label:'附记',text:''});
     for(const row of main.rows) {
-      if(tool==='seal' && ['arms','wax','paper'].includes(row.id))continue;
+      if(tool==='seal' && ['arms','wax','paper','format'].includes(row.id))continue;
       const field=make('textarea');
       field.value=row.text;
       field.rows=Math.min(6,Math.max(2,Math.ceil(row.text.length/16)));
@@ -106,7 +122,14 @@ const openPress=(()=>{
       if(check.querySelector('input'))check.removeAttribute('for');
       $('printFields').append(check,field);
     }
-    stock.onchange=stamp.onchange=redraw;
+    gallery.onclick=event=>{
+      const button=event.target.closest('button[data-edition]');
+      if(button){
+        chooseEdition(button.dataset.edition);
+        redraw();scroll.scrollTop=0;
+      }
+    };
+    stock.onchange=stamp.onchange=die.onchange=redraw;
     $('exitPress').onclick=()=>dialog.close();
     const zoom=()=>{
       $('zoom').textContent=proof.classList.contains('full')?'适应宽度':'查看原大';
