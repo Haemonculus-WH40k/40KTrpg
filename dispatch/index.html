@@ -16,7 +16,7 @@
 <body>
   <header>
     <div class="masthead">
-      <a href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l7-7M3 12l7 7"/></svg>返回首页</a>
+      <nav aria-label="返回"><a href="../index.html">首页</a><span aria-hidden="true"> / </span><a href="../administratum/index.html">帝国内政部</a></nav>
       <div class="identity">
         <svg class="crest" viewBox="0 0 120 74" aria-hidden="true">
           <circle cx="60" cy="35" r="27" fill="none" stroke="currentColor"/>
@@ -36,6 +36,7 @@
   </header>
   <main>
     <section class="editor">
+      <div id="transferNote" hidden>内政部来稿单独保存在本标签页。<a href="index.html">打开常规草稿</a></div>
       <div class="row">
         <h2><label for="body">文书正文</label></h2>
         <button class="minor" id="useExample">填入示例</button>

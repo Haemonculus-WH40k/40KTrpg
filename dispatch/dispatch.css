@@ -15,6 +15,11 @@ body{
 header,.actions{background:var(--ink);color:var(--paper)}
 .masthead,.row,.actions,.identity,button,a,.switch label{display:flex;align-items:center}
 .masthead{padding:12px 0;justify-content:space-between;gap:16px}
+.masthead nav{display:flex;gap:9px;align-items:center;white-space:nowrap}
+.masthead nav span{color:#a59782}
+#transferNote{padding:9px 12px;margin:0 0 12px;border-left:3px solid var(--red);background:#e6d2a9;font-size:13px}
+#transferNote a{display:inline;color:var(--red);text-decoration:underline}
+@media(max-width:495px){.masthead nav{font-size:13px;gap:5px}.masthead .crest{display:none}}
 .identity{gap:16px}
 .crest{width:66px;color:inherit;fill:currentColor}
 h1,h2{margin:0;font-family:var(--title);color:inherit;line-height:1.3}

@@ -1,0 +1,250 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const params = new URLSearchParams(location.search);
+  const id = params.get('tool');
+  const cards = new Map(Array.from(document.querySelectorAll('#offices a'), a => [a.dataset.id,a]));
+  const title = key => cards.get(key)?.querySelector('h3').textContent;
+  const storageKey = '40ktrpg.administratum.files.v1';
+  const transferKey = '40ktrpg.dispatch.handout.v1';
+  const tool = cards.has(id) && id !== 'dispatch' && window.ImperialTools?.[id];
+  let timer;
+  function notify(message) {
+    $('notify').textContent=message;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{ $('notify').textContent=''; },3600);
+  }
+  function getFiles() {
+    try {
+      const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(data)) return data.filter(entry =>
+        entry && cards.has(entry.tool) && entry.tool !== 'dispatch' && typeof entry.key==='string' &&
+        Array.isArray(entry.rows) && entry.rows.some(row=>row.hero && !row.secret) &&
+        entry.rows.every(row=>row && typeof row.id==='string' && typeof row.text==='string' && typeof row.label==='string'));
+    } catch { /* Browsing and rolling are also available without storage. */ }
+    return [];
+  }
+  function writeFiles(data) {
+    try {
+      localStorage.setItem(storageKey,JSON.stringify(data));
+      $('total').textContent=data.length;
+      return true;
+    } catch {
+      if ($('drawer').open) $('drawer').close();
+      notify('无法写入本机档案。请检查存储权限或可用空间。');
+      return false;
+    }
+  }
+  function showFiles() {
+    const list = $('files'), files = getFiles();
+    list.replaceChildren();
+    if (!files.length) list.append(el('p','还没有存档。生成满意的结果后，点「存入本机档案」。'));
+    for (const file of files) {
+      const line=el('div',null,'saved'),open=el('a'),remove=el('button','删除','link');
+      open.href='?'+new URLSearchParams({tool:file.tool,record:file.key});
+      const subject = {death:'name',petition:'memo',casefile:'subject'}[file.tool];
+      const topic = file.rows.find(row=>row.id===subject && !row.secret);
+      const heading = (topic ? topic.text+' · ' : '') + file.rows.find(row=>row.hero && !row.secret).text;
+      open.append(el('strong',heading),el('small',title(file.tool)+' · '+new Date(file.created).toLocaleString('zh-CN',{hour12:false})));
+      remove.setAttribute('aria-label','删除存档 '+heading);
+      remove.onclick=()=>{
+        if (confirm('删除本机存档「'+heading+'」？') && writeFiles(getFiles().filter(item=>item.key!==file.key))) showFiles();
+      };
+      line.append(open,remove);list.append(line);
+    }
+    if (!$('drawer').open) $('drawer').showModal();
+  }
+  $('total').textContent=getFiles().length;
+  window.addEventListener('pageshow',()=>$('total').textContent=getFiles().length);
+  window.addEventListener('storage',event=>{
+    if(event.key===storageKey || !event.key) {
+      $('total').textContent=getFiles().length;
+      if($('drawer').open) showFiles();
+    }
+  });
+  $('records').onclick=showFiles;
+  $('close').onclick=()=>$('drawer').close();
+  if (!tool) {
+    if (id) notify('未找到该工具，请从清单中选择。');
+    return;
+  }
+
+  $('catalogue').hidden=true;
+  $('workspace').hidden=false;
+  $('back').href='index.html';
+  $('back').querySelector('span').textContent='帝国内政部';
+  $('name').textContent=title(id);
+  $('summary').textContent=cards.get(id).querySelector('p').textContent;
+  if(id==='astro') $('help').textContent='留空可随机抽取原讯。锁住「原始讯息」即可重复接收同一份电文。';
+  $('toolIcon').setAttribute('href',cards.get(id).querySelector('use').getAttribute('href'));
+  $('code').textContent='Administratum  /  '+String([...cards.keys()].indexOf(id)+1).padStart(2,'0');
+  document.title=title(id)+' · 帝国内政部';
+  $('folio').textContent=({npc:'Registrum',hive:'Cartographia',ship:'Navis',astro:'Astropathica',
+    petition:'Rescriptum',casefile:'Inquisitio',relic:'Reliquiae',seal:'Sigillum',death:'Mortis',machine:'Mechanicus'})[id];
+  const inputs = new Map();
+  for (const f of tool.fields) {
+    const label=el('label',f.label);
+    const field=el(f.options?'select':f.type==='textarea'?'textarea':'input');
+    if (f.options) {
+      if (!f.noRandom) field.add(new Option('随机',''));
+      for (const item of f.options) field.add(new Option(item,item,f.default===item,f.default===item));
+    } else {
+      field.placeholder=f.placeholder || '留空随机';
+      field.maxLength=f.maxLength || 60;
+      field.defaultValue=f.default || '';
+      label.className='wide';
+      if (field.tagName==='TEXTAREA') field.rows=5;
+    }
+    field.name=f.id;label.append(field);$('fields').append(label);inputs.set(f.id,field);
+  }
+  const values = () => Object.fromEntries([...inputs].map(([key,field])=>[key,field.value.trim()]));
+  function fill(fields) {
+    for (const [key,field] of inputs) if(typeof fields?.[key]==='string') field.value=fields[key];
+  }
+  const previous=[];
+  let rows=[], applied={}, locks=new Set();
+  const manualCopy=async text=>{
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const field=el('textarea');field.value=text;field.readOnly=true;
+      field.style.cssText='position:fixed;left:-9999px;top:0';
+      document.body.append(field);field.select();
+      let ok=false;
+      try { ok=document.execCommand('copy'); } finally { field.remove(); }
+      if(!ok) throw Error('Copy unavailable');
+    }
+  };
+  const textOf = (includeSecrets=false) => rows
+    .filter(row=>includeSecrets || !row.secret)
+    .map(row=>(row.secret?'〔仅 GM〕':'')+row.label+'　'+row.text).join('\n');
+  async function copy(includeSecrets) {
+    try {
+      await manualCopy(textOf(includeSecrets));
+      notify(includeSecrets?'已复制全部内容，含 GM 情报。':'已复制公开内容。');
+    } catch { notify('复制失败，请手动选取要复制的内容。'); }
+  }
+  function lockIcon(button,row) {
+    const active = locks.has(row.id);
+    button.setAttribute('aria-pressed',String(active));
+    button.title=(active?'解锁':'锁定')+'「'+row.label+'」';
+    button.setAttribute('aria-label',button.title);
+    button.querySelector('use').setAttribute('href',active?'#pin':'#unpin');
+    $('unlock').disabled=locks.size===0;
+  }
+  function item(row) {
+    const group=el('div',null,'entry'+(row.hero?' headline':''));
+    const dd=el('dd',row.text);
+    group.append(el('dt',row.label),dd);
+    if (!row.noLock) {
+      const button=el('button',null,'lock');
+      button.type='button';button.dataset.field=row.id;
+      button.innerHTML='<svg class="icon" aria-hidden="true"><use/></svg>';
+      button.onclick=()=>{
+        if (locks.has(row.id)) locks.delete(row.id);
+        else locks.add(row.id);
+        lockIcon(button,row);
+      };
+      dd.append(button);
+      lockIcon(button,row);
+    }
+    return group;
+  }
+  function render() {
+    const output=$('output'), list=el('dl');
+    output.replaceChildren();
+    list.append(...rows.filter(row=>!row.secret).map(item));
+    if(tool.draw) {
+      const group=el('div',null,'seal-view'),canvas=el('canvas');
+      canvas.id='preview';canvas.setAttribute('aria-label','纯洁印记预览');
+      tool.draw(canvas,Object.fromEntries(rows.map(row=>[row.id,row.text])));
+      group.append(canvas,list);output.append(group);$('png').hidden=false;
+    } else output.append(list);
+    const secrets=rows.filter(row=>row.secret);
+    if (secrets.length) {
+      const details=el('details',null,'secrets'),privateList=el('dl');
+      const copyAll=el('button','复制全部（含 GM 情报）','copy-secret');
+      copyAll.type='button';copyAll.onclick=()=>copy(true);
+      privateList.append(...secrets.map(item));
+      details.append(el('summary',id==='astro'?'查看原讯 · 仅 GM':'隐秘情报 · 仅 GM'),privateList,copyAll);
+      output.append(details);
+    }
+    $('privacy').textContent=secrets.length?'复制公开内容、送至文书局均不含 GM 情报。本机存档保留全部内容。':'送至文书局可排版为图片。存档只留在当前浏览器。';
+    $('undo').disabled=!previous.length;
+    $('unlock').disabled=!locks.size;
+  }
+  function generate() {
+    const next=values();
+    const locked=Object.fromEntries(rows.filter(row=>locks.has(row.id)).map(row=>[row.id,row.text]));
+    const result=tool.generate(next,locked).map(row=>Object.hasOwn(locked,row.id)?{...row,text:locked[row.id]}:row);
+    if (rows.length) {
+      previous.push({rows,applied,locks:new Set(locks)});
+      if(previous.length>15) previous.shift();
+    }
+    locks=new Set(result.filter(row=>locks.has(row.id)).map(row=>row.id));
+    rows=result;applied=next;render();
+  }
+  $('controls').onsubmit=event=>{
+    event.preventDefault();generate();
+    notify(locks.size?'已生成，保留了 '+locks.size+' 项。':'已生成新结果。');
+    if(matchMedia('(max-width:810px)').matches) document.querySelector('.sheet').scrollIntoView({block:'start'});
+  };
+  $('controls').onreset=()=>{
+    locks.clear();render();notify('选项已恢复默认，已解除锁定。');
+  };
+  $('undo').onclick=()=>{
+    if(!previous.length)return;
+    ({rows,applied,locks}=previous.pop());fill(applied);render();
+  };
+  $('unlock').onclick=()=>{locks.clear();render();};
+  $('copy').onclick=()=>copy(false);
+  $('keep').onclick=()=>{
+    const files=getFiles();
+    if (files.length>=100) return notify('本机档案已满 100 份，请先删除不再需要的档案。');
+    if(files.some(file=>file.tool===id && JSON.stringify(file.rows)===JSON.stringify(rows))) return notify('这份结果已经存入本机档案。');
+    const created=Date.now();
+    files.unshift({tool:id,created,key:created.toString(36)+'-'+Math.random().toString(36).slice(2,8),values:applied,rows});
+    if(writeFiles(files)) notify('已存入本机档案。');
+  };
+  $('send').onclick=()=>{
+    // The prop should read like a document from the setting, without UI labels.
+    const subjects={npc:'帝国户籍摘录',hive:'巢都街区勘察录',ship:'舰籍登记簿',astro:'星语译电',
+      petition:'公文批复',casefile:'审判庭案件卷宗',relic:'遗物鉴定记录',seal:'纯洁誓言',
+      death:'死亡查验回执',machine:'机魂检修记录'};
+    const handout={body:textOf(),design:{subject:subjects[id]}};
+    if(id==='casefile')handout.design.heading='ordo';
+    const serialField={casefile:'title',death:'number',astro:'title'}[id];
+    const serial=rows.find(row=>row.id===serialField && !row.secret);
+    if(serial)handout.design.serial=serial.text.slice(0,38);
+    if(id==='astro'||id==='machine')Object.assign(handout.design,{paper:'grid',face:'mono',arms:'cog',wax:'indigo',border:'line'});
+    if(id==='ship')handout.design.arms='star';
+    try {
+      const existing=JSON.parse(sessionStorage.getItem(transferKey)||'null');
+      if(existing?.body && existing.body!==handout.body && !confirm('替换本标签页上一次的内政部来稿？文书局的常规草稿会保留。')) return;
+      sessionStorage.setItem(transferKey,JSON.stringify(handout));
+      location.href='../dispatch/index.html?from=administratum';
+    } catch { notify('浏览器不允许暂存来稿，请复制公开内容后到帝国文书局粘贴。'); }
+  };
+  $('png').onclick=()=>{
+    $('preview').toBlob(blob=>{
+      if(!blob)return notify('图片生成失败，请重新生成。');
+      const a=el('a');
+      a.download='纯洁印记-'+Date.now()+'.png';a.href=URL.createObjectURL(blob);a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    },'image/png');
+  };
+  const record=params.get('record');
+  const file=record && getFiles().find(f=>f.tool===id && f.key===record);
+  if(file){
+    rows=file.rows;applied=file.values;fill(applied);render();
+  } else {
+    if(record) notify('未找到这份存档，当前显示新生成的结果。');
+    generate();
+  }
+})();

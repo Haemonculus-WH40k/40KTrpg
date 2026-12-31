@@ -1,6 +1,6 @@
 # 战锤40,000跑团档案馆 · 40K TRPG
 
-[进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
+[进入档案馆](https://haemonculus-wh40k.github.io/40KTrpg/) · [帝国内政部](https://haemonculus-wh40k.github.io/40KTrpg/administratum/) · [帝国文书局](https://haemonculus-wh40k.github.io/40KTrpg/dispatch/)
 
 [下载战锤40K人物卡生成器 D100 v1.0.11](https://haemonculus-wh40k.github.io/40KTrpg/downloads/战锤40K人物卡生成器-Win64-D100-1.0.11.zip)　作者 **伟大的lichzeta**。适用于 Windows 64 位，ZIP 约 34.2 MiB。升级前请备份角色和团规。将压缩包完整解压到新目录后运行 `战锤40K人物卡生成器.exe`，保留同级的 `_runtime` 文件夹。五套战斗终端均支持 JSON、TXT 和 MD。要保留装备别名、单件品质、自定义武器和弹药库存，请选开卡器保存的新版 JSON。
 
@@ -41,13 +41,19 @@
 - **灵能速查**　[死亡守望](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=deathwatch&view=powers)与[行商浪人](https://haemonculus-wh40k.github.io/40KTrpg/battle/?system=roguetrader&view=powers)分别收录 118 项（含 103 项智库灵能与 15 项敌方灵能）和 189 项（含导航者与星舰扩展动作）。可按名称、效果或英文书名检索，展开查看动作、检定、范围、维持与原书页码。星标按规则保存在本机。DW 可读取角色的已知灵能，RT 可在属性中手填。进入 RT 星舰战后打开灵能速查，默认列出 19 项星舰扩展动作，点重置可查全部。导航者的 29 项能力单独筛选，参见 [RT 官方勘误 v1.4](https://www.fantasyflightgames.com/ffg_content/rogue-trader/support/faq1-4/Rogue%20Trader%20Errata%20v.%201.4%20WQ.pdf)。
 - **规则速查**　收录战斗和战地补给用表。可按表名、别称或正文检索，收藏常用表，输入点数定位。命中部位支持交换十位和个位，致命伤按伤害类型和部位选择。《死亡守望》和《行商浪人》的战斗终端会把累计致命伤点数带到对应表格。角色创建、职业和晋升请在首页或完整规则书检索。
 - **行商浪人 v6.3**　新增[《黑暗亲族》](https://haemonculus-wh40k.github.io/40KTrpg/roguetrader/?doc=kin.html)，重排跨页表格和分组表头，补齐职业晋升、灵能及致命伤等漏项。表 6-2、6-3 和 9-11 另附独立速查。[校对记录与重建说明](roguetrader/docs/行商浪人整合v6.3_校对记录.md)列出来源和需 GM 裁定的原稿分歧。
-- **帝国文书局**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。五套规则共用同一个文书局。
+- **[帝国内政部](administratum/index.html)**　五套规则共用的跑团工具清单。所有生成器都使用本地词表或绘图，不需要账户或外部服务。生成的情节和批示供 GM 即兴使用。
+  - [帝国人口登记处](administratum/index.html?tool=npc)可指定姓名、出身、阶层、组织和忠诚度，也可随机生成。可为 NPC 和巢都街区单独关闭 GM 情报。另有星舰命名、遗物鉴定、机魂故障诊断、星语通讯、官僚审批、审判庭案件编号和死亡证明。纯洁印记支持自拟誓言与透明 PNG。
+  - 点击锁形图标，重新生成时可保留该项及相关设定。「上一份」可撤回最近的生成结果。本机档案最多保存 100 份，包含 GM 情报与星语原讯，共用设备上请在使用后删除。
+  - 「复制公开内容」和「送至文书局」只取公开字段。送出的来稿在当前标签页独立保存，不影响文书局的常规草稿。
+- **[帝国文书局](dispatch/index.html)**　输入正文，选择预设、纸张、抬头花体、纹章与封蜡，预览后导出 PNG。保留原地址，可从帝国内政部进入。
 
 手机上可横滑先攻序列切换角色或星舰。点名字只切换行动者，点「下一位」或「下一舰」才会推进回合。DW 和 RT 对同一目标换武器时会保留临时 TB、掩体设置，切换目标后按新目标资料重新填写。
 
 战斗存档、收藏及文书草稿保存在当前浏览器，旧站的数据不会自动迁移。文书的本地草稿含未遮盖的原文，在共用设备上使用后可点「清空草稿」。
 
 ## 维护
+
+用 `node --test tools/test_administratum.cjs` 核对十个生成器的选项组合与关联字段。安装 Playwright 和 Chrome 后，运行 `node tools/check_administratum_ui.cjs` 检查站点与本地文件入口、桌面与手机布局、锁定重掷、存档、公开资料复制、文书来稿与 PNG 导出。
 
 网站使用相对路径，可在仓库根目录运行 `python -m http.server 8000` 预览。浏览器直接打开本地 `index.html` 也可以阅读，部分浏览器会限制本地文件的跨页高亮或存储。
 

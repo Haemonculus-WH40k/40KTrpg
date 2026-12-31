@@ -40,7 +40,11 @@ function dispatchDefaults(){
 }
 function redact(s){return s.replace(/\[\[[\s\S]*?(?:\]\]|$)/g,'██████')}
 const $=id=>document.getElementById(id)
-const draftKey='40ktrpg.dispatch.v1'
+// A handout from the tool catalogue must never replace a user's working letter.
+const incoming=new URLSearchParams(location.search).get('from')==='administratum'
+const draftKey=incoming?'40ktrpg.dispatch.handout.v1':'40ktrpg.dispatch.v1'
+const draftStore=()=>incoming?sessionStorage:localStorage
+$('transferNote').hidden=!incoming
 const box=$('body'), proof=$('proof'), style=dispatchDefaults(), opts=dispatchOptions()
 const exportsUI=[$('dispatchSave'),$('docSaveBottom'),$('docCopy')]
 const example='致第七码头值夜官：\n\n请在第十三声晚钟敲响前封锁栈桥。查验所有离港船只的货单，留意那些没有登记姓名的乘客。\n\n若听见有人呼唤你的名字，切勿回头。'
@@ -68,9 +72,9 @@ function update(){
 }
 function changed(clear=false){
  try{
-  if(clear)localStorage.removeItem(draftKey)
-  else localStorage.setItem(draftKey,JSON.stringify({body:box.value,design:style}))
-  $('status').textContent=clear?'已清空本机草稿。':'本机已保存草稿，含未遮盖的原文。'
+  if(clear)draftStore().removeItem(draftKey)
+  else draftStore().setItem(draftKey,JSON.stringify({body:box.value,design:style}))
+  $('status').textContent=clear?'已清空当前草稿。':incoming?'本标签页已保存来稿，含未遮盖的原文。':'本机已保存草稿，含未遮盖的原文。'
  }catch{
   $('status').textContent=clear?'无法删除本机草稿。':'本机存储不可用，草稿未保存。'
  }
@@ -191,10 +195,11 @@ $('dispatchSave').onclick=$('docSaveBottom').onclick=async()=>{
  }
 }
 try{
- const draft=JSON.parse(localStorage.getItem(draftKey))
+ const draft=JSON.parse(draftStore().getItem(draftKey))
  if(typeof draft?.body==='string'&&validDispatchDesign(draft.design)){
   box.value=draft.body
   Object.assign(style,draft.design)
+  if(incoming)$('status').textContent='本标签页已保存来稿，原有文书草稿不受影响。'
  }
 }catch{
  $('status').textContent='无法读取本机草稿。'

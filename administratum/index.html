@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#211e19">
+  <title>帝国内政部 · 40K TRPG</title>
+  <meta name="description" content="战锤40K跑团小工具，登记 NPC、生成巢都街区、模拟星语通讯、制作纯洁印记与帝国文书。">
+  <link rel="icon" href="../assets/wing.svg">
+  <link rel="stylesheet" href="office.css">
+  <script defer src="../dispatch/dispatch-arms.js"></script>
+  <script defer src="../dispatch/dispatch-paper.js"></script>
+  <script defer src="people.js"></script>
+  <script defer src="records.js"></script>
+  <script defer src="objects.js"></script>
+  <script defer src="signals.js"></script>
+  <script defer src="office.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="shelf" viewBox="0 0 24 24"><path d="M3 5h18v15H3zm0 7h18M10 8h4m-4 7h4M2 5l2-3h16l2 3"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="unpin" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0M12 14v3"/></symbol>
+  <symbol id="die" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12l9-5M3 7l9 5"/><path d="M11.8 7h.4M7 12h.2m.6 4h.2m9-4h.2m-.8 4h.2" stroke-width="2.5"/></symbol>
+  <symbol id="stamp" viewBox="0 0 64 64"><path d="M11 49V13h33v18M11 49c0 4-1 6-5 6h27m-27 0q-4 0-3-6h23q-1 6 5 6l10 1M17 21h16M17 27h11M17 33h6M27 45 54 11M32 38l1-12 8-10-1 7 5-10 16-8-4 15-9 4 6 1-11 10z"/><circle cx="47" cy="46" r="9"/><circle cx="47" cy="46" r="6"/><path d="m42 54-2 7 7-4 6 4-1-7"/></symbol>
+  <symbol id="bust" viewBox="0 0 64 64"><path d="M7 53V10h50v43H7Zm0-38h50M7 48h50M12 45q0-7 11-10v-3q-3-2-3-7c0-8 11-8 11 0q0 5-3 7v3q11 3 11 10zm9-9 5 5 5-5M40 23h11M40 29h11m-11 6h8M12 7h40M14 57h36"/><circle cx="26" cy="41" r="1"/></symbol>
+  <symbol id="hive" viewBox="0 0 64 64"><path d="M4 54h56M8 54V30l6-10 6 10v24m-6-34v-8M21 54V25l6-5 4-17 4 17 6 5v29m-14 0V42l4-5 4 5v12M28 24v8m6-8v8m10 22V33l6-13 6 13v21m-6-34V9M12 33v8m4-8v8m32-5v10m4-10v10M4 58h56"/></symbol>
+  <symbol id="ship" viewBox="0 0 64 64"><path d="M2 34l13-4 7-8h6l3-12 4 12h7l4 6h12l-4 7 4 7H43l-5 5H16L2 38zm0 0h46M9 39h34M16 43h18M38 18v6m-15-7v5M29 28h10M16 46l6 7h8l4-6M54 32h7m-7 6h7"/></symbol>
+  <symbol id="relic" viewBox="0 0 64 64"><path d="M31 3v10m-5-5h10M12 54h40v5H12zM16 54V28L31 13l16 15v26M21 54V31l10-11 11 11v23M31 27l-6 10 6 10 7-10zM8 22v28m-3-24h6m44-4v28m-3-24h6"/></symbol>
+  <symbol id="astro" viewBox="0 0 64 64"><path d="M13 14q-18 18 0 36m38-36q18 18 0 36M19 19q-13 13 0 26m26-26q13 13 0 26M32 8l4 19 10 5-10 5-4 19-4-19-10-5 10-5Z"/><circle cx="32" cy="32" r="3"/></symbol>
+  <symbol id="seal" viewBox="0 0 64 64"><path d="M19 36 14 59l11-8 6 7 1-17 7 17 5-8 9 4-9-21M32 11v21m-6-18h12M26 29h12M21 21h22"/><circle cx="32" cy="22" r="18"/><circle cx="32" cy="22" r="14"/></symbol>
+  <symbol id="machine" viewBox="0 0 64 64"><path d="M27 5h10l1 7 6 3 6-5 6 7-4 5 2 6 7 1v9l-7 1-2 5 4 6-7 6-5-4-6 2-1 6H27l-1-6-6-2-5 4-7-6 4-6-2-5-7-1v-9l7-1 2-6-4-5 6-7 6 5 6-3z"/><circle cx="32" cy="33" r="16"/><path d="M32 17v32m0-23h6v6h8m-14 8h6v-4h7M25 30l-3 4 4 1zM26 40l3-3"/></symbol>
+  <symbol id="petition" viewBox="0 0 64 64"><path d="M12 9h40v48H12zM18 15h28m-28 5h17m-17 5h22M18 46h28v6H18zm3 0q0-6 7-8v-5q0-7 4-7t4 7v5q7 2 7 8M20 5h24M8 14v38"/></symbol>
+  <symbol id="casefile" viewBox="0 0 64 64"><path d="M6 49V12h18l6 7h26v30H6zm0 0 5-25h50l-5 25M12 54h40m-23-25h10l-3 3v10l3 3H29l3-3V32zm-4 6h18m-18 4h18"/></symbol>
+  <symbol id="death" viewBox="0 0 64 64"><path d="M21 43v-6q-10-4-9-15C12 0 52 0 52 22q1 11-9 15v6H21zm6-4v4m5-4v4m5-4v4M32 28l-2 6h4zM8 56l48-10M8 46l48 10"/><path fill="currentColor" d="M19 21l9 3q-6 10-9-3M45 21l-9 3q6 10 9-3"/></symbol>
+</svg>
+<header><div class="wrap mast">
+  <a class="brand" href="../index.html" aria-label="返回档案馆首页"><img src="../assets/wing.svg" alt="" width="62" height="33">40K TRPG</a>
+  <a id="back" href="../index.html"><svg class="icon turn" aria-hidden="true"><use href="#arrow"/></svg><span>档案馆首页</span></a>
+  <button type="button" id="records"><svg class="icon" aria-hidden="true"><use href="#shelf"/></svg>本机档案 <span id="total">0</span></button>
+</div></header>
+<main>
+  <div id="catalogue">
+    <section class="hero"><div class="wrap">
+      <p class="latin">Adeptus Administratum</p><h1>帝国内政部</h1>
+      <p>世界万亿，卷宗无数。请备妥印章，依次办理。</p>
+    </div></section>
+    <div class="wrap directory">
+      <div class="section-title"><h2>工具清单</h2><span class="latin">Index Officiorum</span><i></i><span>共 11 项</span></div>
+      <div id="offices">
+        <a href="../dispatch/index.html" class="main-office" data-id="dispatch">
+          <svg aria-hidden="true"><use href="#stamp"/></svg><div><h3>帝国文书局</h3><p>拟制战令与密函，选配纹章、纸张和封蜡，导出文书图片。</p></div>
+        </a>
+        <a href="?tool=npc" class="main-office" data-id="npc">
+          <svg aria-hidden="true"><use href="#bust"/></svg><div><h3>帝国人口登记处</h3><p>生成 NPC 的身份、外貌与口癖，另附 GM 专属情报。</p></div>
+        </a>
+        <a href="?tool=hive" data-id="hive"><svg aria-hidden="true"><use href="#hive"/></svg><div><h3>巢都街区生成器</h3><p>从尖塔到下巢，抽取地头蛇、生意和传闻。</p></div></a>
+        <a href="?tool=ship" data-id="ship"><svg aria-hidden="true"><use href="#ship"/></svg><div><h3>星舰命名器</h3><p>按派系拟定中英文舰名，附上舰史和习俗。</p></div></a>
+        <a href="?tool=relic" data-id="relic"><svg aria-hidden="true"><use href="#relic"/></svg><div><h3>遗物鉴定器</h3><p>辨认遗物的来历，查阅真正的用途与代价。</p></div></a>
+        <a href="?tool=astro" data-id="astro"><svg aria-hidden="true"><use href="#astro"/></svg><div><h3>星语通讯模拟器</h3><p>输入原讯，模拟受亚空间干扰的译电。</p></div></a>
+        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>为誓言加盖蜡印，导出透明底图片。</p></div></a>
+        <a href="?tool=machine" data-id="machine"><svg aria-hidden="true"><use href="#machine"/></svg><div><h3>机魂故障诊断器</h3><p>查明故障，诵读祷词，尝试安抚机魂。</p></div></a>
+        <a href="?tool=petition" data-id="petition"><svg aria-hidden="true"><use href="#petition"/></svg><div><h3>帝国官僚审批模拟器</h3><p>递交申请，领取批示，查阅等候时间。</p></div></a>
+        <a href="?tool=casefile" data-id="casefile"><svg aria-hidden="true"><use href="#casefile"/></svg><div><h3>审判庭案件编号生成器</h3><p>登记案由，生成案号、密级与调阅权限。</p></div></a>
+        <a href="?tool=death" data-id="death"><svg aria-hidden="true"><use href="#death"/></svg><div><h3>帝国死亡证明生成器</h3><p>登记阵亡者，签发证明，清点遗物。</p></div></a>
+      </div>
+    </div>
+  </div>
+  <div id="workspace" class="wrap" hidden>
+    <div class="tool-heading"><svg class="emblem" aria-hidden="true"><use id="toolIcon" href="#bust"/></svg>
+      <div><p class="latin" id="code"></p><h1 id="name"></h1><p id="summary"></p></div>
+    </div>
+    <div class="desk">
+      <form id="controls">
+        <div class="bar"><h2>办理选项</h2><button class="link" type="reset">恢复默认</button></div>
+        <div id="fields"></div>
+        <button class="primary" id="generate" type="submit"><svg class="icon" aria-hidden="true"><use href="#die"/></svg><span>重新生成</span></button>
+        <p class="hint" id="help">点结果右侧的锁，重新生成时保留该项。更换选项后，请再次生成。</p>
+      </form>
+      <article class="sheet" aria-label="生成结果">
+        <div class="bar"><span class="latin" id="folio">Imperium</span><button type="button" id="undo" class="link" disabled>上一份</button><button type="button" id="unlock" class="link" disabled>全部解锁</button></div>
+        <div id="output"></div>
+        <div class="actions">
+          <button type="button" id="png" class="primary" hidden>导出透明 PNG</button>
+          <button type="button" id="copy">复制公开内容</button>
+          <button type="button" id="send">送至文书局</button>
+          <button type="button" id="keep">存入本机档案</button>
+        </div>
+        <p id="privacy" class="hint"></p>
+      </article>
+    </div>
+  </div>
+  <noscript>生成器需要启用 JavaScript。</noscript>
+</main>
+<footer class="wrap"><span>40K TRPG　/　帝国内政部</span><a href="../index.html">返回档案馆</a></footer>
+<dialog id="drawer" aria-labelledby="filesTitle">
+  <div class="bar"><h2 id="filesTitle">本机档案</h2><button class="link" id="close" type="button">关闭</button></div>
+  <p class="hint">仅保存在当前浏览器，含 GM 情报和未受干扰的原讯。在共用设备上，请在使用后删除。</p>
+  <div id="files"></div>
+</dialog>
+<div id="notify" role="status"></div>
+</body>
+</html>
