@@ -210,4 +210,58 @@ body:has(dialog[open]){overflow:hidden}
   #fields{gap:10px}
   form{padding:14px}
 }
+#notify{pointer-events:none}
+#printTop{font-weight:700}
+.seal-view .entry.headline dd{font-size:19px;line-height:1.6}
+.seal-view .entry[data-id=latin] dd{font:italic 17px/1.5 var(--roman)}
+#press{padding:0;width:min(1180px,96vw);max-width:none;max-height:95vh;height:91vh;height:91dvh;overflow:hidden}
+#press[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#press .bar,#press .actions{padding:10px 20px}
+#press .bar{border-bottom:1px solid var(--line)}
+#press .actions{justify-content:flex-end}
+#pixels{margin-right:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.press-desk{display:grid;grid-template-columns:minmax(285px,30%) minmax(0,1fr);min-height:0}
+.print-setup{padding:18px;overflow:auto;overscroll-behavior:contain}
+.print-setup>label,.print-setup details{margin-bottom:16px}
+.print-setup summary{cursor:pointer;font:700 17px/1.65 var(--book);color:var(--red);padding:8px 0;border-block:1px solid #a38f69}
+.print-setup .hint{margin:10px 0;font-size:13px}
+#printFields textarea{display:block;font-size:15px;line-height:1.45;min-height:54px;margin:3px 0 14px;padding:6px 8px}
+#printFields textarea:disabled{opacity:.5}
+.print-setup select{min-width:0;text-overflow:ellipsis}
+#press input[type=checkbox]{min-height:0;width:17px;height:17px;margin:0;accent-color:var(--red);flex:none}
+#press .check{display:flex;align-items:center;gap:9px;cursor:pointer;margin:6px 0;overflow-wrap:anywhere}
+#ordered>div,#available .check{padding:10px 4px;border-bottom:1px dotted var(--line);font-size:14px;font-weight:400}
+#ordered>div{display:flex;gap:10px;align-items:center}
+#ordered span{flex:1;min-width:0;overflow-wrap:anywhere}
+#ordered button{flex:none}
+#ordered:not(:empty){border-block:1px solid var(--line);background:#a98a4421}
+.print-scroll{background:#292621;overflow:auto;padding:20px;overscroll-behavior:contain;min-width:0}
+#proof{display:block;max-width:min(100%,860px);height:auto;margin:auto;box-shadow:1px 5px 14px #0009}
+#proof.full{max-width:none}
+#printError{color:var(--paper);text-align:center}
+@media(max-width:760px){
+  #press{width:100%;height:100dvh;max-height:100dvh;border:0}
+  #press .bar,#press .actions{padding:8px 12px}
+  #press .actions{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+  #press h2{font-size:18px}
+  .press-desk{display:block;overflow:auto}
+  .print-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:10px 14px}
+  .print-setup>label,.print-setup details,.print-setup>.hint{margin:0}
+  .print-setup:has(#stampChoice[hidden])>label,.print-setup>.hint,.print-setup details[open]{grid-column:1/-1}
+  .print-setup summary{font-size:14px}
+  .print-scroll{padding:9px;overflow-y:hidden}
+  #press .actions button{flex:none;padding:7px 9px}
+  #pixels{max-width:35%;font-size:12px}
+}
+@media(max-width:490px){
+  #press .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+  #pixels{max-width:none;grid-column:1/-1;margin:auto}
+  #press .actions button{font-size:13px;padding:6px 3px}
+  .sheet .bar #folio{display:none}
+  .sheet .bar #printTop{margin-right:auto;font-size:14px}
+  .seal-view{display:block}
+  .seal-view canvas{max-height:400px}
+  .seal-view .entry dd{padding-right:6px}
+  .print-setup label,.print-setup summary{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

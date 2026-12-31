@@ -11,7 +11,7 @@ async function exercise(browser, offline) {
   const ctx = await browser.newContext({viewport:{width:1280,height:850}});
   const page = await ctx.newPage();
   const errors=[];
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(String(e)));
   await page.route('**/*',async route=>{
     const url=route.request().url();
@@ -22,6 +22,12 @@ async function exercise(browser, offline) {
     await route.fulfill({path:f});
   });
   await page.addInitScript(()=>{
+    window.printRuns=[];
+    const put=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+      if(this.canvas.id==='proof')window.printRuns.push(text);
+      return put.call(this,text,...args);
+    };
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.lastClipboard=text;}}});
   });
   const home=offline?pathToFileURL(path.join(root,'index.html')).href:base+'index.html';
@@ -29,8 +35,10 @@ async function exercise(browser, offline) {
     await page.goto(home);
     assert.equal(await page.locator('a[href="administratum/index.html"]').count(),2);
     await page.locator('.studio').click();
+    await page.waitForLoadState('load');
     assert.equal(await page.locator('#offices a').count(),11);
     await page.locator('[data-id="'+tool+'"]').click();
+    await page.waitForLoadState('load');
   };
   const checkWidth=async width=>{
     await page.setViewportSize({width,height:822});
@@ -40,6 +48,7 @@ async function exercise(browser, offline) {
   await open('dispatch');
   assert.equal(await page.locator('h1').textContent(),'帝国文书局');
   await page.locator('#body').fill('旧稿不能被新内容覆盖。');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('40ktrpg.dispatch.v1'))?.body),'旧稿不能被新内容覆盖。');
   await page.locator('nav a[href*="administratum"]').click();
   await checkWidth(320);
   const startUrl=page.url();
@@ -63,9 +72,21 @@ async function exercise(browser, offline) {
       await page.locator('#copy').click();
       const copied=await page.evaluate(()=>window.lastClipboard);
       assert(copied.includes(await hero.locator('dd').textContent()),id);
+      await page.evaluate(()=>{window.printRuns=[]});
+      await page.locator('#compose').click();
+      assert(await page.locator('#proof').isVisible(),id);
+      const print=await page.evaluate(()=>window.printRuns.join(''));
+      const docTitle=await page.locator('#pressTitle').textContent();
+      assert(print.includes(docTitle),id);
       for(const secret of await page.locator('#output details dd').allTextContents()) {
         assert(!copied.includes(secret),'private detail in public copy: '+id);
+        assert(!print.replace(/\s/g,'').includes(secret.replace(/\s/g,'')),'private detail in PNG: '+id);
       }
+      if(id==='seal'){
+        const latin=await page.locator('[data-id=latin] dd').textContent();
+        assert(print.includes(latin.slice(0,12)));
+      }
+      await page.locator('#exitPress').click();
     }
     await open('astro');
     await page.locator('[name=message]').fill('紧急发报，原地等待。\n切勿离舰。');
@@ -83,7 +104,7 @@ async function exercise(browser, offline) {
       const g=c.getContext('2d');
       return c.width===960 && c.height>1000 && g.getImageData(0,0,1,1).data[3]===0 && g.getImageData(480,300,1,1).data[3]===255;
     }));
-    const downloaded=page.waitForEvent('download');
+    const downloaded=page.waitForEvent('download',{timeout:30000});
     await page.locator('#png').click();
     const file=await downloaded;
     assert.match(file.suggestedFilename(),/\.png$/);
@@ -109,6 +130,7 @@ async function exercise(browser, offline) {
   assert.equal(await page.locator('#output details').count(),0);
   await page.locator('#records').click();
   await page.locator('#files a').click();
+  await page.locator('#output .headline').waitFor();
   assert.equal(await page.locator('#output').textContent(),old);
   await page.locator('#copy').click();
   const publicText=await page.evaluate(()=>window.lastClipboard);
@@ -119,7 +141,68 @@ async function exercise(browser, offline) {
   assert.equal(await page.locator('#dispatchSave').isEnabled(),true);
   for(const line of secrets) assert(!publicText.includes(line));
   await page.locator('#transferNote a').click();
+  await page.waitForURL('**/dispatch/index.html',{waitUntil:'load'});
   assert.equal(await page.locator('#body').inputValue(),'旧稿不能被新内容覆盖。');
+  if(!offline) {
+    await open('seal');
+    await page.locator('[name=oath]').fill('自拟的中文誓词');
+    await page.locator('[name=latin]').fill('Memoriam tuam servabo.');
+    await page.locator('#generate').click();
+    await page.locator('button[data-field=oath]').click();
+    await page.locator('[name=latin]').fill('Aliud');
+    await page.locator('#generate').click();
+    assert.equal(await page.locator('[data-id=latin] dd').textContent(),'Memoriam tuam servabo.');
+    await page.locator('#keep').click();
+    await open('casefile');
+    await page.locator('[name=subject]').fill('这行不该打印');
+    await page.locator('#generate').click();
+    await page.locator('#printTop').click();
+    const pixels=page.locator('#pixels');
+    for(const width of [320,390,768,1280]){
+      await checkWidth(width);
+      assert(await page.locator('#press').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    }
+    await page.locator('#editPage summary').click();
+    await page.locator('#edit-subject').fill('采石场笛声');
+    await page.locator('#edit-note').fill('请核对车号。');
+    await page.locator('#stock').selectOption('ash');
+    await page.locator('#insignia').selectOption({index:1});
+    await page.locator('#enclosures summary').click();
+    await page.locator('#available input').first().check();
+    await page.locator('#available input').last().check();
+    assert.match(await pixels.textContent(),/^3 份/);
+    await page.locator('#ordered button').filter({hasText:'上移'}).click();
+    assert((await page.locator('#ordered>div').first().textContent()).includes('莱昂'));
+    await page.evaluate(()=>{window.printRuns=[]});
+    await page.locator('#ordered button').filter({hasText:'移除'}).last().click();
+    const runs=await page.evaluate(()=>window.printRuns.join(''));
+    for(const word of ['采石场笛声','请核对车号。','自拟的中文誓词','Memoriam tuam','莱昂·维尔'])assert(runs.includes(word),word);
+    for(const word of [...secrets,'这行不该打印'])assert(!runs.includes(word.slice(0,14)));
+    assert.match(await pixels.textContent(),/^2 份/);
+    const downloaded=page.waitForEvent('download',{timeout:30000});
+    await page.locator('#download').click();
+    const image=await downloaded;
+    assert.match(image.suggestedFilename(),/合卷-\d+\.png$/);
+    assert.equal(await image.failure(),null);
+    const small=page.waitForEvent('download',{timeout:30000});
+    await page.locator('#jpeg').click();
+    const jpeg=await small;
+    assert.match(jpeg.suggestedFilename(),/\.jpg$/);
+    assert.equal(await jpeg.failure(),null);
+    const fs=require('node:fs');
+    assert(fs.statSync(await jpeg.path()).size<fs.statSync(await image.path()).size);
+    await page.locator('#exitPress').click();
+    assert.equal(await page.locator('[name=subject]').inputValue(),'这行不该打印');
+    await page.locator('#records').click();
+    page.once('dialog',d=>d.accept());
+    await page.locator('#files button').first().click();
+    await page.locator('#close').click();
+  }else{
+    await open('npc');
+    await page.locator('#compose').click();
+    assert(await page.locator('#proof').isVisible());
+    await page.locator('#exitPress').click();
+  }
   await page.goto(startUrl);
   await page.locator('#records').click();
   page.once('dialog',d=>d.accept());

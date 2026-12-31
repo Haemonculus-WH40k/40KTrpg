@@ -62,6 +62,40 @@ test('The hidden original stays attached when an astropathic message is rerolled
   assert.match(asMap(blocked).received,/▓/);
   assert(blocked.find(row=>row.id==='original').secret);
 });
+
+test('Built-in vows are bilingual pairs, custom text keeps its own inscription when locked',()=>{
+  const themes=tools.seal.fields.find(f=>f.id==='theme').options;
+  const page={};
+  let roll=0;
+  const math=Object.create(Math);
+  math.random=()=>roll;
+  runInNewContext(readFileSync(join(__dirname,'../administratum/signals.js'),'utf8'),{window:page,Math:math});
+  const seal=page.ImperialTools.seal;
+  const pairs=new Map();
+  for(const theme of themes)for(let i=0;i<5;i++){
+    roll=(i+.5)/5;
+    const result=asMap(seal.generate({theme},{}));
+    assert(result.oath.length>25 && result.latin.length>55);
+    assert.equal(seal.generate({theme},{oath:result.oath}).find(row=>row.id==='latin').text,result.latin);
+    pairs.set(result.oath,result.latin);
+  }
+  assert.equal(pairs.size,25);
+  assert.equal(new Set(pairs.values()).size,25);
+  const own={oath:'替故人守到破晓。',latin:'Ad lucem vigilabo.'};
+  assert.equal(asMap(seal.generate({oath:own.oath},{})).latin,undefined);
+  assert.equal(asMap(seal.generate({latin:'Aliud'},own)).latin,own.latin);
+});
+
+test('Long-form statements stay with their subject when pinned',()=>{
+  const cases={npc:'voice',hive:'rumour',petition:'statement',death:'statement',casefile:'statement',relic:'legend',ship:'origin',machine:'symptom'};
+  for(const [tool,id] of Object.entries(cases)){
+    const generator=tools[tool];
+    const defaults=Object.fromEntries(generator.fields.map(f=>[f.id,f.default||f.options?.[0]||'']));
+    const value=asMap(generator.generate(defaults,{}))[id];
+    assert(value.length>=50,tool+' '+value);
+    assert.equal(asMap(generator.generate(defaults,{[id]:value}))[id],value,tool);
+  }
+});
 test('A locked role retains its organisation and rank, and a locked district retains its terrain',()=>{
   for(let i=0;i<100;i++){
     const npc=asMap(tools.npc.generate({name:'卢卡'},{}));

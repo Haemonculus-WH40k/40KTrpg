@@ -10,6 +10,10 @@
   <link rel="stylesheet" href="office.css">
   <script defer src="../dispatch/dispatch-arms.js"></script>
   <script defer src="../dispatch/dispatch-paper.js"></script>
+  <script defer src="../dispatch/render.js"></script>
+  <script defer src="engravings.js"></script>
+  <script defer src="documents.js"></script>
+  <script defer src="press.js"></script>
   <script defer src="people.js"></script>
   <script defer src="records.js"></script>
   <script defer src="objects.js"></script>
@@ -44,7 +48,7 @@
   <div id="catalogue">
     <section class="hero"><div class="wrap">
       <p class="latin">Adeptus Administratum</p><h1>帝国内政部</h1>
-      <p>世界万亿，卷宗无数。请备妥印章，依次办理。</p>
+      <p>各处签发的文书可单独出图，也可调取本机档案合卷。</p>
     </div></section>
     <div class="wrap directory">
       <div class="section-title"><h2>工具清单</h2><span class="latin">Index Officiorum</span><i></i><span>共 11 项</span></div>
@@ -53,13 +57,13 @@
           <svg aria-hidden="true"><use href="#stamp"/></svg><div><h3>帝国文书局</h3><p>拟制战令与密函，选配纹章、纸张和封蜡，导出文书图片。</p></div>
         </a>
         <a href="?tool=npc" class="main-office" data-id="npc">
-          <svg aria-hidden="true"><use href="#bust"/></svg><div><h3>帝国人口登记处</h3><p>生成 NPC 的身份、外貌与口癖，另附 GM 专属情报。</p></div>
+          <svg aria-hidden="true"><use href="#bust"/></svg><div><h3>帝国人口登记处</h3><p>登记身份，听取本人陈述，另附 GM 可查的隐情。</p></div>
         </a>
         <a href="?tool=hive" data-id="hive"><svg aria-hidden="true"><use href="#hive"/></svg><div><h3>巢都街区生成器</h3><p>从尖塔到下巢，抽取地头蛇、生意和传闻。</p></div></a>
         <a href="?tool=ship" data-id="ship"><svg aria-hidden="true"><use href="#ship"/></svg><div><h3>星舰命名器</h3><p>按派系拟定中英文舰名，附上舰史和习俗。</p></div></a>
         <a href="?tool=relic" data-id="relic"><svg aria-hidden="true"><use href="#relic"/></svg><div><h3>遗物鉴定器</h3><p>辨认遗物的来历，查阅真正的用途与代价。</p></div></a>
         <a href="?tool=astro" data-id="astro"><svg aria-hidden="true"><use href="#astro"/></svg><div><h3>星语通讯模拟器</h3><p>输入原讯，模拟受亚空间干扰的译电。</p></div></a>
-        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>为誓言加盖蜡印，导出透明底图片。</p></div></a>
+        <a href="?tool=seal" data-id="seal"><svg aria-hidden="true"><use href="#seal"/></svg><div><h3>纯洁印记生成器</h3><p>中拉双语誓词，签发誓约书或导出透明印记。</p></div></a>
         <a href="?tool=machine" data-id="machine"><svg aria-hidden="true"><use href="#machine"/></svg><div><h3>机魂故障诊断器</h3><p>查明故障，诵读祷词，尝试安抚机魂。</p></div></a>
         <a href="?tool=petition" data-id="petition"><svg aria-hidden="true"><use href="#petition"/></svg><div><h3>帝国官僚审批模拟器</h3><p>递交申请，领取批示，查阅等候时间。</p></div></a>
         <a href="?tool=casefile" data-id="casefile"><svg aria-hidden="true"><use href="#casefile"/></svg><div><h3>审判庭案件编号生成器</h3><p>登记案由，生成案号、密级与调阅权限。</p></div></a>
@@ -79,9 +83,10 @@
         <p class="hint" id="help">点结果右侧的锁，重新生成时保留该项。更换选项后，请再次生成。</p>
       </form>
       <article class="sheet" aria-label="生成结果">
-        <div class="bar"><span class="latin" id="folio">Imperium</span><button type="button" id="undo" class="link" disabled>上一份</button><button type="button" id="unlock" class="link" disabled>全部解锁</button></div>
+        <div class="bar"><span class="latin" id="folio">Imperium</span><button type="button" class="link" id="printTop">制作文书图</button><button type="button" id="undo" class="link" disabled>上一份</button><button type="button" id="unlock" class="link" disabled>全部解锁</button></div>
         <div id="output"></div>
         <div class="actions">
+          <button type="button" id="compose" class="primary">制作文书图</button>
           <button type="button" id="png" class="primary" hidden>导出透明 PNG</button>
           <button type="button" id="copy">复制公开内容</button>
           <button type="button" id="send">送至文书局</button>
@@ -98,6 +103,48 @@
   <div class="bar"><h2 id="filesTitle">本机档案</h2><button class="link" id="close" type="button">关闭</button></div>
   <p class="hint">仅保存在当前浏览器，含 GM 情报和未受干扰的原讯。在共用设备上，请在使用后删除。</p>
   <div id="files"></div>
+</dialog>
+<dialog id="press" aria-labelledby="pressTitle">
+  <div class="bar">
+    <h2 id="pressTitle">制作文书图</h2>
+    <button class="link" id="exitPress" type="button">返回结果</button>
+  </div>
+  <div class="press-desk">
+    <section class="print-setup" aria-label="文书选项">
+      <label>纸张
+        <select id="stock">
+          <option value="">按文书类型配纸</option><option value="ivory">象牙笺</option>
+          <option value="vellum">旧羊皮纸</option><option value="night">黑底烫金</option>
+          <option value="grid">机械教方格纸</option><option value="ash">焦边旧纸</option>
+        </select>
+      </label>
+      <label id="stampChoice">加盖纯洁印记
+        <select id="insignia"></select>
+      </label>
+      <details id="editPage">
+        <summary>编辑正文与栏位</summary>
+        <p class="hint">取消勾选可隐藏栏目。这里的修改只用在图片中。</p>
+        <div id="printFields"></div>
+      </details>
+      <details id="enclosures">
+        <summary>合并本机档案 <span id="extraCount"></span></summary>
+        <p class="hint" id="bindHelp"></p>
+        <div id="ordered"></div>
+        <div id="available"></div>
+      </details>
+      <p class="hint">只排入公开内容。合卷时按顺序拼成一张长图。</p>
+    </section>
+    <div class="print-scroll" tabindex="0" aria-label="文书图片预览">
+      <canvas id="proof" aria-label="仅公开内容的文书图片"></canvas>
+      <p id="printError" role="alert"></p>
+    </div>
+  </div>
+  <div class="actions">
+    <span id="pixels" role="status"></span>
+    <button type="button" id="zoom">查看原大</button>
+    <button type="button" id="jpeg" title="导出较小的图片，适合发给玩家">轻量 JPG</button>
+    <button type="button" id="download" class="primary">保存 PNG</button>
+  </div>
 </dialog>
 <div id="notify" role="status"></div>
 </body>

@@ -81,6 +81,7 @@
   $('back').querySelector('span').textContent='帝国内政部';
   $('name').textContent=title(id);
   $('summary').textContent=cards.get(id).querySelector('p').textContent;
+  if(id==='seal') $('help').textContent='锁定誓言会一并保留拉丁文。自拟中文时，可另填拉丁题辞。更改后请重新生成。';
   if(id==='astro') $('help').textContent='留空可随机抽取原讯。锁住「原始讯息」即可重复接收同一份电文。';
   $('toolIcon').setAttribute('href',cards.get(id).querySelector('use').getAttribute('href'));
   $('code').textContent='Administratum  /  '+String([...cards.keys()].indexOf(id)+1).padStart(2,'0');
@@ -141,6 +142,7 @@
   function item(row) {
     const group=el('div',null,'entry'+(row.hero?' headline':''));
     const dd=el('dd',row.text);
+    group.dataset.id=row.id;
     group.append(el('dt',row.label),dd);
     if (!row.noLock) {
       const button=el('button',null,'lock');
@@ -175,13 +177,14 @@
       details.append(el('summary',id==='astro'?'查看原讯 · 仅 GM':'隐秘情报 · 仅 GM'),privateList,copyAll);
       output.append(details);
     }
-    $('privacy').textContent=secrets.length?'复制公开内容、送至文书局均不含 GM 情报。本机存档保留全部内容。':'送至文书局可排版为图片。存档只留在当前浏览器。';
+    $('privacy').textContent=secrets.length?'出图、公开复制和文书局来稿都不含 GM 情报。存入本机档案会保留全部内容。':'可直接生成文书图片，或从本机档案中选取多份合卷。';
     $('undo').disabled=!previous.length;
     $('unlock').disabled=!locks.size;
   }
   function generate() {
     const next=values();
-    const locked=Object.fromEntries(rows.filter(row=>locks.has(row.id)).map(row=>[row.id,row.text]));
+    const bound=new Set(rows.filter(r=>locks.has(r.id)).flatMap(r=>r.bind||[]));
+    const locked=Object.fromEntries(rows.filter(row=>locks.has(row.id)||bound.has(row.id)).map(row=>[row.id,row.text]));
     const result=tool.generate(next,locked).map(row=>Object.hasOwn(locked,row.id)?{...row,text:locked[row.id]}:row);
     if (rows.length) {
       previous.push({rows,applied,locks:new Set(locks)});
@@ -231,14 +234,26 @@
       location.href='../dispatch/index.html?from=administratum';
     } catch { notify('浏览器不允许暂存来稿，请复制公开内容后到帝国文书局粘贴。'); }
   };
-  $('png').onclick=()=>{
-    $('preview').toBlob(blob=>{
-      if(!blob)return notify('图片生成失败，请重新生成。');
+  function saveImage(canvas,filename,format='png'){
+    const ctl=canvas.id==='proof'?$(format==='jpg'?'jpeg':'download'):$('png');
+    const label=ctl.textContent;
+    ctl.disabled=true;ctl.textContent='生成中…';
+    canvas.toBlob(blob=>{
+      ctl.disabled=false;ctl.textContent=label;
+      if(!blob){
+        if($('press').open) $('printError').textContent='图片生成失败，请缩短正文或减少附件。';
+        else notify('图片生成失败，请重新生成。');
+        return;
+      }
       const a=el('a');
-      a.download='纯洁印记-'+Date.now()+'.png';a.href=URL.createObjectURL(blob);a.click();
+      const ext=blob.type==='image/jpeg'?'jpg':'png';
+      a.download=filename+'-'+Date.now()+'.'+ext;a.href=URL.createObjectURL(blob);a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    },'image/png');
-  };
+    },format==='jpg'?'image/jpeg':'image/png',.9);
+  }
+  $('png').onclick=()=>saveImage($('preview'),'纯洁印记');
+  $('compose').onclick=$('printTop').onclick=()=>openPress(id,rows,getFiles(),saveImage);
+  if(id==='seal') $('compose').textContent='制作誓约书';
   const record=params.get('record');
   const file=record && getFiles().find(f=>f.tool===id && f.key===record);
   if(file){
